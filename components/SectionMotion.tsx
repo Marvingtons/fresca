@@ -12,11 +12,14 @@ import { DUR, ENTER, ENTER_INSET, MOTION, PARALLAX, prefersReducedMotion, RISE, 
 
 const byId = (id: string) => document.getElementById(id)!;
 
+/** Seconds a row in view waits for the row above. */
+const ROW_WAIT = 0.3;
 /** Seconds a row takes: the plan drawing, or the photo's fade and then its text, plus a little so rows never overlap. */
 const ROW_TIME = Math.max(DUR.long, DUR.medium + DUR.short) + 0.1;
 
 export function PromisesMotion() {
-  // One row at a time: a row that enters waits for the one before it. CSS does the
+  // One row at a time: a row that enters waits for the one before it, but never more
+  // than ROW_WAIT, because a late overlap is better than a blank row. CSS does the
   // animating (app/globals.css, "process rows"), so this needs no GSAP. A row the
   // reader has already scrolled past is finished at once, so nobody waits for it.
   useEffect(() => {
@@ -24,6 +27,7 @@ export function PromisesMotion() {
     const waiting: HTMLElement[] = [];
     let playing: HTMLElement | null = null;
     let timer = 0;
+    const waits = new Set<number>();
 
     const reveal = (row: HTMLElement) => {
       row.setAttribute("data-on", "");
@@ -34,20 +38,24 @@ export function PromisesMotion() {
       row.setAttribute("data-done", "");
       reveal(row);
     };
-    const next = () => {
+    const play = (row: HTMLElement) => {
+      if (passed(row)) {
+        finish(row);
+        return false;
+      }
+      playing = row;
+      reveal(row);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(next, ROW_TIME * 1000);
+      return true;
+    };
+    function next() {
       window.clearTimeout(timer);
       playing = null;
       for (let row = waiting.shift(); row; row = waiting.shift()) {
-        if (passed(row)) {
-          finish(row);
-          continue;
-        }
-        playing = row;
-        reveal(row);
-        timer = window.setTimeout(next, ROW_TIME * 1000);
-        return;
+        if (play(row)) return;
       }
-    };
+    }
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -58,6 +66,14 @@ export function PromisesMotion() {
           if (!row.hasAttribute("data-queued")) {
             row.setAttribute("data-queued", "");
             waiting.push(row);
+            waits.add(
+              window.setTimeout(() => {
+                const at = waiting.indexOf(row);
+                if (at < 0) return;
+                // It and any row still waiting above it start now.
+                for (const late of waiting.splice(0, at + 1)) play(late);
+              }, ROW_WAIT * 1000),
+            );
           } else if (row === playing && passed(row)) {
             finish(row);
             next();
@@ -73,6 +89,7 @@ export function PromisesMotion() {
     return () => {
       io.disconnect();
       window.clearTimeout(timer);
+      waits.forEach((id) => window.clearTimeout(id));
     };
   }, []);
 
