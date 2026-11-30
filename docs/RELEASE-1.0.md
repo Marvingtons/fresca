@@ -112,3 +112,11 @@ Also for Karen:
 - Worker version `6f87059c-aab8-4839-951b-1650f0f71960`.
 - Live checks: `/` and `/privacy` 200, `/nope` 404, `www` 301 to the apex (path kept). Header screenshotted live at 1440, 768 and 390. Contact form not re-tested (verified in v1.0.0).
 - At 768 the one-line lockup sits 19px from "Book a consultation". Clear, but tight.
+
+## v1.0.2 (2026-11-30)
+
+**About fixes.** The portrait is off until Karen sends a headshot (`about.portrait.enabled`), the quote mark hangs inside its mask, and [PLACEHOLDER: ...] markers no longer render in production. Settled, no longer owed: the plan drawing labels are illustrative, and Pl. 03's city stays "San Diego" (Karen gave it).
+
+- Worker version `2a83f6f4-7e35-466f-be09-8f2ffb7544ce`, from merge commit `5abc391`.
+- Live checks: `/` and `/privacy` 200, `/nope` 404, `www` 301 to the apex (path kept). About screenshotted live at 1440 and 390. Contact form not re-tested.
+- Just after the deploy a few requests still got the old page, which links a stylesheet the new deploy had removed (404, so the page loaded unstyled). It cleared by itself; 60 of 60 later requests were current.
