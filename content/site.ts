@@ -223,16 +223,11 @@ export const studio = {
 
 // ───────── project showcase
 
-/**
- * Every slide is cropped into one 4:3 frame that is never wider than the
- * smallest source can fill (components/ProjectShowcase.tsx), so no photo is
- * enlarged. `focus` is the object-position for the crop, or "top" to pin the
- * photo's top edge in the frame, through the scroll zoom and the slide wipe too.
- */
+/** How each photo sits in the frame follows from its size (components/ProjectShowcase.tsx). */
 export type ShowcaseProject = {
   title: string;
   city?: string;
-  image: Photo & { focus?: string };
+  image: Photo;
 };
 
 export const showcase = {
@@ -257,18 +252,17 @@ export const showcase = {
     {
       title: "Primary Bedroom with White Oak Ceiling",
       city: "Del Mar",
-      // focus "top": the white oak ceiling is the point of the photo.
-      image: { src: img("white-oak-ceiling-bedroom"), alt: "Primary bedroom in Del Mar with a white oak ceiling, gray upholstered bed and woven bench", focus: "top" },
+      image: { src: img("white-oak-ceiling-bedroom"), alt: "Primary bedroom in Del Mar with a white oak ceiling, gray upholstered bed and woven bench" },
     },
     {
       title: "Primary Bathroom with Custom Cabinetry",
       city: "Del Mar",
-      image: { src: img("del-mar-primary-bath"), alt: "Primary bathroom in Del Mar with oak vanity cabinetry, black sconces and a freestanding tub", focus: "50% 70%" },
+      image: { src: img("del-mar-primary-bath"), alt: "Primary bathroom in Del Mar with oak vanity cabinetry, black sconces and a freestanding tub" },
     },
     {
       title: "Linen Coastal Bedroom",
       city: "Del Mar",
-      image: { src: img("linen-coastal-bedroom"), alt: "Bedroom in Del Mar with a linen upholstered headboard, rustic nightstand and round shell mirror", focus: "50% 55%" },
+      image: { src: img("linen-coastal-bedroom"), alt: "Bedroom in Del Mar with a linen upholstered headboard, rustic nightstand and round shell mirror" },
     },
   ] as ShowcaseProject[],
 };

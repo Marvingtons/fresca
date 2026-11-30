@@ -18,11 +18,11 @@ const ScrollContext = createContext<ScrollApi>({ scrollTo: () => {}, stop: () =>
 
 export const useSmoothScroll = () => useContext(ScrollContext);
 
-/** Where an anchor link should land. #work lands at the end of the showcase's opening animation. */
+/** Where an anchor link should land. #work lands where the showcase photo reaches full size. */
 function destination(el: HTMLElement) {
   if (el.id === "work" && !prefersReducedMotion()) {
     const top = el.getBoundingClientRect().top + window.scrollY;
-    return top + el.offsetHeight - window.innerHeight;
+    return top + el.offsetHeight - 2 * window.innerHeight; // the photo at full size, its hold still ahead
   }
   return el;
 }

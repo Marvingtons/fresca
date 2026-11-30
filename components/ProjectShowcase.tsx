@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 import { showcase } from "@/content/site";
 import { type Motion, useMotion } from "@/lib/gsap";
-import { DUR, EASE, IMAGE_SCALE, MOTION, prefersReducedMotion, RISE, SCRUB, SETTLED, STAGGER } from "@/lib/motion";
+import { DUR, EASE, MOTION, prefersReducedMotion, RISE, SCRUB, SETTLED, STAGGER } from "@/lib/motion";
+import { lookup } from "@/lib/photos";
 import Photo from "./Photo";
 
 const { projects } = showcase;
@@ -13,13 +14,27 @@ const wrap = (n: number) => (n + projects.length) % projects.length;
 const around = (n: number) => [n, wrap(n + 1), wrap(n - 1)];
 
 /**
- * Every slide is cropped into one 4:3 frame. The frame is never wider than
- * FRAME_MAX, the widest 4:3 crop the narrowest source (1065px) can fill, so no
- * photo is shown larger than its own pixels (CLAUDE.md).
+ * (02) Selected work. The frame is the screen minus the side margins, 78svh tall
+ * (4:5 on phones). While the section pins, the photo grows into it from 40% of the
+ * screen's width, then holds at full size for one screen of scroll.
+ *
+ * No photo is shown larger than its own pixels (CLAUDE.md): a landscape photo fills
+ * the frame up to its own size; a portrait is shown whole, centred on the ground.
  */
-const FRAME_MAX = 1065;
-/** Height kept free around the frame: eyebrow above, caption row below, breathing room. */
-const CHROME = 216;
+const GROW = 1; // screens of scroll
+const HOLD = 1;
+/** Width of the opening window, as a fraction of the viewport. */
+const FROM = 0.4;
+
+function slideBox(src: string): { style: CSSProperties; sizes: string } {
+  const { entry } = lookup(src);
+  const width = Math.max(...entry.widths); // the largest file served
+  const height = Math.floor((width * entry.height) / entry.width);
+  const portrait = entry.height > entry.width;
+  return portrait
+    ? { style: { aspectRatio: `${entry.width} / ${entry.height}`, height: "100%", maxHeight: height }, sizes: "(min-width: 861px) 59vh, 88vw" }
+    : { style: { width: "100%", height: "100%", maxWidth: width, maxHeight: height }, sizes: "(min-width: 861px) 100vw, 150vw" };
+}
 
 function Arrow({ dir, onClick }: { dir: "prev" | "next"; onClick: () => void }) {
   return (
@@ -38,7 +53,9 @@ function Arrow({ dir, onClick }: { dir: "prev" | "next"; onClick: () => void }) 
 
 export default function ProjectShowcase() {
   const root = useRef<HTMLElement>(null);
-  const slides = useRef<(HTMLImageElement | null)[]>([]);
+  const track = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const slides = useRef<(HTMLDivElement | null)[]>([]);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const cur = useRef(0);
   const busy = useRef(false);
@@ -51,14 +68,20 @@ export default function ProjectShowcase() {
     ({ gsap }) => {
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
-        // The clipped frame opens to the full photo, then the caption row arrives.
-        const GROW = 3; // the photo's share of the timeline; its text waits for SETTLED of it
+        // The window opens to the full frame; the caption arrives once it is 60% there.
+        const closed = () => {
+          const x = 50 * (1 - (FROM * window.innerWidth) / frame.current!.offsetWidth);
+          return `inset(20% ${x}% 20% ${x}%)`;
+        };
+        // Set first: a staggered fromTo only hides its first target until it starts.
+        gsap.set(".sc-fade", { opacity: 0, y: RISE });
         gsap
-          .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: SCRUB } })
-          .fromTo(".sc-media", { clipPath: "inset(24% 28% 24% 28%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: GROW }, 0)
-          .fromTo(".sc-img", { scale: IMAGE_SCALE }, { scale: 1, duration: GROW }, 0)
-          .fromTo(".sc-title-mask", { y: RISE, opacity: 0 }, { y: 0, opacity: 1, duration: 1 }, GROW * SETTLED)
-          .fromTo(".sc-fade", { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: 1, stagger: STAGGER.item }, GROW * SETTLED);
+          .timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: { trigger: track.current, start: "top top", end: () => `+=${GROW * window.innerHeight}`, scrub: SCRUB, invalidateOnRefresh: true },
+          })
+          .fromTo(frame.current, { clipPath: closed }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1 }, 0)
+          .to(".sc-fade", { opacity: 1, y: 0, duration: 1 - SETTLED - STAGGER.item, stagger: STAGGER.item }, SETTLED);
       });
       return () => mm.revert();
     },
@@ -83,7 +106,7 @@ export default function ProjectShowcase() {
     if (prefersReducedMotion() || !run(({ gsap }) => wipe(gsap, prev, next, n, dir))) swap();
   };
 
-  const wipe = (gsap: Motion["gsap"], prev: HTMLImageElement | null, next: HTMLImageElement | null, n: number, dir: 1 | -1) => {
+  const wipe = (gsap: Motion["gsap"], prev: HTMLDivElement | null, next: HTMLDivElement | null, n: number, dir: 1 | -1) => {
     busy.current = true;
     gsap.set(next, { opacity: 1, zIndex: 2, clipPath: dir > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" });
     gsap.to(next, {
@@ -96,7 +119,6 @@ export default function ProjectShowcase() {
         busy.current = false;
       },
     });
-    gsap.fromTo(next, { scale: IMAGE_SCALE }, { scale: 1, duration: DUR.long });
     gsap.to(titleRef.current, {
       opacity: 0,
       duration: DUR.short,
@@ -112,52 +134,51 @@ export default function ProjectShowcase() {
   const p = projects[shown];
 
   return (
-    <section ref={root} id="work" aria-label="Selected projects" className="relative h-[280vh] motion-reduce:h-auto motion-reduce:pb-16">
-      {/* The page ground shows around the slide: no backdrop, nothing drawn over the photo.
-          Header height --hh: 72px, 88px on desktop. */}
-      <div className="sticky top-0 motion-reduce:static flex h-svh items-center justify-center pt-[var(--hh)] [--hh:72px] md:[--hh:88px]">
-        {/* Eyebrow, one 4:3 slide, caption row: all the width of the slide, which is as
-            large as the screen and FRAME_MAX allow. */}
-        <div style={{ width: `min(${FRAME_MAX}px, calc(100vw - 2 * var(--pad)), calc((100svh - var(--hh) - ${CHROME}px) * 4 / 3))` }}>
-          <h2 className="cap sc-fade mb-4 text-muted">{showcase.eyebrow}</h2>
+    <section
+      ref={root}
+      id="work"
+      aria-label="Selected projects"
+      className="pt-[clamp(96px,14vh,150px)] [--hh:72px] [--margin:24px] md:[--hh:88px] md:[--margin:48px]"
+      style={{ "--pin": GROW + HOLD } as CSSProperties}
+    >
+      <h2 className="cap px-[var(--margin)] text-muted">{showcase.eyebrow}</h2>
 
-          <div className="sc-media relative aspect-[4/3] overflow-hidden">
-            {projects.map((project, i) =>
-              loaded.has(i) ? (
-                <Photo
+      <div ref={track} className="h-[calc((1+var(--pin))*100svh)] motion-reduce:h-auto motion-reduce:pb-16">
+        {/* The page ground shows around the photo: no backdrop, nothing drawn over it. */}
+        <div className="sticky top-0 flex h-svh flex-col justify-center px-[var(--margin)] pt-[var(--hh)] motion-reduce:static motion-reduce:h-auto motion-reduce:pt-10">
+          <div ref={frame} className="relative w-full overflow-hidden max-md:aspect-[4/5] max-md:max-h-[calc(100svh-var(--hh)-150px)] md:h-[min(78svh,calc(100svh-var(--hh)-96px))]">
+            {projects.map((project, i) => {
+              if (!loaded.has(i)) return null;
+              const box = slideBox(project.image.src);
+              return (
+                // Each slide covers the frame with the ground, so a wipe also clears the photo under a narrower one.
+                <div
                   key={project.title}
                   ref={(el) => {
                     slides.current[i] = el;
                   }}
-                  src={project.image.src}
-                  alt={project.image.alt}
-                  sizes={`min(${FRAME_MAX}px, 100vw)`}
-                  box={4 / 3}
-                  style={
-                    project.image.focus === "top"
-                      ? // Crop and scale from the top edge, so the scroll zoom and the wipe never hide it.
-                        { objectPosition: "50% 0%", transformOrigin: "50% 0%" }
-                      : project.image.focus
-                        ? { objectPosition: project.image.focus }
-                        : undefined
-                  }
-                  className={`sc-img ${i === 0 ? "opacity-100" : "opacity-0"}`}
-                />
-              ) : null,
-            )}
+                  aria-hidden={i !== shown || undefined}
+                  className={`absolute inset-0 flex items-center justify-center bg-ground ${i === 0 ? "opacity-100" : "opacity-0"}`}
+                >
+                  <div className="relative max-w-full" style={box.style}>
+                    <Photo src={project.image.src} alt={project.image.alt} sizes={box.sizes} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           {/* Caption row. Phones: title on its own line, then location with the counter
               and arrows. Desktop: title over location on the left, counter and arrows right. */}
           <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1">
-            <div className="sc-title-mask overflow-hidden max-md:col-span-2 max-md:min-h-[65px]">
-              <h3 ref={titleRef} className="font-cormorant text-[28px] font-medium leading-[1.15]">
+            <div className="sc-fade max-md:col-span-2 max-md:min-h-[71px] max-[359px]:min-h-[106px]">
+              <h3 ref={titleRef} className="font-cormorant text-[32px] font-medium leading-[1.1]">
                 {p.title}
               </h3>
             </div>
-            <p className="sc-city sc-fade col-start-1 label text-ink/65 md:row-start-2">
-              {p.city}
-            </p>
+            <div className="sc-fade col-start-1 md:row-start-2">
+              <p className="sc-city label text-ink/65">{p.city}</p>
+            </div>
             <div className="sc-fade col-start-2 flex items-center gap-4 md:row-span-2 md:row-start-1">
               <span className="label tabular-nums" aria-live="polite">
                 {pad2(shown + 1)} / {pad2(projects.length)}
