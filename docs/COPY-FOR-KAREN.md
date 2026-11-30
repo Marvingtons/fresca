@@ -168,3 +168,19 @@ Solana Beach). Pl. 03 was showing that same photo, so it needs one of its own.
 Could you send a photo of the Coastal Secondary Bath, and confirm its city?
 
 Answer: ______________________________
+
+## About section photo
+
+**27. Your headshot, and the photo in its place until then**
+
+The About section has one photo beside the text. Until your headshot arrives it shows
+the guest bath with the stenciled ceiling, with this caption:
+> Guest bath, Solana Beach
+
+Keep / Change to: ______________________________
+
+When you send the headshot (portrait, at least 1200 pixels wide, head near the top
+with a little space above it), the caption becomes "Karen Onofrey".
+
+For the developer: run the photo through `scripts/grade-images.mjs`, then change only
+`about.seat` in `content/site.ts`: `image`, `alt` and `caption`.

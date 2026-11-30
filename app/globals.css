@@ -748,6 +748,26 @@ html:not(.intro) .hero-cycle {
   transform: translateX(4px);
 }
 
+/* (05) About. Capitals start 0.16em below the heading's line box and 0.42em below a
+   paragraph's (measured); the label above the heading is 18px tall with 20px under it. */
+.about-heading {
+  font-size: clamp(64px, 7vw, 104px);
+  line-height: 0.95;
+}
+@media (min-width: 1024px) {
+  .about-text {
+    margin-top: calc(38px + 0.16 * clamp(64px, 7vw, 104px) - 0.42 * var(--text-body));
+  }
+  .about-seat {
+    margin-top: 5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .about-seat[data-reveal] {
+    transform: none !important;
+  }
+}
+
 /* ───────── (05) about: the quote's opening mark hangs in the margin. Once
    Reveal has split the quote, the first line carries the hang instead. */
 .about-quote {

@@ -43,6 +43,8 @@ type Props = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   stagger?: boolean;
   /** "x" for content that enters a pinned section sideways. Defaults to "y". */
   axis?: "x" | "y";
+  /** Hidden until the section's own sequence sets data-revealed (AboutMotion). Not observed. */
+  held?: boolean;
 };
 
 const reveal = (el: Element) => el.setAttribute("data-revealed", "");
@@ -80,7 +82,7 @@ function observe(el: Element, axis: keyof typeof MARGIN) {
   return () => observer.unobserve(el);
 }
 
-export default function Reveal({ variant, as = "div", children, lines, index, stagger, axis = "y", style, ...rest }: Props) {
+export default function Reveal({ variant, as = "div", children, lines, index, stagger, axis = "y", held = false, style, ...rest }: Props) {
   const ref = useRef<HTMLElement>(null);
   const measured = variant === "lines" && !lines;
 
@@ -90,7 +92,7 @@ export default function Reveal({ variant, as = "div", children, lines, index, st
 
     if (stagger) Array.from(el.children).forEach((child, i) => (child as HTMLElement).style.setProperty("--i", String(i)));
 
-    if (!measured) return observe(el, axis);
+    if (!measured) return held ? undefined : observe(el, axis);
 
     // Free-running text: split where it wraps. SplitText is loaded on demand so
     // it stays out of the first bundle, and re-splits itself when the width or
@@ -115,7 +117,7 @@ export default function Reveal({ variant, as = "div", children, lines, index, st
           el.setAttribute("data-split", "");
         },
       });
-      stop = observe(el, axis);
+      if (!held) stop = observe(el, axis);
     });
     return () => {
       cancelled = true;
@@ -123,7 +125,7 @@ export default function Reveal({ variant, as = "div", children, lines, index, st
       split?.revert();
       el.style.textIndent = "";
     };
-  }, [measured, stagger, axis]);
+  }, [measured, stagger, axis, held]);
 
   const content = lines
     ? lines.map((line, i) => (

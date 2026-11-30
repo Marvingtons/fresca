@@ -11,7 +11,7 @@ export const placeholders = [
   { where: "mosaic-fireplace-family-room (Coastal Blue Family Room)", field: "title, photo", value: "[PLACEHOLDER: pending Karen]" },
   { where: "navy-chair-great-room (no longer shown: the Approach Plan card uses Pl. 04)", field: "photo", value: "[PLACEHOLDER: pending Karen]" },
   { where: "About (05), facts strip, Founded row (hidden until filled)", field: "year founded", value: "[PLACEHOLDER: year founded]" },
-  { where: "About (05), portrait slot. Stand-in: the Pl. 06 guest bath (stenciled-ceiling-guest-bath)", field: "photo", value: "[PLACEHOLDER: About portrait of Karen, 4:5]" },
+  { where: "About (05), image seat (about.seat in content/site.ts). Today: the Pl. 06 guest bath (stenciled-ceiling-guest-bath)", field: "photo", value: "[PLACEHOLDER: About portrait of Karen, 4:5]" },
   // Older DEMO values in content/site.ts that Karen has not confirmed
   { where: "Studio wall Pl. 07, Bay Window Dining (bay-window-dining)", field: "city", value: "[PLACEHOLDER: location]" },
 ] as const;

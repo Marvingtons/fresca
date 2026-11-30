@@ -8,7 +8,7 @@
  */
 import { useEffect } from "react";
 import { useMotion } from "@/lib/gsap";
-import { DUR, ENTER, ENTER_INSET, MOTION, PARALLAX, prefersReducedMotion, RISE, SCRUB, revealLines } from "@/lib/motion";
+import { DUR, ENTER, ENTER_INSET, MOTION, PARALLAX, prefersReducedMotion, RISE, SCRUB, STAGGER, revealLines } from "@/lib/motion";
 
 const byId = (id: string) => document.getElementById(id)!;
 
@@ -101,6 +101,72 @@ export function PromisesMotion() {
     },
     { scope: "process" },
   );
+  return null;
+}
+
+/** Seconds a late step waits for the one before it, once the section's label has left the screen. */
+const STEP_WAIT = 0.3;
+
+export function AboutMotion() {
+  // Heading, then paragraph, facts and CTA, then the image, then the quote: one step
+  // at a time, each once it is in view. While the label is on screen a step waits
+  // for the one before it to finish. Once it has gone the reader has moved on, so a
+  // step in view waits STEP_WAIT at most: a late overlap is better than a blank.
+  // Steps scrolled past finish unseen.
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const steps = Array.from(byId("about-us").querySelectorAll<HTMLElement>("[data-step]"));
+    const entered = new Set<HTMLElement>();
+    const shown = new Set<HTMLElement>();
+    let busyUntil = 0;
+    let capped: number | undefined;
+    let timer = 0;
+
+    const gone = (el: HTMLElement) => el.getBoundingClientRect().bottom < 0;
+    /** The section's label has scrolled off the top. */
+    const movedOn = () => steps[0].getBoundingClientRect().top < 0;
+    const reveal = (step: HTMLElement) => {
+      shown.add(step);
+      const parts = step.hasAttribute("data-reveal") ? [step] : Array.from(step.querySelectorAll("[data-reveal]"));
+      parts.forEach((part) => part.setAttribute("data-revealed", ""));
+      const last = Math.max(0, parts.length - 1, step.querySelectorAll(".rv-line").length - 1);
+      return DUR.medium + last * (parts.length > 1 ? STAGGER.item : STAGGER.line);
+    };
+    const run = () => {
+      window.clearTimeout(timer);
+      const now = performance.now();
+      for (const step of steps) {
+        if (shown.has(step)) continue;
+        if (gone(step)) {
+          reveal(step);
+          continue;
+        }
+        if (!entered.has(step)) return;
+        if (movedOn()) busyUntil = Math.min(busyUntil, (capped ??= now + STEP_WAIT * 1000));
+        if (now < busyUntil) {
+          // Looks again soon: the reader may move on meanwhile.
+          timer = window.setTimeout(run, Math.min(busyUntil - now + 20, 100));
+          return;
+        }
+        capped = undefined;
+        busyUntil = now + reveal(step) * 1000;
+      }
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < 0) entered.add(entry.target as HTMLElement);
+        }
+        run();
+      },
+      { rootMargin: `0px 0px -${ENTER_INSET}% 0px` },
+    );
+    steps.forEach((step) => io.observe(step));
+    return () => {
+      io.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, []);
   return null;
 }
 

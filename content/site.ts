@@ -352,20 +352,16 @@ export const about = {
    */
   text: `${site.name} is a residential design studio in ${site.location}, run by ${founder.name}, ${founder.role}. The studio designs kitchens, baths and whole homes.`,
   /**
-   * 4:5 portrait slot, off until Karen sends a headshot: set `enabled` to true
-   * then. While it is off the paragraph and facts take its columns. The photo
-   * here is a stand-in: the Pl. 06 guest bath, same file as the studio wall.
-   * `placeholder` shows under it in terracotta, in development only
-   * (content/placeholders.ts).
+   * The image seat: one 4:5 photo, cropped from the top, with a one-line caption.
+   * It is always filled. Today it holds the Pl. 06 guest bath. When Karen's headshot
+   * arrives, change these three values and nothing else: `image` (the new file),
+   * `alt` (what the photo shows) and `caption` (founder.name, "Karen Onofrey").
    */
-  portrait: {
-    enabled: false as boolean,
-    src: img("stenciled-ceiling-guest-bath"),
+  seat: {
+    image: img("stenciled-ceiling-guest-bath"),
     alt: "Guest bathroom in Solana Beach with a star-stenciled ceiling, a walk-in shower in vertical white tile, an oak vanity and black fixtures",
-    placeholder: "[PLACEHOLDER: About portrait of Karen, 4:5]",
+    caption: "Guest bath, Solana Beach",
   },
-  /** Under the portrait. */
-  portraitCaption: `${founder.name}, Solana Beach`,
   /**
    * Facts strip under the paragraph. A value that is still a [PLACEHOLDER: ...]
    * hides its whole row until it is filled (content/placeholders.ts).
@@ -376,28 +372,6 @@ export const about = {
     { label: "Serving", value: `${serviceArea.cities.join(", ")} and North County` },
     { label: "Founded", value: "[PLACEHOLDER: year founded]" },
   ],
-  /**
-   * Detail crops of existing plate photos: materials, not rooms. No new files:
-   * each is scaled `zoom` times about `focus` (also its object-position). At 180px
-   * a zoom never shows more CSS pixels than the source has (1200px wide for the
-   * bath, 1600 for the kitchen, 2880 for the living room), so nothing is upscaled;
-   * on a 2x screen the bath and kitchen crops are below full density.
-   */
-  details: [
-    {
-      src: img("stenciled-ceiling-guest-bath"), focus: "60% 6%", zoom: 5,
-      alt: "Detail of the star-stenciled ceiling in the Solana Beach guest bath",
-    },
-    {
-      src: img("lantern-pendant-kitchen-wide"), focus: "82% 40%", zoom: 6,
-      alt: "Detail of the geometric tile backsplash in the lantern pendant kitchen",
-    },
-    {
-      src: img("cognac-linen-living-room-wide"), focus: "86% 68%", zoom: 5,
-      alt: "Detail of a woven armchair with a striped throw beside a cognac leather sofa in the Solana Beach living room",
-    },
-  ],
-  detailsCaption: "Details from recent projects",
 };
 
 // ───────── founder quote
