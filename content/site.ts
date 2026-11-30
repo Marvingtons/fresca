@@ -65,7 +65,7 @@ export const site = {
   // Karen's tagline and service list, under 155 characters.
   description:
     "Beautiful spaces begin with thoughtful planning. Kitchen, bath and whole home design by Karen Onofrey in Solana Beach and North County San Diego.",
-  // Made at build from the hero poster by scripts/make-og-image.mjs.
+  // Made at build from the retired film's poster by scripts/make-og-image.mjs.
   ogImage: {
     url: "/og-image.jpg",
     width: 1200,
@@ -134,11 +134,21 @@ export const hero = {
   /** Photos that flash in the small frame during the intro, in order. None of
    *  them appears further down the page. */
   cycle: [img("walnut-island-kitchen"), img("sectional-living-room"), img("iron-bed-bedroom")],
-  // The hero still is the film's poster (content/media.ts); this describes it.
-  image: {
-    // The Pl. 01 kitchen (Solana Beach).
-    alt: "Kitchen in Solana Beach with white shaker cabinets, a black range hood, a marble island and three glass pendants",
-  },
+  /**
+   * The slow sequence behind the headline, in order (components/HeroStills.tsx).
+   * Landscape and 2400px wide at source, none of them Karen's phone photos. The
+   * first is the page's LCP image.
+   */
+  stills: [
+    { src: img("mosaic-fireplace-family-room"), alt: "Family room in Del Mar with a mosaic fireplace and blue art" },
+    {
+      src: img("black-hood-kitchen-island"),
+      alt: "Kitchen in Solana Beach with white shaker cabinets, a black range hood, a marble island and three glass pendants",
+    },
+    { src: img("sectional-living-room"), alt: "Living room with tall windows, a gray sectional and a dark wood coffee table" },
+    { src: img("bay-window-sitting-room"), alt: "Sitting room with bay windows and fireplace" },
+    { src: img("navy-chair-great-room"), alt: "Great room with two navy swivel chairs, a gray sectional and a kitchen beyond" },
+  ] as Photo[],
 };
 
 // ───────── studio wall (exhibition layout)

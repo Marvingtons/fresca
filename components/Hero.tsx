@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { heroFilm } from "@/content/media";
 import { hero, site } from "@/content/site";
 import { useMotion } from "@/lib/gsap";
 import { INTRO_KEY, INTRO_SIZES, introIsPlaying } from "@/lib/intro";
-import { DUR, EASE, IMAGE_SCALE, MOTION, PARALLAX, RISE, SCRUB, STAGGER } from "@/lib/motion";
-import HeroFilm from "./HeroFilm";
+import { DUR, EASE, IMAGE_SCALE, MOTION, RISE, STAGGER } from "@/lib/motion";
+import HeroStills from "./HeroStills";
 import Line from "./LineReveal";
 import Lockup from "./Lockup";
 import Photo from "./Photo";
@@ -20,7 +19,7 @@ export default function Hero() {
   // they download after first paint instead of competing with it. They're not
   // shown until 0.33s into the intro; if one is late, the previous frame stays.
   const [laterFrames, setLaterFrames] = useState(false);
-  // The film only gets its sources once the preloader is done (right away when it doesn't play).
+  // The stills sequence only starts once the preloader is done (right away when it doesn't play).
   const [introDone, setIntroDone] = useState(false);
   // The hero text stays hidden (CSS: html.intro .hero-content) and out of the
   // accessibility tree until the preloader's complete event. Server HTML has it
@@ -120,19 +119,6 @@ export default function Hero() {
             // Recalculate triggers once everything has settled, not mid-animation.
             .eventCallback("onComplete", () => ScrollTrigger.refresh());
         }
-
-        // Hero parallax: the photo sinks a little while the text fades.
-        gsap.to(".hero-final", {
-          yPercent: PARALLAX,
-          ease: "none",
-          scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: SCRUB },
-        });
-        gsap.to(".hero-content", {
-          y: -RISE,
-          opacity: 0,
-          ease: "none",
-          scrollTrigger: { trigger: root.current, start: "top top", end: "70% top", scrub: SCRUB },
-        });
       });
       return () => mm.revert();
     },
@@ -142,8 +128,8 @@ export default function Hero() {
   return (
     <section ref={root} id="top" className="relative h-svh min-h-[560px] overflow-hidden bg-ground">
       <div className="hero-media absolute inset-0 overflow-hidden">
-        {/* Intro-only photos: display:none (and so never loaded) once the intro has played. */}
-        {hero.cycle.map((src, i) => (
+        {/* Intro-only photos: display:none (and so never loaded) and removed once the intro has played. */}
+        {!introDone && hero.cycle.map((src, i) => (
           <div key={src} className="hero-cycle absolute inset-0">
             {/* Each frame is a full-size photo clipped to the small intro window, so it
                 needs full-width resolution. The first one paints before hydration; it is
@@ -152,26 +138,11 @@ export default function Hero() {
             {(i === 0 || laterFrames) && <Photo src={src} alt="" sizes={INTRO_SIZES} />}
           </div>
         ))}
-        {/* Poster (the film's first frame, and the LCP image) with the film over it. The
-            wrapper carries the intro zoom and the parallax so both layers move as one. */}
-        <div className="hero-final absolute inset-0">
-          <picture>
-            <source srcSet={heroFilm.poster.avif} type="image/avif" />
-            <source srcSet={heroFilm.poster.webp} type="image/webp" />
-            {/* eslint-disable-next-line @next/next/no-img-element -- poster in public/media, preloaded in the layout */}
-            <img
-              src={heroFilm.poster.jpg}
-              alt={hero.image.alt}
-              width={heroFilm.poster.width}
-              height={heroFilm.poster.height}
-              fetchPriority="high"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          </picture>
-          <HeroFilm ready={introDone} />
-        </div>
-        {/* Clear over the top 45% so the upper photo stays bright; darkens toward the type. */}
-        <div className="hero-shade absolute inset-0 bg-[linear-gradient(to_bottom,rgba(20,18,16,0)_45%,rgba(20,18,16,.72)_100%)]" />
+        {/* The first still is the LCP image. The wrapper carries the intro zoom. */}
+        <HeroStills ready={introDone} />
+        {/* Clear over the top quarter. Behind the type it is set for contrast on the brightest
+            of the stills: headline over 3:1, small text over 4.5:1, at 1440 and 390. */}
+        <div className="hero-shade absolute inset-0 bg-[linear-gradient(to_bottom,rgba(20,18,16,0)_25%,rgba(20,18,16,.44)_55%,rgba(20,18,16,.6)_78%,rgba(20,18,16,.74)_100%)]" />
       </div>
 
       <div

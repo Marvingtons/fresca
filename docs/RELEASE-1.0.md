@@ -120,3 +120,7 @@ Also for Karen:
 - Worker version `2a83f6f4-7e35-466f-be09-8f2ffb7544ce`, from merge commit `5abc391`.
 - Live checks: `/` and `/privacy` 200, `/nope` 404, `www` 301 to the apex (path kept). About screenshotted live at 1440 and 390. Contact form not re-tested.
 - Just after the deploy a few requests still got the old page, which links a stylesheet the new deploy had removed (404, so the page loaded unstyled). It cleared by itself; 60 of 60 later requests were current.
+
+## Unreleased (branch `cinematic`)
+
+**Hero film retired.** The hero is a slow sequence of five stills (`components/HeroStills.tsx`); the video element and its sources are gone from the code. The film files stay in the R2 bucket and `NEXT_PUBLIC_MEDIA_BASE` stays in the environment (`env.mjs` still requires it and `next.config.mjs` still allows its origin), but the page no longer requests either. The film's poster is kept only as the source of the OG image. DEPLOY.md 6.4 (watch the film play) no longer applies.
