@@ -10,8 +10,7 @@
  * rendered at the full width of the media box: from 1024px the schedule sits
  * beside the plan (walls span 80% of the width), below that it sits under it.
  *
- * The schedule labels and the 24'-0" dimension are placeholder copy
- * (content/placeholders.ts).
+ * The schedule labels and the 24'-0" dimension are illustrative.
  */
 
 /** Every stroke gets pathLength=1 so one dash length draws any shape. */
