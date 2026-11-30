@@ -136,7 +136,8 @@ export const hero = {
   cycle: [img("walnut-island-kitchen"), img("sectional-living-room"), img("iron-bed-bedroom")],
   /**
    * The slow sequence behind the headline, in order (components/HeroStills.tsx).
-   * Landscape and 2400px wide at source, none of them Karen's phone photos. The
+   * Landscape, none of them Karen's phone photos, 2400px wide at source except the
+   * gloss kitchen (1448px), which is skipped on screens that would enlarge it. The
    * first is the page's LCP image.
    */
   stills: [
@@ -146,7 +147,7 @@ export const hero = {
       alt: "Kitchen in Solana Beach with white shaker cabinets, a black range hood, a marble island and three glass pendants",
     },
     { src: img("sectional-living-room"), alt: "Living room with tall windows, a gray sectional and a dark wood coffee table" },
-    { src: img("bay-window-sitting-room"), alt: "Sitting room with bay windows and fireplace" },
+    { src: img("gloss-kitchen"), alt: "Modern kitchen in Solana Beach with white gloss cabinets and charcoal counters" },
     { src: img("navy-chair-great-room"), alt: "Great room with two navy swivel chairs, a gray sectional and a kitchen beyond" },
   ] as Photo[],
 };

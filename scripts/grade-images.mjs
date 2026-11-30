@@ -38,7 +38,7 @@ const POSTER_OUT = path.resolve("public/media");
 const WIDTHS = [480, 768, 1200, 1600, 2000];
 /** The hero stills fill the screen, so they also get this width. Keep in step with hero.stills (content/site.ts). */
 const HERO_WIDTH = 2400;
-const HERO = new Set(["mosaic-fireplace-family-room", "black-hood-kitchen-island", "sectional-living-room", "bay-window-sitting-room", "navy-chair-great-room"]);
+const HERO = new Set(["mosaic-fireplace-family-room", "black-hood-kitchen-island", "sectional-living-room", "gloss-kitchen", "navy-chair-great-room"]);
 /** Phones get the middle of each hero still, 3:5, at full height: they would crop the rest away. */
 const PORTRAIT = 3 / 5;
 const PORTRAIT_WIDTHS = [480, 640, 960];
