@@ -381,11 +381,14 @@ export const about = {
    */
   text: `${site.name} is a residential design studio in ${site.location}, run by ${founder.name}, ${founder.role}. The studio designs kitchens, baths and whole homes.`,
   /**
-   * 4:5 portrait slot. Stand-in until Karen sends a portrait: the Pl. 06 guest
-   * bath, same file as the studio wall. `placeholder` shows under it in
-   * terracotta (content/placeholders.ts).
+   * 4:5 portrait slot, off until Karen sends a headshot: set `enabled` to true
+   * then. While it is off the paragraph and facts take its columns. The photo
+   * here is a stand-in: the Pl. 06 guest bath, same file as the studio wall.
+   * `placeholder` shows under it in terracotta, in development only
+   * (content/placeholders.ts).
    */
   portrait: {
+    enabled: false as boolean,
     src: img("stenciled-ceiling-guest-bath"),
     alt: "Guest bathroom in Solana Beach with a star-stenciled ceiling, a walk-in shower in vertical white tile, an oak vanity and black fixtures",
     placeholder: "[PLACEHOLDER: About portrait of Karen, 4:5]",
