@@ -7,7 +7,7 @@
  * complete with reduced motion.
  *
  * Two drawings share the plan, each with a viewBox cropped to its content and
- * rendered at the full width of the media box: from 1280px the schedule sits
+ * rendered at the full width of the media box: from 1024px the schedule sits
  * beside the plan, below that it sits under it, one row per item.
  *
  * The schedule labels and the 24'-0" dimension are illustrative.
@@ -114,8 +114,8 @@ export default function PlanIllustration() {
 
   return (
     <div data-plan>
-      {/* 1280px and up: schedule beside the plan, item and finish on two lines. */}
-      <svg {...svgProps} viewBox="58 54 600 395" className={`${cls} plan-beside hidden min-[1280px]:block`}>
+      {/* 1024px and up: schedule beside the plan, item and finish on two lines. */}
+      <svg {...svgProps} viewBox="58 54 600 395" className={`${cls} plan-beside hidden min-[1024px]:block`}>
         <Plan />
         <g transform="translate(524 76)">
           <g className="plan-row" style={row(0)}>
@@ -146,8 +146,8 @@ export default function PlanIllustration() {
         </g>
       </svg>
 
-      {/* Under 1280px: the plan at full width, the schedule's rows below it. */}
-      <svg {...svgProps} viewBox="58 54 448 582" className={`${cls} min-[1280px]:hidden`}>
+      {/* Under 1024px: the plan at full width, the schedule's rows below it. */}
+      <svg {...svgProps} viewBox="58 54 448 582" className={`${cls} min-[1024px]:hidden`}>
         <Plan />
         <g transform="translate(60 480)">
           <g className="plan-row" style={row(0)}>

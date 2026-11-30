@@ -8,44 +8,78 @@
  */
 import { useEffect } from "react";
 import { useMotion } from "@/lib/gsap";
-import { DUR, ENTER, MOTION, PARALLAX, RISE, SCRUB, revealLines } from "@/lib/motion";
+import { DUR, ENTER, ENTER_INSET, MOTION, PARALLAX, prefersReducedMotion, RISE, SCRUB, revealLines } from "@/lib/motion";
 
 const byId = (id: string) => document.getElementById(id)!;
 
+/** Seconds a row takes: the plan drawing, or the photo's fade and then its text, plus a little so rows never overlap. */
+const ROW_TIME = Math.max(DUR.long, DUR.medium + DUR.short) + 0.1;
+
 export function PromisesMotion() {
-  // The plan drawing (PlanIllustration) draws on once 35% of it is on screen.
-  // Plain IntersectionObserver: it should not wait for GSAP.
+  // One row at a time: a row that enters waits for the one before it. CSS does the
+  // animating (app/globals.css, "process rows"), so this needs no GSAP. A row the
+  // reader has already scrolled past is finished at once, so nobody waits for it.
   useEffect(() => {
-    const plan = document.querySelector("#process [data-plan]");
-    if (!plan) return;
+    if (prefersReducedMotion()) return;
+    const waiting: HTMLElement[] = [];
+    let playing: HTMLElement | null = null;
+    let timer = 0;
+
+    const reveal = (row: HTMLElement) => {
+      row.setAttribute("data-on", "");
+      row.querySelectorAll(".plan").forEach((svg) => svg.classList.add("drawn"));
+    };
+    const passed = (row: HTMLElement) => row.getBoundingClientRect().bottom < 0;
+    const finish = (row: HTMLElement) => {
+      row.setAttribute("data-done", "");
+      reveal(row);
+    };
+    const next = () => {
+      window.clearTimeout(timer);
+      playing = null;
+      for (let row = waiting.shift(); row; row = waiting.shift()) {
+        if (passed(row)) {
+          finish(row);
+          continue;
+        }
+        playing = row;
+        reveal(row);
+        timer = window.setTimeout(next, ROW_TIME * 1000);
+        return;
+      }
+    };
+
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        plan.querySelectorAll(".plan").forEach((svg) => svg.classList.add("drawn"));
-        io.disconnect();
+      (entries) => {
+        for (const entry of entries) {
+          const row = entry.target as HTMLElement;
+          // Also true for rows a jump (anchor, End key) has carried past.
+          if (!entry.isIntersecting && entry.boundingClientRect.top > 0) continue;
+          if (!row.hasAttribute("data-queued")) {
+            row.setAttribute("data-queued", "");
+            waiting.push(row);
+          } else if (row === playing && passed(row)) {
+            finish(row);
+            next();
+          }
+        }
+        if (!playing) next();
       },
-      { threshold: 0.35 },
+      { rootMargin: `0px 0px -${ENTER_INSET}% 0px` },
     );
-    io.observe(plan);
-    return () => io.disconnect();
+    byId("process")
+      .querySelectorAll("[data-row]")
+      .forEach((row) => io.observe(row));
+    return () => {
+      io.disconnect();
+      window.clearTimeout(timer);
+    };
   }, []);
 
   useMotion(
     ({ gsap }) => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION, () => {
-        revealLines(gsap, byId("process"));
-        // As each row rises the number darkens. Photos are never faded or veiled: an
-        // earlier scrubbed veil left them part-washed whenever a row stopped short
-        // of the trigger's end.
-        gsap.utils.toArray<HTMLElement>(".promise-row").forEach((row) => {
-          gsap.fromTo(
-            row.querySelector(".promise-n"),
-            { color: "#8a8478" }, // 3.3:1 on the ground, the minimum for 30px type
-            { color: "#1D1C1A", ease: "none", scrollTrigger: { trigger: row, start: ENTER, end: "top 35%", scrub: SCRUB } },
-          );
-        });
-      });
+      mm.add(MOTION, () => revealLines(gsap, byId("process")));
       return () => mm.revert();
     },
     { scope: "process" },

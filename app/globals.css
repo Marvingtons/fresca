@@ -581,55 +581,53 @@ html:not(.intro) .hero-cycle {
    schedule rows from 640ms at the item stagger. Done at 1800ms. */
 .plan .w {
   stroke: var(--ink);
-  stroke-width: 1.4;
+  stroke-width: var(--lw);
 }
 .plan .win {
-  stroke-width: 0.8;
+  stroke-width: var(--lw);
 }
 .plan .t {
   stroke: var(--ink);
-  stroke-width: 0.7;
+  stroke-width: var(--lw);
   opacity: 0.55;
 }
 .plan .island {
-  stroke-width: 1.4;
+  stroke-width: var(--lw);
   opacity: 1;
 }
 .plan .dim {
   stroke: var(--ink);
-  stroke-width: 0.5;
+  stroke-width: var(--lw);
   opacity: 0.5;
 }
 .plan .swing {
   stroke: var(--accent);
-  stroke-width: 0.7;
+  stroke-width: var(--lw);
 }
 .plan .callout {
   fill: var(--accent);
 }
-/* Plan type is in drawing units, so the size rises as the drawing narrows: the
-   labels and numbers are never under 12px on screen. --u steps by the media box's
-   width (schedule below: 448 units across; beside, from 1280px: 600 units). */
+/* Plan type and lines are in drawing units, so they are divided by the drawing's
+   scale: labels are 12px and lines 1.5px on screen at any width. tan(atan2()) turns
+   the media box's width into a number; without it the fixed sizes below apply
+   (never under 12px at the widths the drawing is shown). */
 [data-plan] {
   container-type: inline-size;
 }
 .plan {
-  --u: 20px; /* down to 269px wide */
-}
-@container (min-width: 300px) {
-  .plan { --u: 18px; }
-}
-@container (min-width: 336px) {
-  .plan { --u: 16px; }
-}
-@container (min-width: 384px) {
-  .plan { --u: 14px; }
-}
-@container (min-width: 448px) {
-  .plan { --u: 12px; }
+  --view: 448;
+  --u: 19px;
+  --lw: 1.8px;
 }
 .plan-beside {
-  --u: 16.5px !important;
+  --view: 600;
+  --u: 16.5px;
+}
+@supports (width: calc(1px * tan(atan2(100cqw, 1px)))) {
+  .plan {
+    --u: calc(12px * var(--view) / tan(atan2(100cqw, 1px)));
+    --lw: calc(1.5px * var(--view) / tan(atan2(100cqw, 1px)));
+  }
 }
 .plan .num {
   font-family: var(--outfit);
@@ -690,6 +688,31 @@ html:not(.intro) .hero-cycle {
   .plan.drawn .plan-notes,
   .plan.drawn .plan-row {
     opacity: 1;
+  }
+}
+
+/* ───────── process rows (components/Promises.tsx): the photo fades in, then its
+   title and paragraph. PromisesMotion sets data-on, one row at a time; data-done
+   (the row was scrolled past) skips to the end. The plan draws instead of fading. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  [data-row-media="photo"] {
+    opacity: 0;
+    transition: opacity var(--dur-medium) var(--ease);
+  }
+  [data-row-text] {
+    opacity: 0;
+    transform: translateY(var(--rise));
+    transition: opacity var(--dur-short) var(--ease) var(--dur-medium), transform var(--dur-short) var(--ease) var(--dur-medium);
+  }
+  [data-row][data-on] > [data-row-media],
+  [data-row][data-on] > [data-row-text] {
+    opacity: 1;
+    transform: none;
+  }
+  [data-row][data-done] > [data-row-media],
+  [data-row][data-done] > [data-row-text],
+  [data-row][data-done] .plan * {
+    transition: none;
   }
 }
 
