@@ -15,7 +15,6 @@ function WallPiece({ item }: { item: WallItem }) {
     return (
       <span
         aria-hidden="true"
-        data-speed={item.speed}
         style={at(item.x, item.y)}
         className={`${placed} z-[1] whitespace-nowrap font-serif text-[clamp(64px,9.2vw,152px)] font-normal leading-[.9] tracking-[-.02em] max-md:text-[19vw] ${item.right ? "max-md:self-end" : ""}`}
       >
@@ -27,9 +26,8 @@ function WallPiece({ item }: { item: WallItem }) {
   if (item.kind === "text") {
     return (
       <p
-        data-speed={item.speed}
         style={{ ...at(item.x, item.y), "--mw": item.maxWidth } as CSSProperties}
-        className={`art-p ${placed} z-[2] m-0 max-w-[330px] text-[15px] text-body md:max-w-[var(--mw)]`}
+        className={`art-p ${placed} z-[2] copy m-0 text-body md:max-w-[var(--mw)]`}
       >
         {item.text}
         {item.link && (
@@ -37,7 +35,7 @@ function WallPiece({ item }: { item: WallItem }) {
             <br />
             <a
               href={item.link.href}
-              className="mt-[6px] inline-flex min-h-[44px] items-center text-[11px] uppercase tracking-[.2em] text-ink underline underline-offset-[6px] max-md:text-[12px]"
+              className="mt-[6px] inline-flex min-h-[44px] items-center label text-ink underline underline-offset-[6px]"
             >
               {item.link.label}
             </a>
@@ -55,21 +53,20 @@ function WallPiece({ item }: { item: WallItem }) {
   return (
     // A plain figure until project pages exist: plates link nowhere.
     <figure
-      data-speed={item.speed}
       style={at(item.x, item.y, item.w)}
       className={`pl ${placed} z-[2] w-[var(--w)] text-ink ${item.right ? "max-md:!w-1/2 max-md:self-end" : "max-md:!w-[64%]"}`}
     >
       <div className="pl-frame relative overflow-hidden bg-ground-2" style={{ aspectRatio: item.ratio }}>
         <div
           data-focus={item.focus}
-          className={`pl-img absolute left-0 ${item.focus === "top" ? "top-0" : "top-[-10%]"} h-[120%] w-full`}
+          className={`pl-img absolute left-0 ${item.focus === "top" ? "top-0" : "top-[-4%]"} h-[108%] w-full`}
         >
-          {/* The photo layer is 120% of the frame's height (parallax room). */}
+          {/* The photo layer is 108% of the frame's height (parallax room). */}
           <Photo
             src={item.src}
             alt={item.alt}
             sizes={`(min-width: 861px) ${parseFloat(item.w)}vw, ${mobileWidth}vw`}
-            box={ratio(item.ratio) / 1.2}
+            box={ratio(item.ratio) / 1.08}
           />
         </div>
       </div>
@@ -79,10 +76,10 @@ function WallPiece({ item }: { item: WallItem }) {
           item.right ? "md:ml-[min(0px,calc(100%-180px))]" : ""
         }`}
       >
-        <span className="text-[11px] uppercase leading-[18px] tracking-[.16em] text-ink/65">{item.no}</span>
-        <h3 className="text-[12px] font-normal uppercase leading-[18px] tracking-[.14em] text-ink">{item.title}</h3>
-        {item.city && <span className="col-start-2 text-[11px] text-ink/65">{item.city}</span>}
-        {item.caption && <span className="col-start-2 text-[11px] leading-[1.5] text-ink/65">{item.caption}</span>}
+        <span className="label text-ink/65">{item.no}</span>
+        <h3 className="label text-ink">{item.title}</h3>
+        {item.city && <span className="label col-start-2 text-ink/65">{item.city}</span>}
+        {item.caption && <span className="label col-start-2 text-ink/65">{item.caption}</span>}
       </figcaption>
     </figure>
   );
@@ -110,7 +107,7 @@ export default function StudioWall() {
       {studio.items.map((item, i) => (
         <WallPiece key={i} item={item} />
       ))}
-      <StudioWallMotion drift={studio.drift} />
+      <StudioWallMotion />
     </section>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import type { gsap as Gsap } from "gsap";
 import type { ScrollTrigger as ScrollTriggerType } from "gsap/ScrollTrigger";
+import { setupMotion } from "./motion";
 
 /**
  * GSAP and ScrollTrigger load after hydration, in their own chunk, so they are
@@ -19,6 +20,7 @@ export function loadMotion(): Promise<Motion> {
     const { gsap } = g;
     const { ScrollTrigger } = st;
     gsap.registerPlugin(ScrollTrigger);
+    setupMotion(gsap);
     // Mobile browsers resize the viewport as the address bar shows/hides; refreshing
     // on that mid-scroll makes sticky and pinned sections jump.
     ScrollTrigger.config({ ignoreMobileResize: true });

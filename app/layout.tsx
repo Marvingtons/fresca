@@ -6,6 +6,7 @@ import { heroFilm } from "@/content/media";
 import { hero, site } from "@/content/site";
 import { INTRO_SIZES, introScript } from "@/lib/intro";
 import { sharing } from "@/lib/metadata";
+import { motionVars } from "@/lib/motion";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -59,7 +60,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children, ld }: Readonly<{ children: React.ReactNode; ld: React.ReactNode }>) {
   return (
     // `intro` may be added to <html> before hydration by introScript.
-    <html lang="en" className={`${cormorant.variable} ${outfit.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${cormorant.variable} ${outfit.variable}`} style={motionVars} suppressHydrationWarning>
       <head>
         {/* Also preloads the LCP image: the intro's first frame, or the hero poster. */}
         <script dangerouslySetInnerHTML={{ __html: introScript(introFrame, heroFilm.poster.avif) }} />

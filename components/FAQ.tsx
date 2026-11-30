@@ -12,7 +12,7 @@ export default function FAQ() {
           <Reveal as="h2" variant="fade" className="cap text-muted-2">
             {faq.eyebrow}
           </Reveal>
-          <Reveal as="p" variant="lines" className="mt-4 font-serif text-[clamp(44px,5vw,80px)] font-normal leading-[.98]">
+          <Reveal as="p" variant="lines" className="mt-4 section-h leading-[.98]">
             {faq.heading}
           </Reveal>
         </hgroup>
@@ -25,13 +25,13 @@ export default function FAQ() {
                 <h3 className="font-serif text-[clamp(22px,2vw,30px)] font-normal leading-[1.2]">{item.q}</h3>
                 <span
                   aria-hidden="true"
-                  className="grid h-10 w-10 flex-none place-items-center rounded-full border border-line transition-[transform,background-color] duration-[400ms,300ms] group-open:rotate-45 group-open:bg-ink group-open:text-ground"
+                  className="grid h-10 w-10 flex-none place-items-center rounded-full border border-line transition-[transform,background-color] group-open:rotate-45 group-open:bg-ink group-open:text-ground"
                 >
                   +
                 </span>
               </summary>
               <div className="overflow-hidden">
-                <p className="mb-[26px] max-w-[640px] text-body">{item.a}</p>
+                <p className="mb-[26px] copy text-body">{item.a}</p>
               </div>
             </details>
           </Reveal>

@@ -5,7 +5,7 @@ import { heroFilm } from "@/content/media";
 import { hero, site } from "@/content/site";
 import { useMotion } from "@/lib/gsap";
 import { INTRO_KEY, INTRO_SIZES, introIsPlaying } from "@/lib/intro";
-import { MOTION } from "@/lib/motion";
+import { DUR, EASE, IMAGE_SCALE, MOTION, PARALLAX, RISE, SCRUB, STAGGER } from "@/lib/motion";
 import HeroFilm from "./HeroFilm";
 import Line from "./LineReveal";
 import Lockup from "./Lockup";
@@ -60,8 +60,8 @@ export default function Hero() {
           gsap.set(imgs, { autoAlpha: 0 });
           gsap.set(imgs[0], { autoAlpha: 1 });
           gsap.set(".hero-content", { visibility: "hidden" });
-          gsap.set(".hero-ln > span", { y: 0, yPercent: 110 });
-          gsap.set(".hero-fade", { autoAlpha: 0, y: 14 });
+          gsap.set(".hero-ln > span", { opacity: 0, y: RISE });
+          gsap.set(".hero-fade", { autoAlpha: 0, y: RISE });
           gsap.set(".hero-shade", { opacity: 0 });
           gsap.set(header, { autoAlpha: 0 });
 
@@ -69,22 +69,23 @@ export default function Hero() {
           // is the text layer shown and its reveal timeline created. Recorded in this
           // matchMedia context (ctx.add), so it is reverted with everything else.
           const onPreloaderComplete = ctx.add("onPreloaderComplete", () => {
-            // Starts 0.5s later (2.95s into the intro), as the frame opens behind it.
+            // Starts 600ms later, once the photo opening behind it is past 60% settled.
             gsap
-              .timeline({ delay: 0.5 })
+              .timeline({ delay: DUR.short })
               .set(".hero-content", { visibility: "visible" })
               .add(() => setTextHidden(false), 0)
-              .to(".hero-ln > span", { yPercent: 0, duration: 1.2, stagger: 0.1, ease: "power4.out" }, 0)
-              .to(".hero-fade", { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.08, ease: "power2.out" }, 0.25);
+              .to(".hero-ln > span", { opacity: 1, y: 0, duration: DUR.medium, stagger: STAGGER.line, ease: EASE }, 0)
+              .to(".hero-fade", { autoAlpha: 1, y: 0, duration: DUR.medium, stagger: STAGGER.item, ease: EASE }, 0.3);
           });
 
-          const intro = gsap.timeline({ defaults: { ease: "power3.inOut" } });
+          // The counter runs for one long beat, then the frame opens over another.
+          const OPEN = DUR.long;
+          const intro = gsap.timeline({ defaults: { ease: EASE, duration: DUR.long } });
           intro.to(
             counter,
             {
               v: 100,
-              duration: 2,
-              ease: "power1.inOut",
+              ease: "none",
               onUpdate: () => {
                 if (countRef.current) countRef.current.textContent = String(Math.round(counter.v)).padStart(3, "0");
               },
@@ -92,22 +93,22 @@ export default function Hero() {
             0,
           );
           imgs.forEach((img, i) => {
-            if (i) intro.set(img, { autoAlpha: 1 }, 0.33 * i);
+            if (i) intro.set(img, { autoAlpha: 1 }, (OPEN / imgs.length) * i);
           });
           intro
-            .to(".intro-ui", { autoAlpha: 0, duration: 0.4, ease: "power1.out" }, 2.05)
-            .add(() => onPreloaderComplete(), 2.45)
+            .to(".intro-ui", { autoAlpha: 0, duration: DUR.short }, OPEN)
+            .add(() => onPreloaderComplete(), OPEN + DUR.short)
             // Explicit start shape: the browser shortens the computed inset() to two
             // values, which would make the frame open from the bottom-left corner.
             .fromTo(
               ".hero-media",
               { clipPath: "inset(37% 41.5% 37% 41.5%)" },
-              { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5 },
-              2.1,
+              { clipPath: "inset(0% 0% 0% 0%)" },
+              OPEN,
             )
-            .fromTo(".hero-final", { scale: 1.35 }, { scale: 1.06, duration: 1.9, ease: "power3.out" }, 2.1)
-            .to(".hero-shade", { opacity: 1, duration: 1, ease: "power1.out" }, 2.6)
-            .to(header, { autoAlpha: 1, duration: 0.8, ease: "power1.out" }, 3.2)
+            .fromTo(".hero-final", { scale: IMAGE_SCALE }, { scale: 1 }, OPEN)
+            .to(".hero-shade", { opacity: 1, duration: DUR.medium }, OPEN + DUR.short)
+            .to(header, { autoAlpha: 1, duration: DUR.short }, OPEN + DUR.long)
             .add(() => {
               try {
                 sessionStorage.setItem(INTRO_KEY, "1");
@@ -115,22 +116,22 @@ export default function Hero() {
               html.classList.remove("intro");
               start();
               setIntroDone(true);
-            }, 3.4)
+            }, OPEN + DUR.long)
             // Recalculate triggers once everything has settled, not mid-animation.
             .eventCallback("onComplete", () => ScrollTrigger.refresh());
         }
 
-        // Hero parallax: the photo sinks while the text rises and fades.
+        // Hero parallax: the photo sinks a little while the text fades.
         gsap.to(".hero-final", {
-          yPercent: 14,
+          yPercent: PARALLAX,
           ease: "none",
-          scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
+          scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: SCRUB },
         });
         gsap.to(".hero-content", {
-          yPercent: -40,
+          y: -RISE,
           opacity: 0,
           ease: "none",
-          scrollTrigger: { trigger: root.current, start: "top top", end: "70% top", scrub: true },
+          scrollTrigger: { trigger: root.current, start: "top top", end: "70% top", scrub: SCRUB },
         });
       });
       return () => mm.revert();
@@ -153,7 +154,7 @@ export default function Hero() {
         ))}
         {/* Poster (the film's first frame, and the LCP image) with the film over it. The
             wrapper carries the intro zoom and the parallax so both layers move as one. */}
-        <div className="hero-final absolute inset-0 scale-[1.06]">
+        <div className="hero-final absolute inset-0">
           <picture>
             <source srcSet={heroFilm.poster.avif} type="image/avif" />
             <source srcSet={heroFilm.poster.webp} type="image/webp" />
@@ -197,8 +198,8 @@ export default function Hero() {
             <em className="font-medium">{hero.lines[1]}</em>
           </Line>
         </h1>
-        <p className="hero-fade mt-5 max-w-[34ch] font-outfit text-base font-light text-white/[.86] sm:text-[17px]">{hero.text}</p>
-        <p className="hero-fade mt-4 font-outfit text-[12px] font-normal uppercase tracking-[.18em] text-white/70">{site.location}</p>
+        <p className="hero-fade mt-5 copy font-outfit font-light text-white/[.86]">{hero.text}</p>
+        <p className="hero-fade mt-4 label text-white/70">{site.location}</p>
       </div>
     </section>
   );

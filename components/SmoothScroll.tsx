@@ -4,7 +4,7 @@ import type Lenis from "lenis";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { loadMotion } from "@/lib/gsap";
 import { introIsPlaying } from "@/lib/intro";
-import { prefersReducedMotion } from "@/lib/motion";
+import { DUR, ease, prefersReducedMotion } from "@/lib/motion";
 
 type ScrollApi = {
   /** Smooth-scroll to an element, a selector like "#faq", or a y position. */
@@ -87,7 +87,7 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     const el = typeof target === "string" ? document.querySelector<HTMLElement>(target) : target;
     if (el == null) return;
     const dest = typeof el === "number" ? el : destination(el);
-    if (lenisRef.current) lenisRef.current.scrollTo(dest, { duration: 1.6 });
+    if (lenisRef.current) lenisRef.current.scrollTo(dest, { duration: DUR.long, easing: ease });
     else if (typeof dest === "number") window.scrollTo({ top: dest });
     else dest.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, []);

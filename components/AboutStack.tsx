@@ -22,7 +22,7 @@ import Reveal from "./Reveal";
  */
 const LEFT = "min-[1024px]:col-[1/7]";
 const BLOCK = "mt-10 min-[1024px]:mt-16";
-const small = "font-outfit text-[11px] uppercase leading-none tracking-[.16em]";
+const small = "label";
 
 /** A square crop of a plate photo, scaled about its focus point. */
 function Detail({ src, alt, focus, zoom }: (typeof about.details)[number]) {
@@ -51,7 +51,7 @@ export default function AboutStack() {
           <Reveal as="h2" variant="fade" className={`cap mb-5 text-muted ${LEFT} min-[1024px]:row-start-1`}>
             {about.eyebrow}
           </Reveal>
-          <Reveal as="p" variant="lines" className={`mb-7 font-serif text-[clamp(48px,6vw,104px)] font-normal leading-[.95] ${LEFT} min-[1024px]:row-start-2`}>
+          <Reveal as="p" variant="lines" className={`mb-7 font-serif text-[clamp(48px,6vw,104px)] font-medium leading-[.95] ${LEFT} min-[1024px]:row-start-2`}>
             {about.heading[0]} <br />
             <em>{about.heading[1]}</em>
           </Reveal>
@@ -59,7 +59,7 @@ export default function AboutStack() {
 
         {/* Paragraph and facts: beside the heading, or under it when the portrait has those columns. */}
         <div className={portrait.enabled ? `${LEFT} min-[1024px]:row-[3/5]` : "min-[1024px]:col-[7/13] min-[1024px]:row-[2/6]"}>
-          <Reveal as="p" variant="fade" className="max-w-[460px] text-body">
+          <Reveal as="p" variant="fade" className="copy text-body">
             {about.text}
           </Reveal>
 
@@ -95,7 +95,7 @@ export default function AboutStack() {
           <Reveal as="blockquote" variant="lines" className="about-quote font-cormorant text-[clamp(32px,3.6vw,56px)] font-medium leading-[1.1]">
             {quote.text}
           </Reveal>
-          <Reveal as="figcaption" variant="fade" className="mt-7 font-outfit text-[12px] uppercase tracking-[.16em]">
+          <Reveal as="figcaption" variant="fade" className="label mt-7">
             {founder.name}
           </Reveal>
         </figure>

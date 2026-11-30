@@ -103,7 +103,7 @@ export default function ContactForm() {
 
   const sending = status === "sending";
   const input =
-    "w-full border-0 border-b bg-transparent pb-3 pt-2.5 text-ground outline-none transition-colors duration-300 focus:border-ground";
+    "w-full border-0 border-b bg-transparent pb-3 pt-2.5 text-ground outline-none transition-colors focus:border-ground";
 
   return (
     <form ref={formRef} noValidate onSubmit={onSubmit} className="grid flex-[1_1_420px] content-start gap-3.5" aria-busy={sending}>
@@ -126,12 +126,12 @@ export default function ContactForm() {
         };
         return (
           <div key={f.name}>
-            <label htmlFor={id} className="mb-1.5 block text-[11px] uppercase tracking-[.22em] text-on-dark max-md:text-[12px]">
+            <label htmlFor={id} className="label mb-1.5 block text-on-dark">
               {contact.fields[f.name]}
             </label>
             {f.multiline ? <textarea rows={3} {...props} className={`${props.className} min-h-[90px] resize-y`} /> : <input type={f.type ?? "text"} {...props} />}
             {error && (
-              <p id={`${id}-error`} className="mt-1.5 text-[13px] text-error">
+              <p id={`${id}-error`} className="copy mt-1.5 text-error">
                 {error}
               </p>
             )}
@@ -148,14 +148,14 @@ export default function ContactForm() {
       <button type="submit" disabled={sending} className="pill pill-light mt-3 cursor-pointer justify-self-start border-0 disabled:cursor-wait disabled:opacity-70">
         {sending ? contact.sending : contact.submit}
       </button>
-      <p className="text-[13px] text-on-dark">
+      <p className="copy text-on-dark">
         {privacy.formNote}{" "}
         <Link href={privacy.link.href} className="underline underline-offset-2 hover:text-ground">
           {privacy.link.label}
         </Link>
       </p>
       {status === "error" && (
-        <p role="alert" className="text-[13px] text-error">
+        <p role="alert" className="copy text-error">
           {contact.error}
         </p>
       )}

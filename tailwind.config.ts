@@ -7,6 +7,10 @@ const config: Config = {
     // Use max-md: for mobile-only overrides. sm: is for the header call to action
     // (the short label under 640px).
     screens: { sm: "640px", md: "861px" },
+    // The motion system's values only (lib/motion.ts). `transition-*` alone gives
+    // the short duration and the one easing; duration-300, ease-out etc. do not exist.
+    transitionDuration: { DEFAULT: "var(--dur-short)", medium: "var(--dur-medium)", long: "var(--dur-long)" },
+    transitionTimingFunction: { DEFAULT: "var(--ease)" },
     extend: {
       colors: {
         ground: "#F4F2EB",
@@ -35,9 +39,6 @@ const config: Config = {
       },
       spacing: {
         pad: "var(--pad)",
-      },
-      transitionTimingFunction: {
-        curtain: "cubic-bezier(.76,0,.24,1)",
       },
     },
   },

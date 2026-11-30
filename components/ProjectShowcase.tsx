@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { showcase } from "@/content/site";
 import { type Motion, useMotion } from "@/lib/gsap";
-import { MOTION, prefersReducedMotion } from "@/lib/motion";
+import { DUR, EASE, IMAGE_SCALE, MOTION, prefersReducedMotion, RISE, SCRUB, SETTLED, STAGGER } from "@/lib/motion";
 import Photo from "./Photo";
 
 const { projects } = showcase;
@@ -27,7 +27,7 @@ function Arrow({ dir, onClick }: { dir: "prev" | "next"; onClick: () => void }) 
       type="button"
       onClick={onClick}
       aria-label={dir === "prev" ? "Previous project" : "Next project"}
-      className="grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-ink/40 bg-transparent text-ink transition-colors duration-300 hover:bg-ink hover:text-ground"
+      className="grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-ink/40 bg-transparent text-ink transition-colors hover:bg-ink hover:text-ground"
     >
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
         <path d={dir === "prev" ? "M10 3 5 8l5 5" : "m6 3 5 5-5 5"} />
@@ -52,20 +52,20 @@ export default function ProjectShowcase() {
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
         // The clipped frame opens to the full photo, then the caption row arrives.
-        // scrub 1.2 (was 0.8, Karen round 3): the reveal trails the scroll a little more.
+        const GROW = 3; // the photo's share of the timeline; its text waits for SETTLED of it
         gsap
-          .timeline({ scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: 1.2 } })
-          .fromTo(".sc-media", { clipPath: "inset(24% 28% 24% 28%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 3, ease: "power2.out" }, 0)
-          .fromTo(".sc-img", { scale: 1.4 }, { scale: 1, duration: 3, ease: "power2.out" }, 0)
-          .fromTo(".sc-title-mask", { yPercent: -40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1 }, 1.9)
-          .fromTo(".sc-fade", { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 1, stagger: 0.15 }, 2.1);
+          .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: SCRUB } })
+          .fromTo(".sc-media", { clipPath: "inset(24% 28% 24% 28%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: GROW }, 0)
+          .fromTo(".sc-img", { scale: IMAGE_SCALE }, { scale: 1, duration: GROW }, 0)
+          .fromTo(".sc-title-mask", { y: RISE, opacity: 0 }, { y: 0, opacity: 1, duration: 1 }, GROW * SETTLED)
+          .fromTo(".sc-fade", { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: 1, stagger: STAGGER.item }, GROW * SETTLED);
       });
       return () => mm.revert();
     },
     { scope: root },
   );
 
-  // Prev/next: the incoming photo wipes across while the title swaps through its mask.
+  // Prev/next: the incoming photo wipes across while the title fades out and back in.
   const go = (dir: 1 | -1) => {
     if (busy.current) return;
     const n = wrap(cur.current + dir);
@@ -88,34 +88,34 @@ export default function ProjectShowcase() {
     gsap.set(next, { opacity: 1, zIndex: 2, clipPath: dir > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" });
     gsap.to(next, {
       clipPath: "inset(0 0% 0 0%)",
-      duration: 1.2,
-      ease: "power3.inOut",
+      duration: DUR.long,
+      ease: EASE,
       onComplete: () => {
         gsap.set(prev, { opacity: 0, zIndex: 0 });
         gsap.set(next, { zIndex: 1, clearProps: "clipPath" });
         busy.current = false;
       },
     });
-    gsap.fromTo(next, { scale: 1.15 }, { scale: 1, duration: 1.6, ease: "power3.out" });
+    gsap.fromTo(next, { scale: IMAGE_SCALE }, { scale: 1, duration: DUR.long });
     gsap.to(titleRef.current, {
-      yPercent: -110,
-      duration: 0.45,
-      ease: "power2.in",
+      opacity: 0,
+      duration: DUR.short,
       onComplete: () => {
         setShown(n);
-        gsap.fromTo(titleRef.current, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: "power3.out" });
+        // Back once the photo is 60% across.
+        gsap.fromTo(titleRef.current, { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: DUR.short, delay: DUR.long * SETTLED - DUR.short });
       },
     });
-    gsap.fromTo(".sc-city", { opacity: 1 }, { opacity: 0, duration: 0.3, yoyo: true, repeat: 1, repeatDelay: 0.25 });
+    gsap.fromTo(".sc-city", { opacity: 1 }, { opacity: 0, duration: DUR.short, yoyo: true, repeat: 1, repeatDelay: DUR.long * SETTLED - DUR.short });
   };
 
   const p = projects[shown];
 
   return (
-    <section ref={root} id="work" aria-label="Selected projects" className="relative h-[280vh]">
+    <section ref={root} id="work" aria-label="Selected projects" className="relative h-[280vh] motion-reduce:h-auto motion-reduce:pb-16">
       {/* The page ground shows around the slide: no backdrop, nothing drawn over the photo.
           Header height --hh: 72px, 88px on desktop. */}
-      <div className="sticky top-0 flex h-svh items-center justify-center pt-[var(--hh)] [--hh:72px] md:[--hh:88px]">
+      <div className="sticky top-0 motion-reduce:static flex h-svh items-center justify-center pt-[var(--hh)] [--hh:72px] md:[--hh:88px]">
         {/* Eyebrow, one 4:3 slide, caption row: all the width of the slide, which is as
             large as the screen and FRAME_MAX allow. */}
         <div style={{ width: `min(${FRAME_MAX}px, calc(100vw - 2 * var(--pad)), calc((100svh - var(--hh) - ${CHROME}px) * 4 / 3))` }}>
@@ -155,11 +155,11 @@ export default function ProjectShowcase() {
                 {p.title}
               </h3>
             </div>
-            <p className="sc-city sc-fade col-start-1 font-outfit text-[12px] uppercase tracking-[.16em] text-ink/65 md:row-start-2">
+            <p className="sc-city sc-fade col-start-1 label text-ink/65 md:row-start-2">
               {p.city}
             </p>
             <div className="sc-fade col-start-2 flex items-center gap-4 md:row-span-2 md:row-start-1">
-              <span className="font-outfit text-[12px] tabular-nums" aria-live="polite">
+              <span className="label tabular-nums" aria-live="polite">
                 {pad2(shown + 1)} / {pad2(projects.length)}
               </span>
               <div className="flex items-center gap-2">

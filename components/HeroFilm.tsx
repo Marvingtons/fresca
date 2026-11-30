@@ -74,7 +74,7 @@ export default function HeroFilm({ ready }: { ready: boolean }) {
       aria-hidden="true"
       tabIndex={-1}
       disablePictureInPicture
-      className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-[400ms] ease-out"
+      className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity"
     />
   );
 }

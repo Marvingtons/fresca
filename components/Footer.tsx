@@ -18,16 +18,16 @@ export default function Footer() {
             <Reveal as="h2" variant="fade" className="cap text-on-dark">
               {contact.eyebrow}
             </Reveal>
-            <Reveal as="p" variant="lines" className="mb-6 mt-[18px] font-serif text-[clamp(52px,6.4vw,110px)] font-normal leading-[.94]">
+            <Reveal as="p" variant="lines" className="mb-6 mt-[18px] section-h leading-[.94]">
               {contact.heading[0]} <br />
               <em>{contact.heading[1]}</em>
             </Reveal>
           </hgroup>
           <Reveal variant="fade" stagger>
-            <p className="max-w-[420px] text-on-dark">
+            <p className="copy text-on-dark">
               <Copy text={contact.text} />
             </p>
-            <p className="mt-5 max-w-[420px] text-sm text-on-dark">
+            <p className="copy mt-5 text-on-dark">
               <span className="cap mr-2 text-ground">{contact.serviceArea.label}</span>
               {contact.serviceArea.text}
             </p>

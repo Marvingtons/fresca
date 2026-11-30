@@ -7,8 +7,8 @@
  * complete with reduced motion.
  *
  * Two drawings share the plan, each with a viewBox cropped to its content and
- * rendered at the full width of the media box: from 1024px the schedule sits
- * beside the plan (walls span 80% of the width), below that it sits under it.
+ * rendered at the full width of the media box: from 1280px the schedule sits
+ * beside the plan, below that it sits under it, one row per item.
  *
  * The schedule labels and the 24'-0" dimension are illustrative.
  */
@@ -78,7 +78,7 @@ function Plan() {
         <path className="swing" d="M240 270A40 40 0 0 1 200 230" />
         <path className="swing" d="M330 110A40 40 0 0 1 370 150" />
         <path className="swing" d="M200 300A40 40 0 0 1 240 340" />
-        <text className="lab" x="263" y="440">
+        <text className="lab" x="280" y="442" textAnchor="middle">
           24&apos;-0&quot;
         </text>
         {[
@@ -87,8 +87,8 @@ function Plan() {
           [130, 150, 3],
         ].map(([cx, cy, n]) => (
           <g key={n}>
-            <circle className="callout" cx={cx} cy={cy} r="7" />
-            <text className="num" x={cx} y={cy + 3} textAnchor="middle">
+            <circle className="callout" cx={cx} cy={cy} r="12" />
+            <text className="num" x={cx} y={cy}>
               {n}
             </text>
           </g>
@@ -101,8 +101,8 @@ function Plan() {
 function Callout({ n }: { n: number }) {
   return (
     <>
-      <circle className="callout" cx="6" cy="0" r="6" />
-      <text className="num" x="6" y="2.5" textAnchor="middle">
+      <circle className="callout" cx="12" cy="0" r="12" />
+      <text className="num" x="12" y="0">
         {n}
       </text>
     </>
@@ -114,31 +114,31 @@ export default function PlanIllustration() {
 
   return (
     <div data-plan>
-      {/* 1024px and up: schedule beside the plan, item and finish on two lines. */}
-      <svg {...svgProps} viewBox="58 54 546 391" className={`${cls} hidden min-[1024px]:block`}>
+      {/* 1280px and up: schedule beside the plan, item and finish on two lines. */}
+      <svg {...svgProps} viewBox="58 54 600 395" className={`${cls} plan-beside hidden min-[1280px]:block`}>
         <Plan />
-        <g transform="translate(520 70)">
+        <g transform="translate(524 76)">
           <g className="plan-row" style={row(0)}>
             <text className="lab" x="0" y="0">
               SCHEDULE
             </text>
-            <path className="dim" d="M0 10H83" />
+            <path className="dim" d="M0 14H134" />
           </g>
           {schedule.map((line, i) => (
-            <g key={line.n} className="plan-row" style={row(i + 1)} transform={`translate(0 ${26 + i * 38})`}>
+            <g key={line.n} className="plan-row" style={row(i + 1)} transform={`translate(0 ${40 + i * 64})`}>
               <Callout n={line.n} />
-              <text className="lab item" x="20" y="3">
+              <text className="lab item" x="34" y="5">
                 {line.item}
               </text>
-              <text className="lab foot" x="20" y="15">
+              <text className="lab foot" x="34" y="26">
                 {line.spec}
               </text>
-              <path className="dim" d="M0 25H83" />
+              <path className="dim" d="M0 40H134" />
             </g>
           ))}
           <g className="plan-row" style={row(4)}>
             {FOOTNOTE.map((text, i) => (
-              <text key={text} className="lab foot" x="0" y={150 + i * 12}>
+              <text key={text} className="lab foot" x="0" y={238 + i * 22}>
                 {text}
               </text>
             ))}
@@ -146,27 +146,27 @@ export default function PlanIllustration() {
         </g>
       </svg>
 
-      {/* Under 1024px: the plan at full width, schedule in three columns below it. */}
-      <svg {...svgProps} viewBox="58 54 448 490" className={`${cls} plan-below min-[1024px]:hidden`}>
+      {/* Under 1280px: the plan at full width, the schedule's rows below it. */}
+      <svg {...svgProps} viewBox="58 54 448 582" className={`${cls} min-[1280px]:hidden`}>
         <Plan />
-        <g transform="translate(60 474)">
+        <g transform="translate(60 480)">
           <g className="plan-row" style={row(0)}>
             <text className="lab" x="0" y="0">
               SCHEDULE
             </text>
-            <path className="dim" d="M0 10H440" />
+            <path className="dim" d="M0 12H440" />
           </g>
           {schedule.map((line, i) => (
-            <g key={line.n} className="plan-row" style={row(i + 1)} transform={`translate(${i * 150} 30)`}>
+            <g key={line.n} className="plan-row" style={row(i + 1)} transform={`translate(0 ${34 + i * 30})`}>
               <Callout n={line.n} />
-              <text className="lab item" x="18" y="3.5">
+              <text className="lab item" x="36" y="6">
                 {line.item}, {line.spec}
               </text>
             </g>
           ))}
           <g className="plan-row" style={row(4)}>
-            <path className="dim" d="M0 46H440" />
-            <text className="lab foot" x="0" y="64">
+            <path className="dim" d="M0 116H440" />
+            <text className="lab foot" x="0" y="142">
               {FOOTNOTE.join(" ")}
             </text>
           </g>

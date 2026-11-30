@@ -3,12 +3,10 @@
 import { useRef } from "react";
 import { approach } from "@/content/site";
 import { useMotion } from "@/lib/gsap";
-import { MOTION } from "@/lib/motion";
+import { ENTER, MOTION, RISE, SCRUB, STAGGER } from "@/lib/motion";
 import ApproachDrawing from "./ApproachDrawing";
 import Photo from "./Photo";
 
-/** Every animation here eases behind the scroll by this much (the one-off drawings excepted). */
-const SCRUB = 1.2;
 /**
  * Titles and paragraphs travel at this fraction of the drawings' speed once
  * their card has passed the viewport centre (aligned until then, so text never
@@ -29,7 +27,7 @@ const GRID = [0, 0.2]; // grid lines draw in
 const DOCK = [0.2, 0.35]; // headline scales down to the docked line
 const LABEL_OUT = [0.28, 0.35]; // the (04) label fades as the docked line arrives
 const TRAVEL_FROM = 0.3; // cards start in from the right edge
-const EXIT = [0.9, 1]; // cards slow to a stop, the navy lightens 4% toward ivory
+const EXIT = [0.9, 1]; // the last card arrives, the navy lightens 4% toward ivory
 
 /**
  * (04) Approach. With motion the section holds one screen (CSS sticky, so
@@ -40,7 +38,7 @@ const EXIT = [0.9, 1]; // cards slow to a stop, the navy lightens 4% toward ivor
  *   3. the cards travel left, drawings at full speed and their text a little
  *      slower; a crosshair rides the scroll position behind them and the ruler
  *      reads the distance under the viewport centre;
- *   4. the cards ease to a stop with the last one centred.
+ *   4. the cards stop with the last one centred.
  * Each drawing draws once, on a timer, when its card crosses DRAW_AT.
  * Without motion nothing pins: headline, then the three cards in a column,
  * drawings complete (app/globals.css).
@@ -127,11 +125,9 @@ export default function Approach() {
         };
 
         const span = (range: number[]) => range[1] - range[0];
-        // Cards travel linearly, then ease out over the last 10% with no jump in
-        // speed: power1.out starts at twice its average, so the eased stretch
-        // covers half of what the linear speed would.
+        // Cards travel at one speed throughout; SCRUB does the easing.
         const linear = EXIT[0] - TRAVEL_FROM;
-        const midX = () => startX - (startX - endX) * (linear / (linear + span(EXIT) / 2));
+        const midX = () => startX - (startX - endX) * (linear / (linear + span(EXIT)));
 
         const tl = gsap.timeline({
           defaults: { ease: "none" },
@@ -143,7 +139,7 @@ export default function Approach() {
           .fromTo(
             line1,
             { x: 0, y: 0, scale: 1 },
-            { x: () => dockAt.offsetLeft - headline.offsetLeft - line1.offsetLeft, y: () => dockAt.offsetTop - headTop() - line1.offsetTop, scale: dockScale, duration: span(DOCK), ease: "power2.inOut" },
+            { x: () => dockAt.offsetLeft - headline.offsetLeft - line1.offsetLeft, y: () => dockAt.offsetTop - headTop() - line1.offsetTop, scale: dockScale, duration: span(DOCK) },
             DOCK[0],
           )
           .fromTo(
@@ -155,25 +151,28 @@ export default function Approach() {
               y: () => dockAt.offsetTop - headTop() - line2.offsetTop,
               scale: dockScale,
               duration: span(DOCK),
-              ease: "power2.inOut",
             },
             DOCK[0],
           )
           .fromTo(".ap-label", { opacity: 1 }, { opacity: 0, duration: span(LABEL_OUT), immediateRender: false }, LABEL_OUT[0])
           .fromTo([".ap-ruler", ".ap-read", ".ap-cross"], { opacity: 0 }, { opacity: 1, duration: span(DOCK) }, DOCK[0])
           .fromTo(track, { x: () => startX }, { x: midX, duration: linear }, TRAVEL_FROM)
-          .to(track, { x: () => endX, duration: span(EXIT), ease: "power1.out" }, EXIT[0])
+          .to(track, { x: () => endX, duration: span(EXIT) }, EXIT[0])
           .fromTo(".ap-exit", { opacity: 0 }, { opacity: 0.04, duration: span(EXIT) }, EXIT[0]);
 
         // Before the hold: the headline rises into its masks and the label fades
         // in as the section scrolls up to the top, scrubbed like the rest.
         gsap
-          .timeline({ scrollTrigger: { trigger: section, start: "top 85%", end: "top top", scrub: SCRUB } })
-          .fromTo(".ap-headline .rv-line", { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.15, ease: "power2.out" }, 0)
+          .timeline({ scrollTrigger: { trigger: section, start: ENTER, end: "top top", scrub: SCRUB } })
+          .fromTo(".ap-headline .rv-line", { y: RISE, opacity: 0 }, { y: 0, opacity: 1, stagger: STAGGER.line, ease: "none" }, 0)
           .fromTo(".ap-label", { opacity: 0 }, { opacity: 1, ease: "none" }, 0);
 
         follow();
+        // A refresh mid-scroll (a photo loading) re-renders the timeline without its
+        // onUpdate, which would leave the ruler and drawings behind the cards.
+        ScrollTrigger.addEventListener("refresh", follow);
         return () => {
+          ScrollTrigger.removeEventListener("refresh", follow);
           ScrollTrigger.removeEventListener("refreshInit", measure);
           cards.forEach((card) => card.classList.remove("drawn"));
           gsap.set([ruler, readout, ...q(".ap-text"), ...rulerLabels], { clearProps: "all" });
@@ -227,7 +226,7 @@ export default function Approach() {
                   <ApproachDrawing kind={panel.drawing} />
                 </div>
                 <div className="ap-text">
-                  <p className="mt-4 max-w-[34ch] font-outfit text-[15px] font-light leading-[1.6] text-ground/80">{panel.text}</p>
+                  <p className="copy mt-4 font-light text-ground/80">{panel.text}</p>
                   <div className="mt-5 h-px bg-ground/20" />
                 </div>
               </article>

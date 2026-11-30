@@ -1,30 +1,32 @@
 import type { CSSProperties } from "react";
 import type { ApproachDrawingKind } from "@/content/site";
+import { DUR } from "@/lib/motion";
 
 /**
  * Line drawings for the (04) Approach cards, from the v6 design source. Each
  * draws once, like a plotter, when its card gains `.drawn` (components/Approach.tsx;
  * timings in app/globals.css, "approach drawings"):
  *
- *   .wall    walls and carcasses        0 to 700ms     stroke-dashoffset
- *   .fx      fixtures (and .fd, dashed)  700 to 1200ms
- *   .tk      dimension tick marks        appear at 1200ms
- *   .dm      dimension lines             1200 to 1600ms, drawn out from their first tick
- *   label    letters                     1600 to 1900ms, one after another
+ *   .wall    walls and carcasses        from 0ms      stroke-dashoffset
+ *   .fx      fixtures (and .fd, dashed)  from 400ms
+ *   .tk .dm  dimension lines and ticks   from 800ms, drawn out from their first tick
+ *   label    letters                     from 950ms, one after another
+ *
+ * Each step takes the short duration, and the last letter ends at the long one (1800ms).
  *
  * Every stroke has pathLength 1, so one dash of length 1 covers it whatever its size.
  */
 
-const LABELS_AT = 1600;
-const LABELS_FOR = 300;
-const LETTER = 80; // each letter's own fade
+// ms. Letters start across LABELS_FOR; each then fades in over the short duration.
+const LABELS_AT = 950;
+const LABELS_FOR = (DUR.long - DUR.short) * 1000 - LABELS_AT;
 
 /** A label set letter by letter: the one letter stagger on the site, because it imitates a plotter. */
 function Label({ x, y, children }: { x: number; y: number; children: string }) {
   const letters = [...children];
-  const step = (LABELS_FOR - LETTER) / Math.max(letters.length - 1, 1);
+  const step = LABELS_FOR / Math.max(letters.length - 1, 1);
   return (
-    <text className="lbl" x={x} y={y}>
+    <text className="lbl" x={x} y={y} textAnchor="middle">
       {letters.map((c, i) => (
         <tspan key={i} style={{ "--d": `${Math.round(LABELS_AT + i * step)}ms` } as CSSProperties}>
           {c}
@@ -49,8 +51,8 @@ function Plan() {
       <path className="dw dm" pathLength={1} d="M300 34 V92" />
       <path className="tk" d="M140 154 V166 M270 154 V166" />
       <path className="dw dm" pathLength={1} d="M140 160 H270" />
-      <Label x={160} y={118}>ISLAND</Label>
-      <Label x={60} y={60}>KITCHEN · PLAN</Label>
+      <Label x={205} y={119}>ISLAND</Label>
+      <Label x={118} y={62}>KITCHEN · PLAN</Label>
     </>
   );
 }
@@ -71,7 +73,7 @@ function Elevation() {
       <path className="dw dm" pathLength={1} d="M350 110 V190" />
       <path className="tk" d="M2 86 H14 M2 110 H14" />
       <path className="dw dm" pathLength={1} d="M8 86 V110" />
-      <Label x={140} y={14}>KITCHEN · ELEVATION A</Label>
+      <Label x={180} y={12}>KITCHEN · ELEVATION A</Label>
     </>
   );
 }
@@ -96,7 +98,7 @@ function Ceiling() {
       <circle className="dw fx" pathLength={1} cx="310" cy="150" r="4" />
       <path className="tk" d="M160 74 V86 M200 74 V86" />
       <path className="dw dm" pathLength={1} d="M160 80 H200" />
-      <Label x={128} y={168}>REFLECTED CEILING PLAN</Label>
+      <Label x={180} y={170}>REFLECTED CEILING PLAN</Label>
     </>
   );
 }

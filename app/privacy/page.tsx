@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       <header className="flex items-center justify-between px-pad py-5">
         <Link href="/" className="flex flex-col leading-none no-underline" aria-label={`${site.name}, home`}>
           <b className="font-serif text-[32px] font-normal italic">{site.shortName}</b>
-          <span className="mt-[3px] text-[9px] uppercase tracking-[.36em]">Interior Design</span>
+          <span className="mt-[3px] label">Interior Design</span>
         </Link>
         <Link href="/" className="hbtn">
           {privacy.back}
@@ -20,18 +20,18 @@ export default function PrivacyPage() {
       <main id="main" tabIndex={-1} className="outline-none px-pad pb-24 pt-[clamp(48px,10vh,120px)]">
         <div className="mx-auto max-w-[680px]">
           <p className="cap text-muted">{privacy.eyebrow}</p>
-          <h1 className="mb-12 mt-4 font-serif text-[clamp(44px,6vw,80px)] font-normal leading-[.98]">{privacy.heading}</h1>
+          <h1 className="mb-12 mt-4 section-h leading-[.98]">{privacy.heading}</h1>
           {privacy.sections.map((section) => (
             <section key={section.title} className="mb-10">
               <h2 className="mb-3 font-serif text-[clamp(26px,2.4vw,34px)] font-normal leading-[1.1]">{section.title}</h2>
               {section.body.map((para) => (
-                <p key={para} className="mb-4 text-body">
+                <p key={para} className="copy mb-4 text-body">
                   {para}
                 </p>
               ))}
             </section>
           ))}
-          <p className="mt-12 border-t border-line pt-6 text-sm text-muted">
+          <p className="mt-12 border-t border-line pt-6 text-muted">
             {site.legalName} · {site.location} ·{" "}
             <a href={`mailto:${site.email}`} className="underline">
               {site.email}

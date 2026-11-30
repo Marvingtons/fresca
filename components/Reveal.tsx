@@ -2,26 +2,25 @@
 
 import { createElement, useEffect, useRef, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from "react";
 import { introIsPlaying } from "@/lib/intro";
-import { prefersReducedMotion } from "@/lib/motion";
+import { ENTER_INSET, prefersReducedMotion } from "@/lib/motion";
 
 /**
  * The site's one text reveal. Three variants, timings in app/globals.css
  * ("reveal system"):
  *
- *   lines  headings. Each line sits in an overflow mask and rises from 100% to 0
- *          while fading in: 900ms, 80ms between lines.
- *   fade   paragraphs, captions, labels. Opacity plus 12px of travel, 600ms.
- *          `index` delays it by 60ms steps inside a group; `stagger` animates
+ *   lines  headings. Each line rises 12px while fading in: 1100ms, 90ms between lines.
+ *   fade   paragraphs, captions, labels. Opacity plus 12px of travel, 1100ms.
+ *          `index` delays it by 140ms steps inside a group; `stagger` animates
  *          the direct children in turn instead of the element itself.
- *   rule   hairlines. scaleX 0 to 1 from the left, 800ms. Colour is currentColor.
+ *   rule   hairlines. scaleX 0 to 1 from the left, 1100ms. Colour is currentColor.
  *
- * Every variant plays once, when the element's top is 20% up the viewport, and
+ * Every variant plays once, when the element's top is 15% into the viewport, and
  * never again. Anything already in view on load plays on load, after the intro.
  * Under prefers-reduced-motion nothing is split, observed or hidden.
  *
  * The hidden state lives in CSS behind `(scripting: enabled)`, so the markup is
  * final and the page reads normally without JavaScript. Nothing here changes an
- * element's box: masks clip, lines and fades use transform and opacity only.
+ * element's box: lines and fades use transform and opacity only.
  */
 
 type Variant = "lines" | "fade" | "rule";
@@ -38,7 +37,7 @@ type Props = Omit<HTMLAttributes<HTMLElement>, "children"> & {
    * re-split on resize.
    */
   lines?: ReactNode[];
-  /** fade only: position in a group. Each step waits 60ms longer. */
+  /** fade only: position in a group. Each step waits 140ms longer. */
   index?: number;
   /** fade only: reveal the direct children one after another, not the element. */
   stagger?: boolean;
@@ -60,10 +59,10 @@ function afterIntro(run: () => void) {
 }
 
 // One observer per axis for the whole page. "y" is the rule: the element's top
-// is 20% up the viewport. "x" is for content that enters a pinned section
+// is 15% into the viewport (ENTER_INSET, lib/motion.ts). "x" is for content that enters a pinned section
 // sideways (the (04) Approach cards) and never moves vertically, so it uses the
 // right edge instead.
-const MARGIN = { y: "0px 0px -20% 0px", x: "0px -10% 0px 0px" };
+const MARGIN = { y: `0px 0px -${ENTER_INSET}% 0px`, x: "0px -10% 0px 0px" };
 const observers: Partial<Record<keyof typeof MARGIN, IntersectionObserver>> = {};
 
 function observe(el: Element, axis: keyof typeof MARGIN) {

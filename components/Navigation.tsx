@@ -65,7 +65,7 @@ const contactRows = [
 export default function Navigation() {
   const [open, setOpen] = useState(false);
   // The link shown at full strength: the hovered or focused one, else the current section's.
-  // Faded text is ink at 55% for the large link words (3.4:1) and 68% for 11px type (5:1),
+  // Faded text is ink at 55% for the large link words (3.4:1) and 68% for 12px type (5:1),
   // the lowest steps that pass WCAG AA contrast on ivory with a little margin.
   const [current, setCurrent] = useState(-1);
   const [pointed, setPointed] = useState<number | null>(null);
@@ -132,21 +132,21 @@ export default function Navigation() {
     <>
       <header
         ref={headerRef}
-        className={`site-header fixed inset-x-0 top-0 z-[var(--z-header)] grid h-[72px] grid-cols-[1fr_auto_1fr] items-center px-6 transition-colors duration-200 motion-reduce:transition-none md:h-[88px] md:px-12 ${
+        className={`site-header fixed inset-x-0 top-0 z-[var(--z-header)] grid h-[72px] grid-cols-[1fr_auto_1fr] items-center px-6 transition-colors motion-reduce:transition-none md:h-[88px] md:px-12 ${
           ink ? "text-[#2A2521]" : "text-white"
         }`}
       >
         {/* Scrim over the hero, so the header reads on bright photos. */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-[160px] bg-[linear-gradient(rgba(20,18,16,.5),rgba(20,18,16,0))] transition-opacity duration-200 motion-reduce:transition-none ${
+          className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-[160px] bg-[linear-gradient(rgba(20,18,16,.5),rgba(20,18,16,0))] transition-opacity motion-reduce:transition-none ${
             ink ? "opacity-0" : "opacity-100"
           }`}
         />
         {/* Ivory bar with a hairline rule, past the hero. The open menu draws its own. */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 -z-10 border-b border-[rgba(42,37,33,.12)] bg-[#F3EFE8] transition-opacity duration-200 motion-reduce:transition-none ${
+          className={`pointer-events-none absolute inset-0 -z-10 border-b border-[rgba(42,37,33,.12)] bg-[#F3EFE8] transition-opacity motion-reduce:transition-none ${
             solid && !open ? "opacity-100" : "opacity-0"
           }`}
         />
@@ -180,7 +180,7 @@ export default function Navigation() {
           <span
             aria-hidden="true"
             onClick={() => closeMenu(true)}
-            className={`absolute left-[34px] top-1/2 flex h-11 -translate-y-1/2 cursor-pointer items-center whitespace-nowrap font-outfit text-[12px] font-normal uppercase leading-none tracking-[.2em] transition-opacity duration-200 motion-reduce:transition-none ${
+            className={`absolute left-[34px] top-1/2 flex h-11 -translate-y-1/2 cursor-pointer items-center whitespace-nowrap font-outfit text-[12px] font-normal uppercase leading-none tracking-[.16em] transition-opacity motion-reduce:transition-none ${
               open ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
           >
@@ -201,7 +201,7 @@ export default function Navigation() {
         </a>
 
         <a href={cta.href} onClick={closeIfOpen} className="cta-link justify-self-end inline-flex min-h-[44px] items-center no-underline">
-          <span className="relative pb-[3px] font-outfit text-[12px] font-normal uppercase leading-none tracking-[.2em]">
+          <span className="relative pb-[3px] font-outfit text-[12px] font-normal uppercase leading-none tracking-[.16em]">
             <span className="max-sm:hidden">{cta.label}</span>
             <span className="sm:hidden">{cta.short}</span>
           </span>
@@ -236,12 +236,12 @@ export default function Navigation() {
                       className="grid h-16 w-max grid-cols-[48px_auto] items-center no-underline min-[1024px]:h-[84px]"
                     >
                       <span
-                        className={`text-[11px] leading-none tracking-[.16em] transition-opacity duration-200 motion-reduce:transition-none ${
+                        className={`label transition-opacity motion-reduce:transition-none ${
                           i === active ? "opacity-100" : "opacity-[.68]"
                         }`}
                       >{String(i + 1).padStart(2, "0")}</span>
                       <span
-                        className={`font-cormorant text-[clamp(40px,9vw,56px)] font-medium leading-none transition-opacity duration-200 motion-reduce:transition-none min-[1024px]:text-[64px] ${
+                        className={`font-cormorant text-[clamp(40px,9vw,56px)] font-medium leading-none transition-opacity motion-reduce:transition-none min-[1024px]:text-[64px] ${
                           i === active ? "italic opacity-100" : "opacity-[.55]"
                         }`}
                       >
@@ -256,12 +256,12 @@ export default function Navigation() {
             <dl className="menu-table w-full border-b border-[rgba(42,37,33,.14)] min-[1024px]:max-w-[420px] min-[1024px]:justify-self-end">
               {contactRows.map((row) => (
                 <div key={row.label} className="grid grid-cols-[120px_1fr] items-baseline border-t border-[rgba(42,37,33,.14)] py-[18px]">
-                  <dt className="text-[11px] uppercase leading-none tracking-[.16em] opacity-[.68]">{row.label}</dt>
+                  <dt className="label opacity-[.68]">{row.label}</dt>
                   <dd className="text-[13px] leading-[1.4]">
                     {row.href ? (
                       <a
                         href={row.href}
-                        className="underline decoration-[rgba(42,37,33,.35)] decoration-1 underline-offset-[3px] transition-[text-decoration-color] duration-200 hover:decoration-current"
+                        className="underline decoration-[rgba(42,37,33,.35)] decoration-1 underline-offset-[3px] transition-[text-decoration-color] hover:decoration-current"
                       >
                         {row.value}
                       </a>
@@ -275,7 +275,7 @@ export default function Navigation() {
           </div>
         </div>
 
-        <div className="menu-foot flex flex-col justify-center gap-2 border-t border-[rgba(42,37,33,.14)] px-6 text-[11px] uppercase leading-none tracking-[.14em] opacity-[.68] md:px-12 min-[1024px]:flex-row min-[1024px]:items-center min-[1024px]:justify-between">
+        <div className="menu-foot flex flex-col justify-center gap-2 border-t border-[rgba(42,37,33,.14)] px-6 label opacity-[.68] md:px-12 min-[1024px]:flex-row min-[1024px]:items-center min-[1024px]:justify-between">
           <p>{site.legalName}</p>
           <p>
             {founder.name}, {founder.role}

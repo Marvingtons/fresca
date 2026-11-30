@@ -142,12 +142,11 @@ export const hero = {
 };
 
 // ───────── studio wall (exhibition layout)
-// Layout (positions, widths, drift speeds, section height) follows the v5 design.
-// x/y/w are percentages of the wall on desktop;
-// speed is the drift multiplier. `right` items align right in the mobile single
-// column. Order = mobile order.
+// Layout (positions, widths, section height) follows the v5 design.
+// x/y/w are percentages of the wall on desktop; `right` items align right in
+// the mobile single column. Order = mobile order.
 
-type WallWord = { kind: "word"; text: string; italic?: boolean; x: string; y: string; speed: number; right?: boolean };
+type WallWord = { kind: "word"; text: string; italic?: boolean; x: string; y: string; right?: boolean };
 type WallPlate = {
   kind: "plate";
   no: string;
@@ -163,14 +162,13 @@ type WallPlate = {
   x: string;
   y: string;
   w: string;
-  speed: number;
   right?: boolean;
   /** "top": the photo's top edge stays in the frame as it drifts (for a ceiling
-   *  that is the point of the photo). Default drift can hide up to 16% of the top. */
+   *  that is the point of the photo). By default the crop and the drift hide a few percent of it. */
   focus?: "top";
 };
 /** maxWidth keeps a paragraph clear of the photo to its right at narrow widths. */
-type WallText = { kind: "text"; text: string; link?: { href: string; label: string }; x: string; y: string; speed: number; maxWidth: string };
+type WallText = { kind: "text"; text: string; link?: { href: string; label: string }; x: string; y: string; maxWidth: string };
 export type WallItem = WallWord | WallPlate | WallText;
 
 export const studio = {
@@ -178,60 +176,57 @@ export const studio = {
   caption: ["(01) The studio", "Index of rooms · 01–07"],
   /** Section height on desktop. */
   height: "225vh",
-  /** Drift distance per unit of speed, as a fraction of the viewport height. */
-  drift: 0.24,
   items: [
-    { kind: "word", text: "A fresh", x: "3%", y: "11%", speed: 0.55 },
+    { kind: "word", text: "A fresh", x: "3%", y: "11%" },
     {
       kind: "plate", no: "Pl. 01", title: "Modern Coastal Kitchen", city: "Solana Beach",
       alt: "Kitchen in Solana Beach with white shaker cabinets, a black range hood, a marble island and three glass pendants",
-      src: img("black-hood-kitchen-island"), ratio: "4/3", x: "42%", y: "7%", w: "21%", speed: 1.25,
+      src: img("black-hood-kitchen-island"), ratio: "4/3", x: "42%", y: "7%", w: "21%",
       caption: "Glass pendants ×3",
     },
     {
       kind: "plate", no: "Pl. 02", title: "Blush Primary Bedroom", city: "Carmel Valley",
       alt: "Primary bedroom in Carmel Valley with a blush channel-tufted headboard, white quilt and upholstered bench",
-      src: img("blush-guest-bedroom"), ratio: "3/4", x: "79%", y: "17%", w: "13%", speed: 1.9, right: true,
+      src: img("blush-guest-bedroom"), ratio: "3/4", x: "79%", y: "17%", w: "13%", right: true,
     },
-    { kind: "word", text: "home,", x: "62%", y: "35%", speed: 0.85, right: true },
+    { kind: "word", text: "home,", x: "62%", y: "35%", right: true },
     {
       kind: "plate", no: "Pl. 03", title: "Coastal Secondary Bath", city: "San Diego",
       // No city here: CLAUDE.md keeps "San Diego" to service-area phrasing.
       alt: "Secondary bathroom with a white subway tile shower, wood vanity, black fixtures and a stenciled ceiling",
       caption: "A look at the completed space before the final layers of furnishings and accessories.",
-      src: img("subway-tile-secondary-bath"), ratio: "3/4", x: "7%", y: "35%", w: "15%", speed: 1.45,
+      src: img("subway-tile-secondary-bath"), ratio: "3/4", x: "7%", y: "35%", w: "15%",
     },
     {
       kind: "text",
       text: "Fresca is a residential design studio in Solana Beach. I design kitchens, baths and whole homes around how you actually live in them.",
       x: "30%",
       y: "45%",
-      speed: 1,
       maxWidth: "min(330px, calc(31% - 20px))", // plate 4 starts at 61%
     },
     {
       kind: "plate", no: "Pl. 04", title: "Two-Story Living Room", city: "Carmel Valley",
       alt: "Two-story living room in Carmel Valley with tall windows, a linen sectional and wood armchairs",
-      src: img("two-story-living-room"), ratio: "3/4", x: "61%", y: "50%", w: "25%", speed: 1.05, right: true,
+      src: img("two-story-living-room"), ratio: "3/4", x: "61%", y: "50%", w: "25%", right: true,
       caption: "Linen sectional",
     },
-    { kind: "word", text: "considered.", italic: true, x: "2%", y: "61%", speed: 0.7 },
+    { kind: "word", text: "considered.", italic: true, x: "2%", y: "61%" },
     {
       kind: "plate", no: "Pl. 05", title: "Kitchen with Lantern Pendant",
       alt: "Kitchen with a brass cage pendant over a black island, white shaker cabinets, black appliances and a geometric tile backsplash",
-      src: img("lantern-pendant-kitchen-wide"), ratio: "4/3", x: "47%", y: "74%", w: "13%", speed: 1.8,
+      src: img("lantern-pendant-kitchen-wide"), ratio: "4/3", x: "47%", y: "74%", w: "13%",
       caption: "Brass cage pendant",
     },
     {
       kind: "plate", no: "Pl. 06", title: "Guest Bath with Stenciled Ceiling", city: "Solana Beach",
       alt: "Guest bathroom in Solana Beach with a star-stenciled ceiling, a walk-in shower in vertical white tile, an oak vanity and black fixtures",
-      src: img("stenciled-ceiling-guest-bath"), ratio: "3/4", x: "86%", y: "77%", w: "11%", speed: 1.65, right: true,
+      src: img("stenciled-ceiling-guest-bath"), ratio: "3/4", x: "86%", y: "77%", w: "11%", right: true,
       focus: "top", // the stenciled ceiling is the point of the photo
     },
     {
       kind: "plate", no: "Pl. 07", title: "Bay Window Dining",
       alt: "Dining room with a round table in a bay window under a glass pendant chandelier",
-      src: img("bay-window-dining"), ratio: "3/4", x: "12%", y: "83%", w: "17%", speed: 1.3,
+      src: img("bay-window-dining"), ratio: "3/4", x: "12%", y: "83%", w: "17%",
     },
     {
       kind: "text",
@@ -239,7 +234,6 @@ export const studio = {
       link: { href: "#work", label: "View selected work" },
       x: "55%",
       y: "88%",
-      speed: 1.15,
       maxWidth: "min(330px, calc(31% - 20px))", // plate 6 starts at 86%
     },
   ] satisfies WallItem[] as WallItem[],
