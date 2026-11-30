@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { about, cta, founder, quote } from "@/content/site";
+import { isPlaceholder, SHOW_PLACEHOLDERS } from "@/lib/placeholders";
 import BodyCta from "./BodyCta";
 import Copy from "./Copy";
 import Photo from "./Photo";
@@ -8,9 +9,10 @@ import Reveal from "./Reveal";
 /**
  * (05) About, on a 12-column grid from 1024px:
  *
- *   rows 1-4  text in columns 1 to 6 (label, heading, paragraph, facts strip);
- *             the 4:5 portrait in 7 to 12, its top on the heading. Row 5 is a
- *             spacer that takes up the portrait's extra height.
+ *   rows 1-5  label and heading in columns 1 to 6; paragraph and facts strip in
+ *             7 to 12, their top on the heading. With about.portrait.enabled the
+ *             4:5 portrait takes 7 to 12 and they move under the heading; row 5
+ *             is a spacer that takes up any extra height.
  *   row 6     the quote across 1 to 10.
  *   row 7     three square detail crops in 1 to 6.
  *   row 8     their caption (1 to 6) and the CTA (7 to 12, right-aligned) on one baseline.
@@ -21,8 +23,6 @@ import Reveal from "./Reveal";
 const LEFT = "min-[1024px]:col-[1/7]";
 const BLOCK = "mt-10 min-[1024px]:mt-16";
 const small = "font-outfit text-[11px] uppercase leading-none tracking-[.16em]";
-
-const isPlaceholder = (value: string) => value.startsWith("[PLACEHOLDER:");
 
 /** A square crop of a plate photo, scaled about its focus point. */
 function Detail({ src, alt, focus, zoom }: (typeof about.details)[number]) {
@@ -41,6 +41,7 @@ function Detail({ src, alt, focus, zoom }: (typeof about.details)[number]) {
 }
 
 export default function AboutStack() {
+  const { portrait } = about;
   const facts = about.facts.filter((fact) => !isPlaceholder(fact.value));
 
   return (
@@ -56,31 +57,39 @@ export default function AboutStack() {
           </Reveal>
         </hgroup>
 
-        <Reveal as="p" variant="fade" className={`max-w-[460px] text-body ${LEFT} min-[1024px]:row-start-3`}>
-          {about.text}
-        </Reveal>
+        {/* Paragraph and facts: beside the heading, or under it when the portrait has those columns. */}
+        <div className={portrait.enabled ? `${LEFT} min-[1024px]:row-[3/5]` : "min-[1024px]:col-[7/13] min-[1024px]:row-[2/6]"}>
+          <Reveal as="p" variant="fade" className="max-w-[460px] text-body">
+            {about.text}
+          </Reveal>
 
-        {/* Facts strip: label left, value right, on hairlines. */}
-        <Reveal as="dl" variant="fade" stagger className={`${BLOCK} border-b border-line ${LEFT} min-[1024px]:row-start-4`}>
-          {facts.map((fact) => (
-            <div key={fact.label} className="flex items-baseline justify-between gap-6 border-t border-line py-[14px]">
-              <dt className={`${small} flex-none opacity-50`}>{fact.label}</dt>
-              <dd className="text-right font-outfit text-[14px] leading-[1.4]">{fact.value}</dd>
+          {/* Facts strip: 110px labels, values left-aligned after them, on hairlines. */}
+          <Reveal as="dl" variant="fade" stagger className={`${BLOCK} max-w-[440px] border-b border-line`}>
+            {facts.map((fact) => (
+              <div key={fact.label} className="grid grid-cols-[110px_1fr] items-baseline border-t border-line py-[14px]">
+                <dt className={`${small} opacity-50`}>{fact.label}</dt>
+                <dd className="text-balance font-outfit text-[14px] leading-[1.4]">{fact.value}</dd>
+              </div>
+            ))}
+          </Reveal>
+        </div>
+
+        {/* 520px wide and 70vh tall at most: at 4:5, 70vh tall is 56vh wide. */}
+        {portrait.enabled && (
+          <figure data-portrait className="ml-auto mt-10 w-[min(100%,520px,56vh)] min-[1024px]:col-[7/13] min-[1024px]:row-[2/6] min-[1024px]:mt-0">
+            <div className="relative aspect-[4/5] overflow-hidden">
+              <Photo src={portrait.src} alt={portrait.alt} sizes="(min-width: 568px) 520px, 100vw" box={4 / 5} className="object-top" />
             </div>
-          ))}
-        </Reveal>
-
-        <figure className={`${BLOCK} min-[1024px]:col-[7/13] min-[1024px]:row-[2/6] min-[1024px]:mt-0`}>
-          <div className="relative aspect-[4/5] overflow-hidden">
-            <Photo src={about.portrait.src} alt={about.portrait.alt} sizes="(min-width: 1024px) 48vw, 100vw" box={4 / 5} className="object-top" />
-          </div>
-          <figcaption className="mt-3">
-            <span className={`${small} block`}>{about.portraitCaption}</span>
-            <span className="mt-2 block text-sm">
-              <Copy text={about.portrait.placeholder} />
-            </span>
-          </figcaption>
-        </figure>
+            <figcaption className="mt-3">
+              <span className={`${small} block`}>{about.portraitCaption}</span>
+              {SHOW_PLACEHOLDERS && (
+                <span className="mt-2 block text-sm">
+                  <Copy text={portrait.placeholder} />
+                </span>
+              )}
+            </figcaption>
+          </figure>
+        )}
 
         <figure className={`${BLOCK} min-[1024px]:col-[1/11] min-[1024px]:row-start-6`}>
           <Reveal as="blockquote" variant="lines" className="about-quote font-cormorant text-[clamp(32px,3.6vw,56px)] font-medium leading-[1.1]">

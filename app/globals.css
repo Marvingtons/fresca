@@ -769,8 +769,13 @@ html:not(.intro) .hero-cycle {
 /* ───────── (05) about: the quote's opening mark hangs in the margin. Once
    Reveal has split the quote, the first line carries the hang instead. */
 .about-quote {
-  text-indent: -0.4em;
+  text-indent: -0.42em;
+}
+/* The masks reach out as far as the hang, so the mark is inside the clip box. */
+.about-quote .rv-line-mask {
+  padding-left: 0.42em;
+  margin-left: -0.42em;
 }
 .about-quote .rv-line-mask:first-child > .rv-line {
-  margin-left: -0.4em;
+  margin-left: -0.42em;
 }
