@@ -252,225 +252,130 @@ html:not(.intro) .hero-cycle {
   display: none;
 }
 
-/* ───────── (04) approach: navy ground, drawn grid, three cards. Layout and
-   beats are described in components/Approach.tsx. */
+/* ───────── (04) approach: navy ground, drawn grid, three scenes. Layout and beats
+   are described in components/Approach.tsx. */
 .blueprint {
   background-color: var(--accent);
 }
-/* Its own stacking context, so the grid, crosshair and exit veil (z-index -1)
-   sit over the navy and under everything else in either layout. */
+/* Its own stacking context, so the grid (z-index -1) sits over the navy and under
+   everything else. */
 .ap {
   isolation: isolate;
 }
-.ap-grid,
-.ap-exit {
+/* The static grid: bone at 5%, every 120px. */
+.ap-grid {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  background-image: linear-gradient(90deg, rgba(244, 242, 235, 0.05) 1px, transparent 1px),
+    linear-gradient(rgba(244, 242, 235, 0.05) 1px, transparent 1px);
+  background-size: 120px 120px;
+  background-position: -1px -1px;
 }
-/* Bone at 8% every 120px, 4% every 24px. One layer per direction, so each can
-   draw in along its own axis with a transform. */
-.ap-grid-v {
-  background-image: linear-gradient(90deg, rgba(244, 242, 235, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(244, 242, 235, 0.04) 1px, transparent 1px);
-  background-size: 120px 100%, 24px 100%;
-  background-position: -1px 0;
-  transform-origin: 50% 0;
-}
-.ap-grid-h {
-  background-image: linear-gradient(rgba(244, 242, 235, 0.08) 1px, transparent 1px),
-    linear-gradient(rgba(244, 242, 235, 0.04) 1px, transparent 1px);
-  background-size: 100% 120px, 100% 24px;
-  background-position: 0 -1px;
-  transform-origin: 0 50%;
-}
-.ap-exit {
-  background: var(--ground);
-  opacity: 0;
-}
-/* A 200px crosshair, 1px lines, bone at 15%. */
-.ap-cross {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  z-index: -1;
-  width: 200px;
-  height: 200px;
-  margin: -100px 0 0 -100px;
-  pointer-events: none;
-  background: linear-gradient(rgba(244, 242, 235, 0.15), rgba(244, 242, 235, 0.15)) center / 1px 100% no-repeat,
-    linear-gradient(rgba(244, 242, 235, 0.15), rgba(244, 242, 235, 0.15)) center / 100% 1px no-repeat;
-}
-
-/* Stacked layout: the default, and all there is under reduced motion. */
 .ap-headline {
-  margin: 28px 0 56px;
+  margin: 28px 0 72px;
+  font-size: clamp(44px, 7vw, 112px);
 }
 .ap-headline .rv-line-mask {
   width: fit-content;
-  white-space: nowrap;
   transform-origin: 0 0;
 }
 .ap-dock,
-.ap-ruler,
-.ap-read,
-.ap-cross,
-.ap-exit {
+.ap-count,
+.ap-line {
   display: none;
 }
-.ap-track {
-  display: flex;
-  flex-direction: column;
-  gap: 48px;
+
+/* Stacked: title, paragraph, drawing, photo. */
+.ap-scenes {
+  display: grid;
+  gap: 112px;
 }
-.ap-card {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 420px;
+.ap-scene {
+  display: grid;
+  gap: 40px;
 }
-/* The card's photo: 4:5, in its own slot between the title and the drawing. */
+.ap-copy {
+  margin-top: 24px;
+  max-width: 30ch;
+  font-size: clamp(16px, 1.32vw, 19px);
+  text-wrap: pretty;
+  line-height: 1.6;
+}
 .ap-photo {
   position: relative;
   overflow: hidden;
   aspect-ratio: 4 / 5;
-  width: 100%;
-  margin-top: 20px;
 }
-/* The drawing's 3:2 box. The drawings are 9:5, centred inside it. */
-.ap-box {
-  aspect-ratio: 3 / 2;
-  width: 100%;
-  margin-top: 16px;
+
+/* Three columns, 4fr / 5fr / 3fr. A 4:5 photo in 3fr and a 4:3 drawing in 5fr are the
+   same height, and the text runs from the same top to the same bottom. */
+@media (min-width: 1024px) {
+  .ap-scene {
+    grid-template-columns: 4fr 5fr 3fr;
+    gap: 48px;
+    align-items: stretch;
+  }
+  .ap-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .ap-copy {
+    margin-top: auto;
+    padding-top: 16px;
+    /* The last line's own leading: its text sits on the shared bottom edge. */
+    margin-bottom: -0.35em;
+  }
+}
+
+/* Strokes and type are in drawing units, divided by the drawing's scale: lines are
+   1.5px and labels 13px on screen at any width (see .plan for the same method). */
+.ap-drawing {
+  container-type: inline-size;
+  aspect-ratio: 4 / 3;
 }
 .ap-draw {
+  --u: 17px;
+  --lw: 1.5px;
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
-/* Plotted strokes scale with the drawing (about 0.9 to 1.2px at the sizes
-   used): non-scaling strokes would make Chrome measure the dashes in screen
-   space, and a pathLength-1 dash would then stop short of the line's end. */
-.ap-draw .dw,
-.ap-draw .tk {
-  fill: none;
-  stroke: var(--ground);
-  stroke-width: 1;
+@supports (width: calc(1px * tan(atan2(100cqw, 1px)))) {
+  .ap-draw {
+    --u: calc(13px * 360 / tan(atan2(100cqw, 1px)));
+    --lw: calc(1.5px * 360 / tan(atan2(100cqw, 1px)));
+  }
 }
+.ap-draw .dw,
+.ap-draw .tk,
 .ap-draw .fd {
   fill: none;
+  stroke: var(--ground);
+  stroke-width: var(--lw);
+}
+.ap-draw .fd {
   stroke: rgba(244, 242, 235, 0.45);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
   stroke-dasharray: 3 4;
 }
+/* Terracotta: the dimension lines only. */
 .ap-draw .dm,
 .ap-draw .tk {
   stroke: #b5593a;
 }
 .ap-draw text.lbl {
-  font-family: var(--mono);
-  font-size: 13px; /* drawing units: 12px or more at every size it is shown */
+  font-family: var(--outfit);
+  font-size: var(--u);
   letter-spacing: 0.1em;
-  fill: rgba(244, 242, 235, 0.6);
+  fill: rgba(244, 242, 235, 0.75);
 }
 
-@media (max-width: 374px) {
-  .ap-draw text.lbl {
-    font-size: 16.5px;
-    letter-spacing: 0;
-  }
-}
-
-/* Held layout: one screen tall, everything placed inside it. The track starts
-   off the right edge so nothing flashes before the script runs. */
-@media (prefers-reduced-motion: no-preference) {
-  /* The section is the scroll length; .ap sticks inside it for one screen.
-     Length = one screen + --pin x the cards' travel, where the travel is half
-     the viewport + two and a half cards + two gaps, and --pin is
-     1 / (1 - TRAVEL_FROM) in components/Approach.tsx. */
-  .ap-wrap {
-    --card: 320px;
-    --pin: 1.43;
-    height: calc(100svh + var(--pin) * (50vw + 2.5 * var(--card) + 96px));
-  }
-  .ap {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-  .ap-cross,
-  .ap-exit {
-    display: block;
-  }
-  .ap-grid-v,
-  .ap-grid-h,
-  .ap-cross,
-  .ap-track,
-  .ap-text,
-  .ap-headline .rv-line-mask {
-    will-change: transform;
-  }
-  .ap-exit {
-    will-change: opacity;
-  }
-  .ap-cross {
-    opacity: 0;
-  }
-  .ap-label,
-  .ap-headline,
-  .ap-dock {
-    position: absolute;
-    left: 24px;
-  }
-  .ap-label {
-    top: 96px;
-  }
-  .ap-dock {
-    display: block;
-    top: 126px;
-    font-size: min(28px, 5.1vw);
-  }
-  .ap-headline {
-    top: 50%;
-    margin: 0;
-    translate: 0 -50%;
-  }
-  .ap-stage {
-    position: absolute;
-    inset: 176px 0 24px;
-  }
-  .ap-track {
-    flex-direction: row;
-    height: 100%;
-    transform: translateX(100vw);
-  }
-  .ap-card {
-    flex: none;
-    width: var(--card);
-    height: 100%;
-  }
-  /* The photo takes whatever height the title, drawing and text leave, at 4:5. */
-  .ap-photo {
-    flex: 1 1 0;
-    min-height: 0;
-    width: auto;
-    max-width: 100%;
-    align-self: flex-start;
-    margin-top: 16px;
-  }
-  .ap-box {
-    flex: none;
-    max-height: min(216px, 24svh);
-  }
-
-  /* Approach drawings: plotted once when the card gains .drawn, over the long
-     duration: walls from 0, fixtures from 400ms, dimension lines from 800ms,
-     then the labels letter by letter (each letter's delay is set inline). */
+/* Approach drawings: plotted once when .drawn is added, over the long duration:
+   walls from 0, fixtures from 400ms, dimension lines from 800ms, then the labels
+   letter by letter (each letter's delay is set inline). */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .ap-draw .dw {
     stroke-dasharray: 1 1;
     stroke-dashoffset: 1;
@@ -507,71 +412,101 @@ html:not(.intro) .hero-cycle {
     fill-opacity: 1;
   }
 }
-@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
-  /* The ruler: bone at 25%, a tick every inch and a longer one every foot
-     (--ft is set from the travel, so the pin reads 0′ to 16′). It travels with
-     the cards; the readout and its 60% tick stay at the centre. */
-  .ap-ruler,
-  .ap-read {
-    display: block;
-    position: absolute;
-    left: 50%;
-    bottom: 26px;
-    height: 26px;
+
+/* Stacked, with motion: each part reveals as it enters. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .ap-rv {
     opacity: 0;
+    transform: translateY(var(--rise));
+    transition: opacity var(--dur-medium) var(--ease), transform var(--dur-medium) var(--ease);
   }
-  .ap-ruler {
-    --ft: 120px;
-    width: calc(var(--ft) * 32);
-    will-change: transform;
-    border-top: 1px solid rgba(244, 242, 235, 0.25);
-    background: repeating-linear-gradient(to right, rgba(244, 242, 235, 0.25) 0 1px, transparent 1px calc(var(--ft) / 12)) left top / 100% 5px no-repeat,
-      repeating-linear-gradient(to right, rgba(244, 242, 235, 0.25) 0 1px, transparent 1px var(--ft)) left top / 100% 10px no-repeat;
-  }
-  .ap-ruler span,
-  .ap-read-val {
-    position: absolute;
-    top: 13px;
-    translate: -50% 0;
-    font-family: var(--mono);
-    font-size: var(--text-label);
-    line-height: 1;
-    white-space: nowrap;
-    color: rgba(244, 242, 235, 0.25);
-  }
-  .ap-read i {
-    position: absolute;
-    left: 0;
-    top: -1px;
-    width: 1px;
-    height: 12px;
-    background: rgba(244, 242, 235, 0.6);
-  }
-  .ap-read-val {
-    left: 0;
-    color: rgba(244, 242, 235, 0.6);
-  }
-  .ap-stage {
-    bottom: 68px;
+  .ap-rv[data-on] {
+    opacity: 1;
+    transform: none;
   }
 }
-@media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
+
+/* Pinned: one screen tall, the scenes on top of each other (PINNED in Approach.tsx).
+   The header covers the top 88px, so the section's 72px top row sits under it. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .ap-wrap {
+    height: calc((1 + var(--pin)) * 100svh);
+  }
+  .ap {
+    --top: 160px;
+    --foot: 48px;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: 0;
+  }
   .ap-label,
-  .ap-headline,
+  .ap-count,
   .ap-dock {
-    left: 48px;
+    position: absolute;
+    top: 88px;
+    display: flex;
+    height: 72px;
+    align-items: center;
   }
   .ap-label {
-    top: 120px;
+    left: 48px;
+  }
+  .ap-count {
+    right: 48px;
+    gap: 0.4em;
+    opacity: 0;
   }
   .ap-dock {
-    top: 152px;
+    left: 0;
+    right: 0;
+    font-size: 22px;
   }
-  .ap-stage {
-    top: 208px;
+  .ap-headline {
+    position: absolute;
+    left: 48px;
+    top: 50%;
+    margin: 0;
+    translate: 0 -50%;
   }
-  .ap-wrap {
-    --card: 420px;
+  .ap-headline .rv-line-mask {
+    /* No will-change: the docked text is redrawn at 22px instead of shrinking a large layer. */
+    white-space: nowrap;
+  }
+  .ap-scenes {
+    position: absolute;
+    inset: var(--top) 0 var(--foot);
+    display: block;
+  }
+  .ap-scene {
+    position: absolute;
+    inset: 0;
+    /* Never taller than the space under the top row: 3fr x 5/4 is the scene's height. */
+    width: min(100% - 96px, 96px + 3.2 * (100svh - var(--top) - var(--foot) - 32px));
+    height: fit-content;
+    margin: auto;
+  }
+  .ap-text,
+  .ap-photo {
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .ap-drawing {
+    will-change: opacity;
+  }
+  .ap-line {
+    position: absolute;
+    display: block;
+    inset: auto 48px 32px;
+    height: 1px;
+    background: rgba(244, 242, 235, 0.2);
+    opacity: 0;
+  }
+  .ap-fill {
+    height: 100%;
+    background: var(--ground);
+    transform-origin: 0 50%;
+    will-change: transform;
   }
 }
 

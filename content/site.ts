@@ -304,16 +304,16 @@ export const promises = {
   ] as PromiseRow[],
 };
 
-// ───────── approach (pinned horizontal)
+// ───────── approach (three scenes)
 
-/** Line drawing shown above each approach panel (see components/ApproachDrawing.tsx). */
+/** Line drawing of each approach scene (see components/ApproachDrawing.tsx). */
 export type ApproachDrawingKind = "plan" | "elevation" | "ceiling";
 
 export const approach = {
   eyebrow: "(04) Approach",
   heading: ["Plan the space,", "then make it beautiful."],
   /**
-   * One photo per card, 4:5, in its own slot above the drawing. Plan and Light
+   * One photo per scene, 4:5. Plan and Light
    * reuse studio wall plates (Pl. 04, Pl. 06); Design is the lantern kitchen
    * (Pl. 05), as Karen asked in round 3. `focus` is the object-position.
    */

@@ -1,181 +1,144 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { approach } from "@/content/site";
 import { useMotion } from "@/lib/gsap";
-import { ENTER, MOTION, RISE, SCRUB, STAGGER } from "@/lib/motion";
+import { ENTER, ENTER_INSET, RISE, SCRUB, STAGGER } from "@/lib/motion";
 import ApproachDrawing from "./ApproachDrawing";
 import Photo from "./Photo";
 
-/**
- * Titles and paragraphs travel at this fraction of the drawings' speed once
- * their card has passed the viewport centre (aligned until then, so text never
- * runs ahead of its card). 0.92 read as misalignment at 1440, hence 0.96.
- */
-const TEXT_SPEED = 0.96;
-/** The ruler reads 0′ to this many feet across the cards' travel. */
-const FEET = 16;
-/** A drawing draws when its card's left edge crosses this fraction of the viewport width. */
-const DRAW_AT = 0.6;
+const { panels } = approach;
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+/** The pinned layout: app/globals.css uses the same query. */
+const PINNED = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
+
+/** The pin, in screens of scroll. */
+const ALONE = 0.4; // the headline on its own
+const DOCK = 0.6; // it docks into the top row
+const ARRIVE = 0.4; // the first scene fades in
+const HOLD = 1; // every scene holds this long
+const CHANGE = 0.8; // one scene gives way to the next
+/** When scene i is fully in place. */
+const settled = (i: number) => ALONE + DOCK + ARRIVE + i * (HOLD + CHANGE);
+/** When scene i becomes the active one: its drawing starts and the counter turns. */
+const active = (i: number) => (i ? settled(i) - CHANGE / 2 : ALONE + DOCK);
+const PIN = settled(panels.length - 1) + HOLD;
+/** How far a scene's text and photo move as they come and go, in px. */
+const SHIFT = 24;
 
 /**
- * Beats, as fractions of the pin's scroll distance. The section's height in
- * app/globals.css is sized so the travel (TRAVEL_FROM to 1) moves the cards
- * about 1px per pixel scrolled: keep APPROACH_PIN there equal to 1 / (1 - TRAVEL_FROM).
- */
-const GRID = [0, 0.2]; // grid lines draw in
-const DOCK = [0.2, 0.35]; // headline scales down to the docked line
-const LABEL_OUT = [0.28, 0.35]; // the (04) label fades as the docked line arrives
-const TRAVEL_FROM = 0.3; // cards start in from the right edge
-const EXIT = [0.9, 1]; // the last card arrives, the navy lightens 4% toward ivory
-
-/**
- * (04) Approach. With motion the section holds one screen (CSS sticky, so
- * engaging and releasing the hold shifts nothing) while one scrubbed timeline
- * plays through it:
- *   1. the grid lines draw in: verticals from the top, horizontals from the left;
- *   2. the two-line headline scales into a 28px docked line, top left;
- *   3. the cards travel left, drawings at full speed and their text a little
- *      slower; a crosshair rides the scroll position behind them and the ruler
- *      reads the distance under the viewport centre;
- *   4. the cards stop with the last one centred.
- * Each drawing draws once, on a timer, when its card crosses DRAW_AT.
- * Without motion nothing pins: headline, then the three cards in a column,
- * drawings complete (app/globals.css).
+ * (04) Approach. From 1024px the section pins (CSS sticky, so engaging it shifts
+ * nothing) and one scrubbed timeline plays through it: the headline alone, the
+ * headline docking into the top row, then one full-screen scene per step. A scene
+ * change sends the outgoing text and photo 24px left as they fade, then brings the
+ * incoming ones from 24px right; the drawings dissolve into each other, and each
+ * draws itself once, on a timer, when its scene becomes active.
  *
- * Performance: transforms and opacity only, will-change on what moves, no
- * filters. ScrollTrigger refreshes itself 200ms after a resize stops, and
- * everything is reverted on unmount (useMotion's context and matchMedia).
+ * Under 1024px nothing pins: three stacked blocks, each part revealing as it enters.
+ * Reduced motion: no pin at any width, everything in place, drawings complete.
+ *
+ * Performance: transforms and opacity only. Everything is reverted on unmount.
  */
 export default function Approach() {
   const root = useRef<HTMLElement>(null);
+
+  // Stacked layout: reveal each part, and draw each drawing, as it enters.
+  useEffect(() => {
+    const section = root.current!;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.setAttribute("data-on", "");
+          if (!window.matchMedia(PINNED).matches) entry.target.querySelector("[data-drawing]")?.classList.add("drawn");
+          io.unobserve(entry.target);
+        }
+      },
+      { rootMargin: `0px 0px -${ENTER_INSET}% 0px` },
+    );
+    section.querySelectorAll(".ap-rv").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   useMotion(
     ({ gsap, ScrollTrigger }) => {
       const mm = gsap.matchMedia();
 
-      mm.add(MOTION, () => {
+      mm.add(PINNED, () => {
         const section = root.current!;
         const q = gsap.utils.selector(section);
         const one = (sel: string) => q(sel)[0] as HTMLElement;
-        const track = one(".ap-track");
-        const ruler = one(".ap-ruler");
-        const readout = one(".ap-read-val");
         const headline = one(".ap-headline");
-        const dockAt = one(".ap-dock");
+        const dock = one(".ap-dock");
+        const count = one(".ap-count-now");
         const [line1, line2] = q(".ap-headline .rv-line-mask") as HTMLElement[];
-        const cards = q("[data-card]") as HTMLElement[];
-        const last = cards[cards.length - 1];
-        const rulerLabels = q(".ap-ruler span") as HTMLElement[];
+        const scenes = q("[data-scene]") as HTMLElement[];
+        const drawings = q("[data-drawing]") as HTMLElement[];
+        const part = (scene: HTMLElement) => scene.querySelectorAll(".ap-text, .ap-photo");
 
-        // Measured on every refresh, from layout boxes (offset*), which transforms never change.
-        let width = 0;
-        let startX = 0;
-        let endX = 0;
-        let foot = 1;
-        let centres: number[] = [];
-        let lefts: number[] = [];
-        const measure = () => {
-          width = section.clientWidth;
-          startX = width; // first card just off the right edge
-          endX = width / 2 - (last.offsetLeft + last.offsetWidth / 2); // last card centred
-          foot = (startX - endX) / FEET;
-          lefts = cards.map((c) => c.offsetLeft);
-          centres = cards.map((c) => c.offsetLeft + c.offsetWidth / 2);
-          // Ruler: 0′ under the centre at the start, a tick every inch and every foot.
-          ruler.style.setProperty("--ft", `${foot}px`);
-          rulerLabels.forEach((label, i) => (label.style.left = `${i * foot}px`));
-        };
-        measure();
-        ScrollTrigger.addEventListener("refreshInit", measure);
+        // The docked headline, on one line and centred in the top row. Measured from layout
+        // boxes (offset*), which transforms never change, in .ap's coordinates.
+        const size = (el: Element) => parseFloat(getComputedStyle(el).fontSize);
+        const scale = () => size(dock) / size(line1);
+        const space = () => size(dock) * 0.24;
+        const dockX = () => (section.clientWidth - (line1.offsetWidth + line2.offsetWidth) * scale() - space()) / 2;
+        const dockY = (line: HTMLElement) => dock.offsetTop + (dock.offsetHeight - line.offsetHeight * scale()) / 2;
+        const fromX = (line: HTMLElement) => headline.offsetLeft + line.offsetLeft;
+        // .ap-headline is centred with translate -50%, which offsetTop does not include.
+        const fromY = (line: HTMLElement) => headline.offsetTop - headline.offsetHeight / 2 + line.offsetTop;
 
-        // The docked headline, from untransformed boxes in .ap's coordinates.
-        const headTop = () => headline.offsetTop - headline.offsetHeight / 2; // .ap-headline is centred with translate -50%
-        const dockScale = () => parseFloat(getComputedStyle(dockAt).fontSize) / parseFloat(getComputedStyle(line1).fontSize);
-
-        // Card text and the crosshair follow the track. Per-frame setters, no tweens.
-        const textSetters = cards.map((card) => (q(`[data-card="${card.dataset.card}"] .ap-text`) as HTMLElement[]).map((el) => gsap.quickSetter(el, "x", "px")));
-        const rulerX = gsap.quickSetter(ruler, "x", "px");
-        const crossX = gsap.quickSetter(one(".ap-cross"), "x", "px");
-        let reading = "";
-        let hidden = -1;
-
+        let shown = -1;
         const follow = () => {
-          const x = gsap.getProperty(track, "x") as number;
-          const travelled = Math.min(Math.max(startX - x, 0), startX - endX);
-          const centre = width / 2;
-          cards.forEach((card, i) => {
-            const offset = (1 - TEXT_SPEED) * Math.max(centre - (centres[i] + x), 0);
-            textSetters[i].forEach((set) => set(offset));
-            if (!card.classList.contains("drawn") && lefts[i] + x < width * DRAW_AT) card.classList.add("drawn");
-          });
-          crossX(width * (0.1 + (0.8 * travelled) / (startX - endX || 1)));
-          rulerX(x - startX);
-          // Readout in feet and inches; the ruler's own number under it steps aside.
-          const inches = Math.round((travelled / foot) * 12);
-          const text = `${Math.floor(inches / 12)}′ ${inches % 12}″`;
-          if (text !== reading) readout.textContent = reading = text;
-          const near = Math.round(travelled / foot);
-          const next = Math.abs(travelled / foot - near) < 0.5 ? near : -1;
-          if (next !== hidden) {
-            rulerLabels[hidden]?.style.removeProperty("opacity");
-            if (rulerLabels[next]) rulerLabels[next].style.opacity = "0";
-            hidden = next;
-          }
+          const t = tl.time();
+          let now = -1;
+          while (now < panels.length - 1 && t >= active(now + 1)) now++;
+          if (now === shown) return;
+          shown = now;
+          for (let i = 0; i <= now; i++) drawings[i].classList.add("drawn");
+          count.textContent = pad2(Math.max(now, 0) + 1);
         };
-
-        const span = (range: number[]) => range[1] - range[0];
-        // Cards travel at one speed throughout; SCRUB does the easing.
-        const linear = EXIT[0] - TRAVEL_FROM;
-        const midX = () => startX - (startX - endX) * (linear / (linear + span(EXIT)));
 
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: { trigger: section, start: "top top", end: "bottom bottom", scrub: SCRUB, invalidateOnRefresh: true },
-          onUpdate: follow,
+          onUpdate: () => follow(),
         });
-        tl.fromTo(".ap-grid-v", { scaleY: 0 }, { scaleY: 1, duration: span(GRID) }, GRID[0])
-          .fromTo(".ap-grid-h", { scaleX: 0 }, { scaleX: 1, duration: span(GRID) }, GRID[0])
-          .fromTo(
-            line1,
-            { x: 0, y: 0, scale: 1 },
-            { x: () => dockAt.offsetLeft - headline.offsetLeft - line1.offsetLeft, y: () => dockAt.offsetTop - headTop() - line1.offsetTop, scale: dockScale, duration: span(DOCK) },
-            DOCK[0],
-          )
+        gsap.set(scenes.flatMap((s) => [...part(s)]), { opacity: 0, x: SHIFT });
+        gsap.set(drawings, { opacity: 0 });
+
+        tl.fromTo(".ap-fill", { scaleX: 0 }, { scaleX: 1, duration: PIN }, 0)
+          .fromTo(line1, { x: 0, y: 0, scale: 1 }, { x: () => dockX() - fromX(line1), y: () => dockY(line1) - fromY(line1), scale, duration: DOCK }, ALONE)
           .fromTo(
             line2,
             { x: 0, y: 0, scale: 1 },
-            {
-              // After line 1 at its docked width, one word space along.
-              x: () => dockAt.offsetLeft + line1.offsetWidth * dockScale() + parseFloat(getComputedStyle(dockAt).fontSize) * 0.24 - headline.offsetLeft - line2.offsetLeft,
-              y: () => dockAt.offsetTop - headTop() - line2.offsetTop,
-              scale: dockScale,
-              duration: span(DOCK),
-            },
-            DOCK[0],
+            { x: () => dockX() + line1.offsetWidth * scale() + space() - fromX(line2), y: () => dockY(line2) - fromY(line2), scale, duration: DOCK },
+            ALONE,
           )
-          .fromTo(".ap-label", { opacity: 1 }, { opacity: 0, duration: span(LABEL_OUT), immediateRender: false }, LABEL_OUT[0])
-          .fromTo([".ap-ruler", ".ap-read", ".ap-cross"], { opacity: 0 }, { opacity: 1, duration: span(DOCK) }, DOCK[0])
-          .fromTo(track, { x: () => startX }, { x: midX, duration: linear }, TRAVEL_FROM)
-          .to(track, { x: () => endX, duration: span(EXIT) }, EXIT[0])
-          .fromTo(".ap-exit", { opacity: 0 }, { opacity: 0.04, duration: span(EXIT) }, EXIT[0]);
+          .fromTo([".ap-count", ".ap-line"], { opacity: 0 }, { opacity: 1, duration: DOCK / 2 }, ALONE + DOCK / 2)
+          .to(part(scenes[0]), { opacity: 1, x: 0, duration: ARRIVE }, ALONE + DOCK)
+          .to(drawings[0], { opacity: 1, duration: ARRIVE / 4 }, ALONE + DOCK);
+        for (let i = 1; i < scenes.length; i++) {
+          const at = settled(i) - CHANGE;
+          tl.to(part(scenes[i - 1]), { opacity: 0, x: -SHIFT, duration: CHANGE / 2 }, at)
+            .to(part(scenes[i]), { opacity: 1, x: 0, duration: CHANGE / 2 }, at + CHANGE / 2)
+            .to(drawings[i - 1], { opacity: 0, duration: CHANGE * 0.6 }, at)
+            .to(drawings[i], { opacity: 1, duration: CHANGE * 0.6 }, at + CHANGE * 0.4);
+        }
 
-        // Before the hold: the headline rises into its masks and the label fades
-        // in as the section scrolls up to the top, scrubbed like the rest.
+        // Before the pin: the headline rises and fades in as the section scrolls up to the top.
         gsap
           .timeline({ scrollTrigger: { trigger: section, start: ENTER, end: "top top", scrub: SCRUB } })
-          .fromTo(".ap-headline .rv-line", { y: RISE, opacity: 0 }, { y: 0, opacity: 1, stagger: STAGGER.line, ease: "none" }, 0)
-          .fromTo(".ap-label", { opacity: 0 }, { opacity: 1, ease: "none" }, 0);
+          .fromTo(".ap-headline .rv-line", { y: RISE, opacity: 0 }, { y: 0, opacity: 1, stagger: STAGGER.line, ease: "none" }, 0);
 
         follow();
-        // A refresh mid-scroll (a photo loading) re-renders the timeline without its
-        // onUpdate, which would leave the ruler and drawings behind the cards.
+        // A refresh mid-scroll (a photo loading) re-renders the timeline without its onUpdate.
         ScrollTrigger.addEventListener("refresh", follow);
         return () => {
           ScrollTrigger.removeEventListener("refresh", follow);
-          ScrollTrigger.removeEventListener("refreshInit", measure);
-          cards.forEach((card) => card.classList.remove("drawn"));
-          gsap.set([ruler, readout, ...q(".ap-text"), ...rulerLabels], { clearProps: "all" });
+          count.textContent = pad2(1);
+          // Going back to the stacked layout: nothing is left undrawn.
+          drawings.forEach((d) => d.classList.add("drawn"));
         };
       });
 
@@ -185,17 +148,13 @@ export default function Approach() {
   );
 
   return (
-    <section ref={root} id="approach" aria-label="My approach" className="ap-wrap text-ground">
+    <section ref={root} id="approach" aria-label="My approach" className="ap-wrap text-ground" style={{ "--pin": PIN } as CSSProperties}>
       <div className="blueprint ap relative overflow-hidden px-6 py-24 md:px-12">
-        {/* Drawn grid: verticals extend from the top, horizontals from the left. */}
-        <div className="ap-grid ap-grid-v" aria-hidden="true" />
-        <div className="ap-grid ap-grid-h" aria-hidden="true" />
-        {/* Ivory veil for the exit: the navy lightens 4% toward the next section. */}
-        <div className="ap-exit" aria-hidden="true" />
+        <div className="ap-grid" aria-hidden="true" />
 
         <hgroup>
           <h2 className="ap-label cap text-on-dark">{approach.eyebrow}</h2>
-          <p className="ap-headline font-cormorant text-[clamp(34px,7vw,112px)] font-medium leading-[.95]">
+          <p className="ap-headline ap-rv font-cormorant font-medium leading-[.95]">
             <span className="rv-line-mask">
               <span className="rv-line">{approach.heading[0]}</span>
             </span>{" "}
@@ -206,43 +165,32 @@ export default function Approach() {
             </span>
           </p>
         </hgroup>
-        {/* Where the headline docks. Its font size is the docked size. */}
+        {/* The top row's middle, where the headline docks. Its font size is the docked size. */}
         <span className="ap-dock" aria-hidden="true" />
+        <p className="ap-count label tabular-nums text-on-dark" aria-hidden="true">
+          <span className="ap-count-now">{pad2(1)}</span> / {pad2(panels.length)}
+        </p>
 
-        <div className="ap-stage">
-          {/* Drafting-table cursor behind the cards (z-index -1), riding the scroll position. */}
-          <div className="ap-cross" aria-hidden="true" />
-          <div className="ap-track">
-            {approach.panels.map((panel, i) => (
-              <article key={panel.title} data-card={i} className="ap-card">
-                <div className="ap-text flex items-baseline gap-4">
-                  <span className="font-cormorant text-[20px] font-medium italic leading-none text-terracotta">{String(i + 1).padStart(2, "0")}</span>
-                  <h3 className="font-cormorant text-[40px] font-medium leading-none">{panel.title}</h3>
-                </div>
-                <div className="ap-photo">
-                  <Photo src={panel.photo.src} alt={panel.photo.alt} sizes="(min-width: 861px) 220px, min(420px, 90vw)" box={4 / 5} style={{ objectPosition: panel.photo.focus }} />
-                </div>
-                <div className="ap-box">
-                  <ApproachDrawing kind={panel.drawing} />
-                </div>
-                <div className="ap-text">
-                  <p className="copy mt-4 font-light text-ground/80">{panel.text}</p>
-                  <div className="mt-5 h-px bg-ground/20" />
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        {/* Measurement ruler: travels with the cards; the readout stays at the centre. 768px and up. */}
-        <div className="ap-ruler" aria-hidden="true">
-          {Array.from({ length: FEET + 1 }, (_, i) => (
-            <span key={i}>{i}′</span>
+        <div className="ap-scenes">
+          {panels.map((panel, i) => (
+            <article key={panel.title} data-scene={i} className="ap-scene">
+              <div className="ap-text ap-rv">
+                <span className="block font-cormorant text-[22px] font-medium italic leading-none">{pad2(i + 1)}</span>
+                <h3 className="mt-4 font-cormorant text-[clamp(72px,8vw,128px)] font-medium leading-[.9]">{panel.title}</h3>
+                <p className="ap-copy font-outfit font-light text-ground/80">{panel.text}</p>
+              </div>
+              <div className="ap-rv">
+                <ApproachDrawing kind={panel.drawing} />
+              </div>
+              <div className="ap-photo ap-rv">
+                <Photo src={panel.photo.src} alt={panel.photo.alt} sizes="(min-width: 1024px) 24vw, 100vw" box={4 / 5} style={{ objectPosition: panel.photo.focus }} />
+              </div>
+            </article>
           ))}
         </div>
-        <div className="ap-read" aria-hidden="true">
-          <i />
-          <span className="ap-read-val">0′ 0″</span>
+
+        <div className="ap-line" aria-hidden="true">
+          <div className="ap-fill" />
         </div>
       </div>
     </section>
