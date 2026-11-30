@@ -27,7 +27,7 @@ const small = "label";
 /** A square crop of a plate photo, scaled about its focus point. */
 function Detail({ src, alt, focus, zoom }: (typeof about.details)[number]) {
   return (
-    <div className="relative aspect-square w-[clamp(100px,12.5vw,180px)] flex-none overflow-hidden">
+    <div className="relative aspect-square w-[clamp(100px,12.5vw,180px)] max-[359px]:w-20 flex-none overflow-hidden">
       <Photo
         src={src}
         alt={alt}

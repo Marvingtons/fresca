@@ -255,9 +255,9 @@ export default function Navigation() {
 
             <dl className="menu-table w-full border-b border-[rgba(42,37,33,.14)] min-[1024px]:max-w-[420px] min-[1024px]:justify-self-end">
               {contactRows.map((row) => (
-                <div key={row.label} className="grid grid-cols-[120px_1fr] items-baseline border-t border-[rgba(42,37,33,.14)] py-[18px]">
+                <div key={row.label} className="grid grid-cols-[120px_minmax(0,1fr)] items-baseline max-[359px]:grid-cols-[96px_minmax(0,1fr)] border-t border-[rgba(42,37,33,.14)] py-[18px]">
                   <dt className="label opacity-[.68]">{row.label}</dt>
-                  <dd className="text-[13px] leading-[1.4]">
+                  <dd className="text-[13px] leading-[1.4] [overflow-wrap:anywhere]">
                     {row.href ? (
                       <a
                         href={row.href}
