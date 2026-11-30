@@ -8,7 +8,7 @@
  */
 import { useEffect } from "react";
 import { useMotion } from "@/lib/gsap";
-import { DUR, ENTER, MOTION, PARALLAX, RISE, SCRUB, SETTLED, revealLines } from "@/lib/motion";
+import { DUR, ENTER, MOTION, PARALLAX, RISE, SCRUB, revealLines } from "@/lib/motion";
 
 const byId = (id: string) => document.getElementById(id)!;
 
@@ -79,19 +79,9 @@ export function StudioWallMotion() {
       mm.add(MOTION, () => {
         revealLines(gsap, byId("about"));
 
-        // The caption fades as it slides under the fixed header.
-        gsap.to(".wall-caption", {
-          opacity: 0,
-          ease: "none",
-          scrollTrigger: { trigger: ".wall-caption", start: "top 150px", end: "top 80px", scrub: SCRUB },
-        });
-
-        // Plates fade in, then their label once the photo is settled; the photo
-        // drifts inside its frame. Nothing else on the wall travels.
+        // Each plate fades in as it enters; its photo drifts inside the frame. Nothing else.
         gsap.utils.toArray<HTMLElement>(".pl").forEach((pl) => {
-          const enter = { trigger: pl, start: ENTER };
-          gsap.from(pl.querySelector(".pl-frame"), { opacity: 0, y: RISE, duration: DUR.medium, scrollTrigger: enter });
-          gsap.from(pl.querySelector(".pl-label"), { opacity: 0, duration: DUR.short, delay: DUR.medium * SETTLED, scrollTrigger: enter });
+          gsap.from(pl, { opacity: 0, y: RISE, duration: DUR.medium, scrollTrigger: { trigger: pl, start: ENTER } });
           // A top-anchored photo drifts half as far and ends flush with the frame's top edge.
           const img = pl.querySelector<HTMLElement>(".pl-img")!;
           gsap.fromTo(

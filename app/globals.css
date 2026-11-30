@@ -252,18 +252,6 @@ html:not(.intro) .hero-cycle {
   display: none;
 }
 
-/* Plate labels: on the narrowest plates everything stacks in one column. */
-.pl {
-  container-type: inline-size;
-}
-@container (max-width: 100px) {
-  .pl .pl-label {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .pl .pl-label > * {
-    grid-column: 1;
-  }
-}
 /* ───────── (04) approach: navy ground, drawn grid, three cards. Layout and
    beats are described in components/Approach.tsx. */
 .blueprint {
