@@ -65,7 +65,7 @@ export const site = {
   // Karen's tagline and service list, under 155 characters.
   description:
     "Beautiful spaces begin with thoughtful planning. Kitchen, bath and whole home design by Karen Onofrey in Solana Beach and North County San Diego.",
-  // Made at build from the retired film's poster by scripts/make-og-image.mjs.
+  // Made at build from the film's poster by scripts/make-og-image.mjs.
   ogImage: {
     url: "/og-image.jpg",
     width: 1200,
@@ -135,17 +135,17 @@ export const hero = {
    *  them appears further down the page. */
   cycle: [img("walnut-island-kitchen"), img("sectional-living-room"), img("iron-bed-bedroom")],
   /**
-   * The slow sequence behind the headline, in order (components/HeroStills.tsx).
+   * The film's fallback (components/HeroStills.tsx): only the first is shown, the room the
+   * film opens on, so one replaces the other without a jump. The rest are the retired sequence.
    * Landscape, none of them Karen's phone photos, 2400px wide at source except the
-   * gloss kitchen (1448px), which is skipped on screens that would enlarge it. The
-   * first is the page's LCP image.
+   * gloss kitchen (1448px), which is skipped on screens that would enlarge it.
    */
   stills: [
-    { src: img("mosaic-fireplace-family-room"), alt: "Family room in Del Mar with a mosaic fireplace and blue art" },
     {
       src: img("black-hood-kitchen-island"),
       alt: "Kitchen in Solana Beach with white shaker cabinets, a black range hood, a marble island and three glass pendants",
     },
+    { src: img("mosaic-fireplace-family-room"), alt: "Family room in Del Mar with a mosaic fireplace and blue art" },
     { src: img("sectional-living-room"), alt: "Living room with tall windows, a gray sectional and a dark wood coffee table" },
     { src: img("gloss-kitchen"), alt: "Modern kitchen in Solana Beach with white gloss cabinets and charcoal counters" },
     { src: img("navy-chair-great-room"), alt: "Great room with two navy swivel chairs, a gray sectional and a kitchen beyond" },

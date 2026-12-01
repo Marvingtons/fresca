@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Outfit } from "next/font/google";
 import { HERO_TALL, HERO_WIDE, photoSrcSet, tallSrcSet } from "@/lib/photos";
 import SmoothScroll from "@/components/SmoothScroll";
+import { heroFilm } from "@/content/media";
 import { hero, site } from "@/content/site";
 import { INTRO_SIZES, introScript } from "@/lib/intro";
 import { sharing } from "@/lib/metadata";
@@ -66,8 +67,8 @@ export default function RootLayout({ children, ld }: Readonly<{ children: React.
     // `intro` may be added to <html> before hydration by introScript.
     <html lang="en" className={`${cormorant.variable} ${outfit.variable}`} style={motionVars} suppressHydrationWarning>
       <head>
-        {/* Also preloads the LCP image: the intro's first frame, or the first hero photo. */}
-        <script dangerouslySetInnerHTML={{ __html: introScript(introFrame, heroFirst) }} />
+        {/* Also preloads the LCP image: the intro's first frame, the film's poster, or the first still. */}
+        <script dangerouslySetInnerHTML={{ __html: introScript(introFrame, `${heroFilm.poster.avif} ${heroFilm.poster.width}w`, heroFirst) }} />
         {ld}
       </head>
       <body>

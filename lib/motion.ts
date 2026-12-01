@@ -46,6 +46,9 @@ export const PARALLAX = 6;
 /** Largest scale an image may have. */
 export const IMAGE_SCALE = 1.04;
 
+/** Hero film speed: the 11 second file runs about 18 seconds per loop. */
+export const FILM_RATE = 0.6;
+
 /** The hero stills only: seconds each one holds, and the scale its push-in reaches (over the cap above, by design). */
 export const HERO_HOLD = 7;
 export const HERO_PUSH = 1.05;

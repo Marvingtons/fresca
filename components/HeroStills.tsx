@@ -29,6 +29,10 @@ function nextStill(current: number, box: Element) {
 }
 
 /**
+ * The hero's fallback: shown under html.hero-still instead of the film (reduced motion,
+ * Save-Data, or play() refused), and then only the first photo, still. The sequence
+ * below runs only with `ready`, which nothing sets today.
+ *
  * The hero photos, one at a time: each holds for HERO_HOLD with a slow push-in,
  * then crossfades to the next. Only two layers are ever in the DOM, the current
  * photo and the next one, which loads during the hold (a late photo extends the
@@ -37,7 +41,7 @@ function nextStill(current: number, box: Element) {
  * No still is pushed past its own pixels, and one too small for the screen is skipped.
  * Reduced motion or Save-Data: the first photo only, still.
  */
-export default function HeroStills({ ready }: { ready: boolean }) {
+export default function HeroStills({ ready = false }: { ready?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
   const [next, setNext] = useState<number | null>(null); // null: not running
@@ -102,12 +106,12 @@ export default function HeroStills({ ready }: { ready: boolean }) {
 
   const layers = next === null || next === current ? [current] : [current, next];
   return (
-    <div ref={root} className="hero-final absolute inset-0">
+    <div ref={root} className="absolute inset-0">
       {layers.map((i, layer) => (
         // Opacity is GSAP's from here on: the next layer mounts at 0 and keeps its
         // element (same key) when it becomes the current one.
         <div key={i} aria-hidden={layer ? true : undefined} ref={mount(layer)} className="absolute inset-0">
-          <Photo src={stills[i].src} alt={stills[i].alt} sizes={HERO_WIDE.sizes} tall eager priority={i === 0 && next === null} />
+          <Photo src={stills[i].src} alt={stills[i].alt} sizes={HERO_WIDE.sizes} tall eager={next !== null} priority={i === 0 && next === null} />
         </div>
       ))}
     </div>

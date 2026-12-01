@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { heroFilm } from "@/content/media";
 import { hero, site } from "@/content/site";
 import { useMotion } from "@/lib/gsap";
 import { INTRO_KEY, INTRO_SIZES, introIsPlaying } from "@/lib/intro";
 import { DUR, EASE, IMAGE_SCALE, MOTION, RISE, STAGGER } from "@/lib/motion";
+import HeroFilm from "./HeroFilm";
 import HeroStills from "./HeroStills";
 import Line from "./LineReveal";
 import Lockup from "./Lockup";
@@ -19,7 +21,7 @@ export default function Hero() {
   // they download after first paint instead of competing with it. They're not
   // shown until 0.33s into the intro; if one is late, the previous frame stays.
   const [laterFrames, setLaterFrames] = useState(false);
-  // The stills sequence only starts once the preloader is done (right away when it doesn't play).
+  // The film only gets its sources once the preloader is done (right away when it doesn't play).
   const [introDone, setIntroDone] = useState(false);
   // The hero text stays hidden (CSS: html.intro .hero-content) and out of the
   // accessibility tree until the preloader's complete event. Server HTML has it
@@ -51,7 +53,7 @@ export default function Hero() {
           const html = document.documentElement;
           html.setAttribute("data-intro-run", ""); // stops the fallback in lib/intro.ts
           const header = document.querySelector(".site-header");
-          const imgs = gsap.utils.toArray<HTMLElement>(".hero-media img");
+          const imgs = gsap.utils.toArray<HTMLElement>(".hero-media img:not(.hero-still *)");
           const counter = { v: 0 };
 
           // Take over from the pre-paint CSS (html.intro) with matching inline states.
@@ -138,11 +140,34 @@ export default function Hero() {
             {(i === 0 || laterFrames) && <Photo src={src} alt="" sizes={INTRO_SIZES} />}
           </div>
         ))}
-        {/* The first still is the LCP image. The wrapper carries the intro zoom. */}
-        <HeroStills ready={introDone} />
+        {/* The poster (the film's first frame, and the LCP image) with the film over it, or
+            the first still under html.hero-still. Whichever is display:none is lazy, so it is
+            never downloaded; the visible one is preloaded by introScript. */}
+        <div className="hero-final absolute inset-0">
+          <div className="hero-film absolute inset-0">
+            <picture>
+              <source srcSet={`${heroFilm.poster.avif} ${heroFilm.poster.width}w`} sizes="100vw" type="image/avif" />
+              <source srcSet={heroFilm.poster.webp} type="image/webp" />
+              {/* eslint-disable-next-line @next/next/no-img-element -- poster in public/media, preloaded by introScript */}
+              <img
+                src={heroFilm.poster.jpg}
+                alt={hero.stills[0].alt}
+                width={heroFilm.poster.width}
+                height={heroFilm.poster.height}
+                loading="lazy"
+                fetchPriority="high"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            </picture>
+            <HeroFilm ready={introDone} />
+          </div>
+          <div className="hero-still absolute inset-0">
+            <HeroStills />
+          </div>
+        </div>
         {/* Clear over the top quarter. Behind the type it is set for contrast on the brightest
-            of the stills: headline over 3:1, small text over 4.5:1, at 1440 and 390. */}
-        <div className="hero-shade absolute inset-0 bg-[linear-gradient(to_bottom,rgba(20,18,16,0)_25%,rgba(20,18,16,.44)_55%,rgba(20,18,16,.6)_78%,rgba(20,18,16,.74)_100%)]" />
+            frames of the film: headline over 3:1, small text over 4.5:1, at 1440 and 390. */}
+        <div className="hero-shade absolute inset-0 bg-[linear-gradient(to_bottom,rgba(20,18,16,0)_25%,rgba(20,18,16,.48)_55%,rgba(20,18,16,.64)_78%,rgba(20,18,16,.76)_100%)]" />
       </div>
 
       <div
@@ -170,7 +195,7 @@ export default function Hero() {
           </Line>
         </h1>
         <p className="hero-fade mt-tight copy font-outfit font-light text-white/[.86]">{hero.text}</p>
-        <p className="hero-fade mt-tight label text-white/70">{site.location}</p>
+        <p className="hero-fade mt-tight label text-white/[.86]">{site.location}</p>
       </div>
     </section>
   );

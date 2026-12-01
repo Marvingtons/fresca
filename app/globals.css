@@ -248,6 +248,11 @@ html.intro .hero-media .hero-cycle:first-child img {
   opacity: 1;
   visibility: visible;
 }
+/* Set in <head> for reduced motion and Save-Data, or by HeroFilm when play() is refused. */
+html.hero-still .hero-film,
+html:not(.hero-still) .hero-still {
+  display: none;
+}
 html.intro .hero-final {
   transform: scale(var(--image-scale));
 }

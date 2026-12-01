@@ -123,4 +123,4 @@ Also for Karen:
 
 ## Unreleased (branch `cinematic`)
 
-**Hero film retired.** The hero is a slow sequence of five stills (`components/HeroStills.tsx`); the video element and its sources are gone from the code. The film files stay in the R2 bucket and `NEXT_PUBLIC_MEDIA_BASE` stays in the environment (`env.mjs` still requires it and `next.config.mjs` still allows its origin), but the page no longer requests either. The film's poster is kept only as the source of the OG image. DEPLOY.md 6.4 (watch the film play) no longer applies.
+**Hero film back, slowed.** The film returned in round 2 (`components/HeroFilm.tsx`, `content/media.ts`) after a spell as five stills. It plays at 0.6 speed over its poster. The stills code is the fallback and shows its first photo only. DEPLOY.md 6.4 (watch the film play) applies again.
