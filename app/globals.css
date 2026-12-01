@@ -144,8 +144,10 @@ html.lenis body {
   .pill {
     @apply inline-flex min-h-[48px] items-center rounded-full px-6 text-[length:var(--text-label)] uppercase tracking-[.16em] no-underline transition-colors;
   }
-  .pill-light {
-    @apply bg-ground text-ink hover:bg-white;
+  /* On dark: a 1px bone outline, square. */
+  .btn-outline {
+    @apply inline-flex min-h-[52px] items-center rounded-none border border-ground bg-transparent px-8 font-outfit text-[length:var(--text-label)] uppercase tracking-[.16em] text-ground hover:bg-ground hover:text-ink;
+    transition: background-color var(--dur-short) var(--ease), color var(--dur-short) var(--ease);
   }
   .pill-line {
     @apply border border-current hover:bg-ink hover:text-ground;
@@ -336,6 +338,9 @@ html:not(.intro) .hero-cycle {
   line-height: 1;
   white-space: nowrap;
 }
+.pl-word::before {
+  content: attr(data-word);
+}
 @media (min-width: 1024px) {
   .pl-row {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -411,8 +416,12 @@ html:not(.intro) .hero-cycle {
   display: grid;
   gap: var(--block);
 }
+/* Keeps the title mask's overhang inside the title, so the paragraph's 32px is 32px. */
+.ap-text h3 {
+  display: flow-root;
+}
 .ap-copy {
-  margin-top: var(--tight);
+  margin-top: 32px;
   max-width: 30ch;
   font-size: var(--text-body);
   text-wrap: pretty;
@@ -424,23 +433,17 @@ html:not(.intro) .hero-cycle {
   aspect-ratio: 4 / 5;
 }
 
-/* Three columns, 4fr / 5fr / 3fr. A 4:5 photo in 3fr and a 4:3 drawing in 5fr are the
-   same height, and the text runs from the same top to the same bottom. */
+/* Three columns, 4fr / 5fr / 3fr. A 4:3 drawing in 5fr sets the height (that of a
+   4:5 photo in 3fr); the photo fills it, and the text starts at the same top. */
 @media (min-width: 1024px) {
   .ap-scene {
     grid-template-columns: 4fr 5fr 3fr;
     gap: var(--gutter);
     align-items: stretch;
   }
-  .ap-text {
-    display: flex;
-    flex-direction: column;
-  }
-  .ap-copy {
-    margin-top: auto;
-    padding-top: 16px;
-    /* The last line's own leading: its text sits on the shared bottom edge. */
-    margin-bottom: -0.35em;
+  .ap-photo {
+    aspect-ratio: auto;
+    height: 100%;
   }
 }
 
@@ -996,8 +999,17 @@ details[open]:not([data-closing]) .faq-mark {
   .about-text {
     margin-top: calc(1.5 * var(--text-label) + var(--tight) + 0.16 * var(--text-section) - 0.42 * var(--text-body));
   }
+  /* From the paragraph's capitals to the underline of the link that ends the text. */
   .about-seat {
-    margin-top: 5px;
+    position: relative;
+    align-self: stretch;
+    height: auto;
+    margin-top: calc(1.5 * var(--text-label) + var(--tight) + 0.16 * var(--text-section));
+    margin-bottom: 12px;
+  }
+  /* Room for the caption. */
+  .about-grid {
+    padding-bottom: calc(var(--tight) + 1.5 * var(--text-label));
   }
 }
 /* ───────── (05) about: the quote's opening mark hangs in the margin. Once

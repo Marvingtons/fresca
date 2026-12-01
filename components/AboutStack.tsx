@@ -10,7 +10,7 @@ import { AboutMotion } from "./SectionMotion";
  *
  *   1 to 4    label and heading.
  *   5 to 8    paragraph, facts, CTA. The paragraph's capitals start level with the heading's.
- *   10 to 12  the image seat (about.seat), its top on the label's capitals.
+ *   9 to 12   the image seat (about.seat), as tall as the text beside it. Its caption hangs below.
  *
  * Under them a hairline and the quote across all 12.
  * Below 1024px: heading, paragraph, facts, CTA, image, quote.
@@ -23,7 +23,7 @@ export default function AboutStack() {
 
   return (
     <section id="about-us" className="px-pad py-section">
-      <div className="grid grid-cols-1 items-start min-[1024px]:grid-cols-12 min-[1024px]:gap-x-gutter">
+      <div className="grid grid-cols-1 items-start min-[1024px]:grid-cols-12 about-grid min-[1024px]:gap-x-gutter">
         <hgroup data-step className="min-[1024px]:col-[1/5]">
           <Reveal as="h2" variant="fade" held className="cap mb-tight text-muted">
             {about.eyebrow}
@@ -55,13 +55,13 @@ export default function AboutStack() {
         </div>
 
         {/* 520px at most when stacked. */}
-        <figure data-step className="about-seat mt-block w-full max-w-[520px] min-[1024px]:col-[10/13]">
-          <div data-wipe="held" data-zoom="" className="relative aspect-[4/5] overflow-hidden">
-            <div data-parallax="top">
-              <Photo src={seat.image} alt={seat.alt} sizes="(min-width: 1024px) 23vw, (min-width: 568px) 520px, 100vw" box={4 / 5 / 1.12} className="object-top" />
+        <figure data-step className="about-seat mt-block w-full max-w-[520px] min-[1024px]:col-[9/13] min-[1024px]:max-w-none">
+          <div data-wipe="held" data-zoom="" className="relative aspect-[4/5] overflow-hidden min-[1024px]:aspect-auto min-[1024px]:h-full">
+            <div data-parallax="">
+              <Photo src={seat.image} alt={seat.alt} sizes="(min-width: 1024px) 32vw, (min-width: 568px) 520px, 100vw" box={4 / 5 / 1.12} />
             </div>
           </div>
-          <Reveal as="figcaption" variant="fade" held index={2} className="label mt-tight text-muted">
+          <Reveal as="figcaption" variant="fade" held index={2} className="label mt-tight text-muted min-[1024px]:absolute min-[1024px]:top-full">
             {seat.caption}
           </Reveal>
         </figure>

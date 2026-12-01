@@ -82,7 +82,7 @@ export default function StudioWall() {
             // Decoration: words already in the intro, repeated large behind the plates. On the
             // left, which is clear of captions there: the right plate of a pair ends last.
             <div aria-hidden="true" className="pl-gap" data-next={portrait(pairs[i + 1][0]) ? "portrait" : "landscape"}>
-              <span className="pl-word section-h italic">{studio.words[i]}</span>
+              <span className="pl-word section-h italic" data-word={studio.words[i]} />
             </div>
           )}
         </Fragment>

@@ -354,15 +354,15 @@ export const about = {
    */
   text: `${site.name} is a residential design studio in ${site.location}, run by ${founder.name}, ${founder.role}. The studio designs kitchens, baths and whole homes.`,
   /**
-   * The image seat: one 4:5 photo, cropped from the top, with a one-line caption.
-   * It is always filled. Today it holds the Pl. 06 guest bath. When Karen's headshot
+   * The image seat: one photo, as tall as the text beside it (4:5 when stacked), with a one-line caption.
+   * It is always filled. Today it holds the Canyon View kitchen. When Karen's headshot
    * arrives, change these three values and nothing else: `image` (the new file),
    * `alt` (what the photo shows) and `caption` (founder.name, "Karen Onofrey").
    */
   seat: {
-    image: img("stenciled-ceiling-guest-bath"),
-    alt: "Guest bathroom in Solana Beach with a star-stenciled ceiling, a walk-in shower in vertical white tile, an oak vanity and black fixtures",
-    caption: "Guest bath, Solana Beach",
+    image: img("gloss-kitchen"),
+    alt: "Modern kitchen in Solana Beach with white gloss cabinets and charcoal counters",
+    caption: "Canyon View kitchen, Solana Beach",
   },
   /**
    * Facts strip under the paragraph. A value that is still a [PLACEHOLDER: ...]

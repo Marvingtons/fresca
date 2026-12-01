@@ -147,7 +147,7 @@ export default function ContactForm() {
       </div>
 
       <Reveal variant="fade" index={FIELDS.length + 1} className="mt-tight">
-        <button type="submit" disabled={sending} className="pill pill-light cursor-pointer border-0 disabled:cursor-wait disabled:opacity-70">
+        <button type="submit" disabled={sending} className="btn-outline cursor-pointer disabled:cursor-wait disabled:opacity-70">
           {sending ? contact.sending : contact.submit}
         </button>
       </Reveal>

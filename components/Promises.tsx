@@ -59,7 +59,7 @@ export default function Promises() {
               <Reveal as="h3" variant="lines" held className="row-h mb-tight text-balance">
                 {row.title}
               </Reveal>
-              <Reveal as="p" variant="fade" held index={2} className="copy text-body">
+              <Reveal as="p" variant="fade" held index={2} className="copy !max-w-none text-pretty text-body">
                 {row.text}
               </Reveal>
             </div>
