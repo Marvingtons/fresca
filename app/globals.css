@@ -748,6 +748,30 @@ html:not(.intro) .hero-cycle {
   transform: translateX(4px);
 }
 
+/* ───────── (06) FAQ: the plus turns to a cross while its answer is open. */
+.faq-mark {
+  transition: transform var(--dur-short) var(--ease), background-color var(--dur-short) var(--ease), color var(--dur-short) var(--ease);
+}
+details[open]:not([data-closing]) .faq-mark {
+  transform: rotate(45deg);
+  background-color: var(--ink);
+  color: var(--ground);
+}
+
+/* ───────── footer wordmark: rises once (FooterMotion). */
+.f-word > span {
+  display: block;
+  transform: translateY(4%);
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .f-word > span {
+    transition: transform var(--dur-long) var(--ease);
+  }
+  .f-word:not([data-on]) > span {
+    transform: translateY(40%);
+  }
+}
+
 /* (05) About. Capitals start 0.16em below the heading's line box and 0.42em below a
    paragraph's (measured); the label above the heading is 18px tall with 20px under it. */
 .about-heading {

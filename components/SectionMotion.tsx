@@ -170,22 +170,79 @@ export function AboutMotion() {
   return null;
 }
 
-export function FooterMotion() {
-  useMotion(
-    ({ gsap }) => {
-      const mm = gsap.matchMedia();
-      mm.add(MOTION, () => {
-        // The giant wordmark rises into place.
-        gsap.fromTo(
-          ".f-word",
-          { yPercent: 40 },
-          { yPercent: 4, ease: "none", scrollTrigger: { trigger: byId("contact"), start: "center bottom", end: "bottom bottom", scrub: SCRUB } },
-        );
+export function FaqMotion() {
+  // Opens and closes the answers over DUR.short, one open at a time. A change of mind
+  // mid-way carries on from the height it has reached.
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const all = Array.from(byId("faq").querySelectorAll("details"));
+    const running = new Map<HTMLDetailsElement, Animation>();
+    const closing = (item: HTMLDetailsElement) => item.hasAttribute("data-closing");
+
+    const move = (item: HTMLDetailsElement, open: boolean) => {
+      if (open === (item.open && !closing(item))) return;
+      const answer = item.querySelector<HTMLElement>("[data-answer]")!;
+      const from = item.open ? answer.getBoundingClientRect().height : 0;
+      running.get(item)?.cancel();
+      item.toggleAttribute("data-closing", !open);
+      if (open) item.open = true;
+      const animation = answer.animate(
+        { height: [`${from}px`, `${open ? answer.scrollHeight : 0}px`] },
+        { duration: DUR.short * 1000, easing: getComputedStyle(item).getPropertyValue("--ease"), fill: "both" },
+      );
+      running.set(item, animation);
+      animation.onfinish = () => {
+        if (!open) item.open = false;
+        item.removeAttribute("data-closing");
+        animation.cancel();
+        running.delete(item);
+      };
+    };
+    const onClick = (e: Event) => {
+      e.preventDefault();
+      const item = (e.currentTarget as HTMLElement).parentElement as HTMLDetailsElement;
+      const open = !item.open || closing(item);
+      all.forEach((other) => move(other, other === item && open));
+    };
+    // Find in page opens an answer by itself: the others still close.
+    const onToggle = (e: Event) => {
+      const item = e.currentTarget as HTMLDetailsElement;
+      if (item.open && !running.has(item)) all.forEach((other) => other !== item && move(other, false));
+    };
+    const summaries = all.map((item) => item.querySelector("summary")!);
+    summaries.forEach((summary) => summary.addEventListener("click", onClick));
+    all.forEach((item) => {
+      item.removeAttribute("name"); // the browser would close the open one at once
+      item.addEventListener("toggle", onToggle);
+    });
+    return () => {
+      summaries.forEach((summary) => summary.removeEventListener("click", onClick));
+      all.forEach((item) => {
+        running.get(item)?.cancel();
+        item.setAttribute("name", "faq");
+        item.removeEventListener("toggle", onToggle);
       });
-      return () => mm.revert();
-    },
-    { scope: "contact" },
-  );
+    };
+  }, []);
+  return null;
+}
+
+export function FooterMotion() {
+  // The wordmark rises once, over DUR.long, when a third of it is on screen, and stays
+  // (app/globals.css, "footer wordmark"). The observed element does not move: its span does.
+  useEffect(() => {
+    const word = byId("contact").querySelector(".f-word")!;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        word.setAttribute("data-on", "");
+        io.disconnect();
+      },
+      { threshold: 1 / 3 },
+    );
+    io.observe(word);
+    return () => io.disconnect();
+  }, []);
   return null;
 }
 

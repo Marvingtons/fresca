@@ -6,8 +6,6 @@ import Reveal from "./Reveal";
 import { FooterMotion } from "./SectionMotion";
 
 export default function Footer() {
-
-
   const link = "inline-flex min-h-[44px] items-center no-underline hover:text-ground";
 
   return (
@@ -36,7 +34,7 @@ export default function Footer() {
         <ContactForm />
       </div>
 
-      <div className="mt-24 flex flex-wrap justify-between gap-6 border-t border-ground/[.16] py-6 text-sm text-on-dark">
+      <div className="mt-24 flex flex-wrap justify-between gap-6 border-t border-ground/[.16] py-6 text-[13px] text-on-dark">
         <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-1">
           {footerLinks.map((l) => (
             <a key={l.href} href={l.href} className={link}>
@@ -65,8 +63,8 @@ export default function Footer() {
         </span>
       </div>
 
-      <p aria-hidden="true" className="f-word mt-5 translate-y-[12%] text-center font-serif text-[27vw] italic leading-[.78] tracking-[-.02em]">
-        {site.shortName}
+      <p aria-hidden="true" className="f-word mt-5 text-center font-serif text-[27vw] italic leading-[.78] tracking-[-.02em]">
+        <span>{site.shortName}</span>
       </p>
       <FooterMotion />
     </footer>

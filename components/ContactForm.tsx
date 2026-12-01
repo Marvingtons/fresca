@@ -103,7 +103,7 @@ export default function ContactForm() {
 
   const sending = status === "sending";
   const input =
-    "w-full border-0 border-b bg-transparent pb-3 pt-2.5 text-ground outline-none transition-colors focus:border-ground";
+    "w-full border-0 border-b bg-transparent pb-3 pt-2.5 text-[17px] text-ground outline-none transition-colors focus:border-ground";
 
   return (
     <form ref={formRef} noValidate onSubmit={onSubmit} className="grid flex-[1_1_420px] content-start gap-3.5" aria-busy={sending}>
