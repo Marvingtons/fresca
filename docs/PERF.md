@@ -130,7 +130,7 @@ Changes in (a):
 
 No PNG or JPEG is requested where AVIF or WebP exists, and no image is over 250 KB. Only the film is (excluded from the targets).
 
-The "over 1.5x" flags in the 1440 table come from the width ladder (480, 768, 1200, 1600, 2000), seen at a 1x pixel ratio. A 509 px box takes the next step up, the 768 file. On 2x screens, which most 1440-wide laptops are, the same box needs 1018 px and takes 1200. Adding 640 and 960 to the ladder would close the gap at 1x, for about 400 more files in `public/images/`.
+The "over 1.5x" flags in the 1440 table come from the width ladder (480, 768, 1200, 1600, 2000), seen at a 1x pixel ratio. A 509 px box takes the next step up, the 768 file. On 2x screens, which most 1440-wide laptops are, the same box needs 1018 px and takes 1200. Adding 640 and 960 to the ladder would close the gap at 1x, for about 400 more files in `public/images/`. (960 was added on 30 November 2026, as 40 files, for full-width photos on 1.75x and 2x phones.)
 
 ### Before (`c10ffcc`)
 

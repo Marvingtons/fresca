@@ -35,7 +35,7 @@ const OUT = path.resolve("public/images", GRADE);
 const EXPORT = path.resolve("assets/export");
 const POSTER = path.join(SRC, "fresca-hero-poster.jpg");
 const POSTER_OUT = path.resolve("public/media");
-const WIDTHS = [480, 768, 1200, 1600, 2000];
+const WIDTHS = [480, 768, 960, 1200, 1600, 2000];
 /** The hero stills fill the screen, so they also get this width. Keep in step with hero.stills (content/site.ts). */
 const HERO_WIDTH = 2400;
 const HERO = new Set(["mosaic-fireplace-family-room", "black-hood-kitchen-island", "sectional-living-room", "gloss-kitchen", "navy-chair-great-room"]);
