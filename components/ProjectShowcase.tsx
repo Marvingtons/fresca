@@ -15,7 +15,7 @@ const around = (n: number) => [n, wrap(n + 1), wrap(n - 1)];
 
 /**
  * (02) Selected work. The frame is the screen minus the side margins, 78svh tall
- * (4:5 on phones). While the section pins, the photo grows into it from 40% of the
+ * (4:5 on phones). While the section pins, the photo grows into it from 60% of the
  * screen's width, then holds at full size for one screen of scroll.
  *
  * No photo is shown larger than its own pixels (CLAUDE.md): a landscape photo fills
@@ -24,7 +24,7 @@ const around = (n: number) => [n, wrap(n + 1), wrap(n - 1)];
 const GROW = 1; // screens of scroll
 const HOLD = 1;
 /** Width of the opening window, as a fraction of the viewport. */
-const FROM = 0.4;
+const FROM = 0.6;
 
 function slideBox(src: string): { style: CSSProperties; sizes: string } {
   const { entry } = lookup(src);
@@ -71,7 +71,7 @@ export default function ProjectShowcase() {
         // The window opens to the full frame; the caption arrives once it is 60% there.
         const closed = () => {
           const x = 50 * (1 - (FROM * window.innerWidth) / frame.current!.offsetWidth);
-          return `inset(20% ${x}% 20% ${x}%)`;
+          return `inset(10% ${x}% 10% ${x}%)`;
         };
         // Set first: a staggered fromTo only hides its first target until it starts.
         gsap.set(".sc-fade", { opacity: 0, y: RISE });
@@ -138,15 +138,15 @@ export default function ProjectShowcase() {
       ref={root}
       id="work"
       aria-label="Selected projects"
-      className="pt-[clamp(96px,14vh,150px)] [--hh:72px] [--margin:24px] md:[--hh:88px] md:[--margin:48px]"
+      className="pt-section [--hh:72px] md:[--hh:88px]"
       style={{ "--pin": GROW + HOLD } as CSSProperties}
     >
-      <h2 className="cap px-[var(--margin)] text-muted">{showcase.eyebrow}</h2>
+      <h2 className="cap px-pad text-muted">{showcase.eyebrow}</h2>
 
-      <div ref={track} className="h-[calc((1+var(--pin))*100svh)] motion-reduce:h-auto motion-reduce:pb-16">
+      <div ref={track} className="h-[calc((1+var(--pin))*100svh)] motion-reduce:h-auto motion-reduce:pb-block">
         {/* The page ground shows around the photo: no backdrop, nothing drawn over it. */}
-        <div className="sticky top-0 flex h-svh flex-col justify-center px-[var(--margin)] pt-[var(--hh)] motion-reduce:static motion-reduce:h-auto motion-reduce:pt-10">
-          <div ref={frame} className="relative w-full overflow-hidden max-md:aspect-[4/5] max-md:max-h-[calc(100svh-var(--hh)-150px)] md:h-[min(78svh,calc(100svh-var(--hh)-96px))]">
+        <div className="sticky top-0 flex h-svh flex-col justify-center px-pad pt-[var(--hh)] motion-reduce:static motion-reduce:h-auto motion-reduce:pt-block">
+          <div ref={frame} className="relative w-full overflow-hidden max-md:aspect-[4/5] max-md:max-h-[calc(100svh-var(--hh)-150px)] md:h-[min(78svh,calc(100svh-var(--hh)-var(--text-row)*1.1-var(--text-label)*1.5-var(--tight)-32px))]">
             {projects.map((project, i) => {
               if (!loaded.has(i)) return null;
               const box = slideBox(project.image.src);
@@ -170,9 +170,9 @@ export default function ProjectShowcase() {
 
           {/* Caption row. Phones: title on its own line, then location with the counter
               and arrows. Desktop: title over location on the left, counter and arrows right. */}
-          <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1">
+          <div className="mt-tight grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-gutter gap-y-1">
             <div className="sc-fade max-md:col-span-2 max-md:min-h-[71px] max-[359px]:min-h-[106px]">
-              <h3 ref={titleRef} className="font-cormorant text-[32px] font-medium leading-[1.1]">
+              <h3 ref={titleRef} className="row-h !leading-[1.1]">
                 {p.title}
               </h3>
             </div>

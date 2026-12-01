@@ -132,7 +132,7 @@ export default function Navigation() {
     <>
       <header
         ref={headerRef}
-        className={`site-header fixed inset-x-0 top-0 z-[var(--z-header)] grid h-[72px] grid-cols-[1fr_auto_1fr] items-center px-6 transition-colors motion-reduce:transition-none md:h-[88px] md:px-12 ${
+        className={`site-header fixed inset-x-0 top-0 z-[var(--z-header)] grid h-[72px] grid-cols-[1fr_auto_1fr] items-center px-pad transition-colors motion-reduce:transition-none md:h-[88px] ${
           ink ? "text-[#2A2521]" : "text-white"
         }`}
       >
@@ -180,7 +180,7 @@ export default function Navigation() {
           <span
             aria-hidden="true"
             onClick={() => closeMenu(true)}
-            className={`absolute left-[34px] top-1/2 flex h-11 -translate-y-1/2 cursor-pointer items-center whitespace-nowrap font-outfit text-[12px] font-normal uppercase leading-none tracking-[.16em] transition-opacity motion-reduce:transition-none ${
+            className={`absolute left-[34px] top-1/2 flex h-11 -translate-y-1/2 cursor-pointer items-center whitespace-nowrap font-outfit text-[length:var(--text-label)] font-normal uppercase leading-none tracking-[.16em] transition-opacity motion-reduce:transition-none ${
               open ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
           >
@@ -201,7 +201,7 @@ export default function Navigation() {
         </a>
 
         <a href={cta.href} onClick={closeIfOpen} className="cta-link justify-self-end inline-flex min-h-[44px] items-center no-underline">
-          <span className="relative pb-[3px] font-outfit text-[12px] font-normal uppercase leading-none tracking-[.16em]">
+          <span className="relative pb-[3px] font-outfit text-[length:var(--text-label)] font-normal uppercase leading-none tracking-[.16em]">
             <span className="max-sm:hidden">{cta.label}</span>
             <span className="sm:hidden">{cta.short}</span>
           </span>
@@ -220,8 +220,8 @@ export default function Navigation() {
       >
         <div aria-hidden="true" className="border-b border-[rgba(42,37,33,.14)]" />
 
-        <div className="overflow-y-auto px-6 md:px-12">
-          <div className="grid min-h-full content-center gap-12 py-10 min-[1024px]:grid-cols-2 min-[1024px]:items-center">
+        <div className="overflow-y-auto px-pad">
+          <div className="grid min-h-full content-center gap-block py-block min-[1024px]:grid-cols-2 min-[1024px]:items-center">
             <nav aria-label="Main">
               <ul onMouseLeave={() => setPointed(null)}>
                 {navLinks.map((link, i) => (
@@ -233,7 +233,7 @@ export default function Navigation() {
                       onMouseEnter={() => setPointed(i)}
                       onFocus={() => setPointed(i)}
                       onBlur={() => setPointed(null)}
-                      className="grid h-16 w-max grid-cols-[48px_auto] items-center no-underline min-[1024px]:h-[84px]"
+                      className="grid h-16 w-max grid-cols-[48px_auto] items-center no-underline min-[1024px]:h-[calc(var(--text-quote)*1.32)]"
                     >
                       <span
                         className={`label transition-opacity motion-reduce:transition-none ${
@@ -241,7 +241,7 @@ export default function Navigation() {
                         }`}
                       >{String(i + 1).padStart(2, "0")}</span>
                       <span
-                        className={`font-cormorant text-[clamp(40px,9vw,56px)] font-medium leading-none transition-opacity motion-reduce:transition-none min-[1024px]:text-[64px] ${
+                        className={`font-cormorant text-[clamp(40px,9vw,56px)] font-medium leading-none transition-opacity motion-reduce:transition-none min-[1024px]:text-[length:var(--text-quote)] ${
                           i === active ? "italic opacity-100" : "opacity-[.55]"
                         }`}
                       >
@@ -253,11 +253,11 @@ export default function Navigation() {
               </ul>
             </nav>
 
-            <dl className="menu-table w-full border-b border-[rgba(42,37,33,.14)] min-[1024px]:max-w-[420px] min-[1024px]:justify-self-end">
+            <dl className="menu-table w-full border-b border-[rgba(42,37,33,.14)] min-[1024px]:max-w-[clamp(420px,30vw,560px)] min-[1024px]:justify-self-end">
               {contactRows.map((row) => (
-                <div key={row.label} className="grid grid-cols-[120px_minmax(0,1fr)] items-baseline max-[359px]:grid-cols-[96px_minmax(0,1fr)] border-t border-[rgba(42,37,33,.14)] py-[18px]">
+                <div key={row.label} className="grid grid-cols-[clamp(120px,9vw,160px)_minmax(0,1fr)] items-baseline max-[359px]:grid-cols-[96px_minmax(0,1fr)] border-t border-[rgba(42,37,33,.14)] py-[18px]">
                   <dt className="label opacity-[.68]">{row.label}</dt>
-                  <dd className="text-[13px] leading-[1.4] [overflow-wrap:anywhere]">
+                  <dd className="text-[length:var(--text-label)] leading-[1.4] [overflow-wrap:anywhere]">
                     {row.href ? (
                       <a
                         href={row.href}
@@ -275,7 +275,7 @@ export default function Navigation() {
           </div>
         </div>
 
-        <div className="menu-foot flex flex-col justify-center gap-2 border-t border-[rgba(42,37,33,.14)] px-6 label opacity-[.68] md:px-12 min-[1024px]:flex-row min-[1024px]:items-center min-[1024px]:justify-between">
+        <div className="menu-foot flex flex-col justify-center gap-2 border-t border-[rgba(42,37,33,.14)] px-pad label opacity-[.68] min-[1024px]:flex-row min-[1024px]:items-center min-[1024px]:justify-between">
           <p>{site.legalName}</p>
           <p>
             {founder.name}, {founder.role}

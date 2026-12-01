@@ -38,7 +38,14 @@ const config: Config = {
         outfit: ["var(--outfit)"],
       },
       spacing: {
-        pad: "var(--pad)",
+        // The page's space (app/globals.css, "space"). `pad` also caps the content at
+        // 1760px: its percentage is of the box it pads, which must be full width.
+        pad: "var(--side)",
+        gutter: "var(--gutter)",
+        section: "var(--section)",
+        block: "var(--block)",
+        inner: "var(--inner)",
+        tight: "var(--tight)",
       },
     },
   },

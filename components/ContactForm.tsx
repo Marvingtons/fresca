@@ -93,8 +93,8 @@ export default function ContactForm() {
 
   if (status === "sent") {
     return (
-      <div className="flex-[1_1_420px]">
-        <p ref={thanksRef} tabIndex={-1} role="status" className="font-serif text-[28px] text-ground outline-none">
+      <div className="min-[1024px]:col-[8/13]">
+        <p ref={thanksRef} tabIndex={-1} role="status" className="font-serif text-[length:var(--text-row)] text-ground outline-none">
           {contact.thanks}
         </p>
       </div>
@@ -103,10 +103,10 @@ export default function ContactForm() {
 
   const sending = status === "sending";
   const input =
-    "w-full border-0 border-b bg-transparent pb-3 pt-2.5 text-[17px] text-ground outline-none transition-colors focus:border-ground";
+    "w-full border-0 border-b bg-transparent pb-3 pt-2.5 text-[length:var(--text-body)] text-ground outline-none transition-colors focus:border-ground";
 
   return (
-    <form ref={formRef} noValidate onSubmit={onSubmit} className="grid flex-[1_1_420px] content-start gap-3.5" aria-busy={sending}>
+    <form ref={formRef} noValidate onSubmit={onSubmit} className="grid content-start gap-tight min-[1024px]:col-[8/13]" aria-busy={sending}>
       {FIELDS.map((f) => {
         const id = `contact-${f.name}`;
         const error = errors[f.name];
@@ -145,7 +145,7 @@ export default function ContactForm() {
         <input id="contact-company" name={HONEYPOT} type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <button type="submit" disabled={sending} className="pill pill-light mt-3 cursor-pointer justify-self-start border-0 disabled:cursor-wait disabled:opacity-70">
+      <button type="submit" disabled={sending} className="pill pill-light mt-tight cursor-pointer justify-self-start border-0 disabled:cursor-wait disabled:opacity-70">
         {sending ? contact.sending : contact.submit}
       </button>
       <p className="copy text-on-dark">

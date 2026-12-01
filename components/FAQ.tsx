@@ -7,23 +7,23 @@ import { FaqMotion } from "./SectionMotion";
 // takes over, to open and close over 600ms (the browser's own toggle is instant).
 export default function FAQ() {
   return (
-    <section id="faq" className="flex flex-wrap gap-x-20 gap-y-10 bg-ground-2 px-pad py-[clamp(96px,14vh,150px)]">
-      <div className="flex-[1_1_320px]">
+    <section id="faq" className="grid grid-cols-1 gap-x-gutter gap-y-block bg-ground-2 px-pad py-section min-[1024px]:grid-cols-12">
+      <div className="min-[1024px]:col-[1/6]">
         <hgroup>
           <Reveal as="h2" variant="fade" className="cap text-muted-2">
             {faq.eyebrow}
           </Reveal>
-          <Reveal as="p" variant="lines" className="mt-4 section-h leading-[.98]">
+          <Reveal as="p" variant="lines" className="mt-tight section-h leading-[.98]">
             {faq.heading}
           </Reveal>
         </hgroup>
       </div>
-      <div className="min-w-0 flex-[2_1_560px] border-t border-ink">
+      <div className="min-w-0 border-t min-[1024px]:col-[6/13] border-ink">
         {faq.items.map((item, i) => (
           <Reveal key={item.q} variant="fade" index={i}>
             <details open={i === 0} name="faq" className="group border-b border-line">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 [&::-webkit-details-marker]:hidden">
-                <h3 className="font-serif text-[22px] font-normal leading-[1.2]">{item.q}</h3>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-gutter py-inner [&::-webkit-details-marker]:hidden">
+                <h3 className="font-serif text-[length:var(--text-small)] font-normal leading-[1.2]">{item.q}</h3>
                 <span
                   aria-hidden="true"
                   className="faq-mark grid h-10 w-10 flex-none place-items-center rounded-full border border-line"
@@ -32,7 +32,7 @@ export default function FAQ() {
                 </span>
               </summary>
               <div data-answer className="overflow-hidden">
-                <p className="copy pb-[26px] text-[17px] text-body">{item.a}</p>
+                <p className="copy pb-inner text-body">{item.a}</p>
               </div>
             </details>
           </Reveal>

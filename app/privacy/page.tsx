@@ -17,21 +17,21 @@ export default function PrivacyPage() {
           {privacy.back}
         </Link>
       </header>
-      <main id="main" tabIndex={-1} className="outline-none px-pad pb-24 pt-[clamp(48px,10vh,120px)]">
-        <div className="mx-auto max-w-[680px]">
+      <main id="main" tabIndex={-1} className="outline-none px-pad py-section">
+        <div className="mx-auto max-w-[42em]">
           <p className="cap text-muted">{privacy.eyebrow}</p>
-          <h1 className="mb-12 mt-4 section-h leading-[.98]">{privacy.heading}</h1>
+          <h1 className="mb-block mt-tight section-h leading-[.98]">{privacy.heading}</h1>
           {privacy.sections.map((section) => (
-            <section key={section.title} className="mb-10">
-              <h2 className="mb-3 font-serif text-[clamp(26px,2.4vw,34px)] font-normal leading-[1.1]">{section.title}</h2>
+            <section key={section.title} className="mb-block">
+              <h2 className="row-h mb-tight">{section.title}</h2>
               {section.body.map((para) => (
-                <p key={para} className="copy mb-4 text-body">
+                <p key={para} className="copy mb-tight text-body">
                   {para}
                 </p>
               ))}
             </section>
           ))}
-          <p className="mt-12 border-t border-line pt-6 text-muted">
+          <p className="mt-block border-t border-line pt-tight text-muted">
             {site.legalName} · {site.location} ·{" "}
             <a href={`mailto:${site.email}`} className="underline">
               {site.email}

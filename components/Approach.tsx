@@ -149,7 +149,7 @@ export default function Approach() {
 
   return (
     <section ref={root} id="approach" aria-label="My approach" className="ap-wrap text-ground" style={{ "--pin": PIN } as CSSProperties}>
-      <div className="blueprint ap relative overflow-hidden px-6 py-24 md:px-12">
+      <div className="blueprint ap relative overflow-hidden px-pad py-section">
         <div className="ap-grid" aria-hidden="true" />
 
         <hgroup>
@@ -175,8 +175,8 @@ export default function Approach() {
           {panels.map((panel, i) => (
             <article key={panel.title} data-scene={i} className="ap-scene">
               <div className="ap-text ap-rv">
-                <span className="block font-cormorant text-[22px] font-medium italic leading-none">{pad2(i + 1)}</span>
-                <h3 className="mt-4 font-cormorant text-[clamp(72px,8vw,128px)] font-medium leading-[.9]">{panel.title}</h3>
+                <span className="block font-cormorant text-[length:var(--text-small)] font-medium italic leading-none">{pad2(i + 1)}</span>
+                <h3 className="mt-tight font-cormorant text-[length:var(--text-scene)] font-medium leading-[.9]">{panel.title}</h3>
                 <p className="ap-copy font-outfit font-light text-ground/80">{panel.text}</p>
               </div>
               <div className="ap-rv">

@@ -160,7 +160,7 @@ export default function Hero() {
         aria-hidden={textHidden || undefined}
         className="hero-content absolute inset-x-0 bottom-[12%] flex flex-col items-center px-pad text-center text-white"
       >
-        <h1 className="font-cormorant text-[clamp(44px,7.2vw,112px)] font-medium leading-[.95] tracking-[-.01em]">
+        <h1 className="font-cormorant text-[clamp(44px,7.2vw,138px)] font-medium leading-[.95] tracking-[-.01em]">
           <span className="sr-only">{hero.srPrefix} </span>
           <Line reveal={false} className="hero-ln -mb-[.22em] pb-[.22em]">
             {hero.lines[0]}
@@ -169,8 +169,8 @@ export default function Hero() {
             <em className="font-medium">{hero.lines[1]}</em>
           </Line>
         </h1>
-        <p className="hero-fade mt-5 copy font-outfit font-light text-white/[.86]">{hero.text}</p>
-        <p className="hero-fade mt-4 label text-white/70">{site.location}</p>
+        <p className="hero-fade mt-tight copy font-outfit font-light text-white/[.86]">{hero.text}</p>
+        <p className="hero-fade mt-tight label text-white/70">{site.location}</p>
       </div>
     </section>
   );

@@ -18,13 +18,27 @@
   --serif: var(--cormorant);
   --sans: var(--outfit);
   --mono: var(--outfit);
-  --pad: clamp(16px, 2.2vw, 32px);
-  /* Type floor. Nothing on the page is under 12px; body runs 16px at 390 to 18px at 1440.
+  /* Space. One set for the whole page: side padding and gutters follow the width,
+     section and block spacing follow the height. --inner and --tight are fractions of
+     --block (heading to paragraph, label to heading). */
+  --pad: clamp(24px, 4vw, 96px);
+  --content: 1760px;
+  --side: max(var(--pad), calc((100% - var(--content)) / 2));
+  --gutter: clamp(16px, 2.2vw, 40px);
+  --section: clamp(96px, 14vh, 200px);
+  --block: clamp(40px, 6vh, 96px);
+  --inner: calc(var(--block) * 0.6);
+  --tight: calc(var(--block) * 0.36);
+  /* Type. Every size keeps growing to 1920. Nothing is under 12px. Measures are in ch.
      (Motion values, --ease, --dur-*, --stagger-*, --rise, come from lib/motion.ts.) */
-  --text-label: 12px;
+  --text-label: clamp(12px, 0.85vw, 15px);
   --track-label: 0.16em;
-  --text-body: clamp(16px, calc(16px + (100vw - 390px) * 2 / 1050), 18px);
-  --text-section: clamp(44px, 5.5vw, 88px);
+  --text-body: clamp(16px, 1.25vw, 22px);
+  --text-small: clamp(22px, 1.8vw, 34px); /* questions, scene numbers, the docked headline */
+  --text-row: clamp(32px, 3.2vw, 60px); /* row and card titles */
+  --text-section: clamp(48px, 6vw, 120px);
+  --text-scene: clamp(72px, 9vw, 176px);
+  --text-quote: clamp(36px, 4.4vw, 84px);
   /* Stacking scale. The preloader (the hero intro's counter layer) is the top. */
   --z-menu: 40;
   --z-header: 50;
@@ -97,6 +111,13 @@ html.lenis body {
     font-weight: 500;
     font-size: var(--text-section);
   }
+  /* Row and card titles. */
+  .row-h {
+    font-family: var(--cormorant);
+    font-weight: 500;
+    font-size: var(--text-row);
+    line-height: 1.05;
+  }
 
   /* Hidden until focused; the first tab stop on every page. */
   .skip-link {
@@ -117,11 +138,11 @@ html.lenis body {
   }
 
   .hbtn {
-    @apply inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full border border-current bg-transparent px-5 text-xs uppercase tracking-[.16em] no-underline;
+    @apply inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full border border-current bg-transparent px-5 text-[length:var(--text-label)] uppercase tracking-[.16em] no-underline;
   }
 
   .pill {
-    @apply inline-flex min-h-[48px] items-center rounded-full px-6 text-xs uppercase tracking-[.16em] no-underline transition-colors;
+    @apply inline-flex min-h-[48px] items-center rounded-full px-6 text-[length:var(--text-label)] uppercase tracking-[.16em] no-underline transition-colors;
   }
   .pill-light {
     @apply bg-ground text-ink hover:bg-white;
@@ -274,8 +295,8 @@ html:not(.intro) .hero-cycle {
   background-position: -1px -1px;
 }
 .ap-headline {
-  margin: 28px 0 72px;
-  font-size: clamp(44px, 7vw, 112px);
+  margin: var(--tight) 0 var(--block);
+  font-size: var(--text-section);
 }
 .ap-headline .rv-line-mask {
   width: fit-content;
@@ -290,16 +311,16 @@ html:not(.intro) .hero-cycle {
 /* Stacked: title, paragraph, drawing, photo. */
 .ap-scenes {
   display: grid;
-  gap: 112px;
+  gap: var(--section);
 }
 .ap-scene {
   display: grid;
-  gap: 40px;
+  gap: var(--block);
 }
 .ap-copy {
-  margin-top: 24px;
+  margin-top: var(--tight);
   max-width: 30ch;
-  font-size: clamp(16px, 1.32vw, 19px);
+  font-size: var(--text-body);
   text-wrap: pretty;
   line-height: 1.6;
 }
@@ -314,7 +335,7 @@ html:not(.intro) .hero-cycle {
 @media (min-width: 1024px) {
   .ap-scene {
     grid-template-columns: 4fr 5fr 3fr;
-    gap: 48px;
+    gap: var(--gutter);
     align-items: stretch;
   }
   .ap-text {
@@ -330,7 +351,7 @@ html:not(.intro) .hero-cycle {
 }
 
 /* Strokes and type are in drawing units, divided by the drawing's scale: lines are
-   1.5px and labels 13px on screen at any width (see .plan for the same method). */
+   1.5px and labels the label size on screen at any width (see .plan for the same method). */
 .ap-drawing {
   container-type: inline-size;
   aspect-ratio: 4 / 3;
@@ -345,7 +366,7 @@ html:not(.intro) .hero-cycle {
 }
 @supports (width: calc(1px * tan(atan2(100cqw, 1px)))) {
   .ap-draw {
-    --u: calc(13px * 360 / tan(atan2(100cqw, 1px)));
+    --u: calc(var(--text-label) * 360 / tan(atan2(100cqw, 1px)));
     --lw: calc(1.5px * 360 / tan(atan2(100cqw, 1px)));
   }
 }
@@ -434,7 +455,7 @@ html:not(.intro) .hero-cycle {
   }
   .ap {
     --top: 160px;
-    --foot: 48px;
+    --foot: 64px;
     position: sticky;
     top: 0;
     height: 100svh;
@@ -450,27 +471,27 @@ html:not(.intro) .hero-cycle {
     align-items: center;
   }
   .ap-label {
-    left: 48px;
+    left: var(--side);
   }
   .ap-count {
-    right: 48px;
+    right: var(--side);
     gap: 0.4em;
     opacity: 0;
   }
   .ap-dock {
     left: 0;
     right: 0;
-    font-size: 22px;
+    font-size: var(--text-small);
   }
   .ap-headline {
     position: absolute;
-    left: 48px;
+    left: var(--side);
     top: 50%;
     margin: 0;
     translate: 0 -50%;
   }
   .ap-headline .rv-line-mask {
-    /* No will-change: the docked text is redrawn at 22px instead of shrinking a large layer. */
+    /* No will-change: the docked text is redrawn at its size instead of shrinking a large layer. */
     white-space: nowrap;
   }
   .ap-scenes {
@@ -482,7 +503,7 @@ html:not(.intro) .hero-cycle {
     position: absolute;
     inset: 0;
     /* Never taller than the space under the top row: 3fr x 5/4 is the scene's height. */
-    width: min(100% - 96px, 96px + 3.2 * (100svh - var(--top) - var(--foot) - 32px));
+    width: min(100% - 2 * var(--side), 2 * var(--gutter) + 3.2 * (100svh - var(--top) - var(--foot) - 32px));
     height: fit-content;
     margin: auto;
   }
@@ -497,7 +518,7 @@ html:not(.intro) .hero-cycle {
   .ap-line {
     position: absolute;
     display: block;
-    inset: auto 48px 32px;
+    inset: auto var(--side) 32px;
     height: 1px;
     background: rgba(244, 242, 235, 0.2);
     opacity: 0;
@@ -543,7 +564,7 @@ html:not(.intro) .hero-cycle {
   fill: var(--accent);
 }
 /* Plan type and lines are in drawing units, so they are divided by the drawing's
-   scale: labels are 12px and lines 1.5px on screen at any width. tan(atan2()) turns
+   scale: labels are the label size and lines 1.5px on screen at any width. tan(atan2()) turns
    the media box's width into a number; without it the fixed sizes below apply
    (never under 12px at the widths the drawing is shown). */
 [data-plan] {
@@ -560,7 +581,7 @@ html:not(.intro) .hero-cycle {
 }
 @supports (width: calc(1px * tan(atan2(100cqw, 1px)))) {
   .plan {
-    --u: calc(12px * var(--view) / tan(atan2(100cqw, 1px)));
+    --u: calc(var(--text-label) * var(--view) / tan(atan2(100cqw, 1px)));
     --lw: calc(1.5px * var(--view) / tan(atan2(100cqw, 1px)));
   }
 }
@@ -716,7 +737,7 @@ html:not(.intro) .hero-cycle {
   align-items: center;
   gap: 0.6em;
   font-family: var(--outfit);
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 400;
   line-height: 1;
   letter-spacing: 0.2em;
@@ -773,14 +794,14 @@ details[open]:not([data-closing]) .faq-mark {
 }
 
 /* (05) About. Capitals start 0.16em below the heading's line box and 0.42em below a
-   paragraph's (measured); the label above the heading is 18px tall with 20px under it. */
+   paragraph's (measured); the label above the heading is one line with --tight under it. */
 .about-heading {
-  font-size: clamp(64px, 7vw, 104px);
+  font-size: var(--text-section);
   line-height: 0.95;
 }
 @media (min-width: 1024px) {
   .about-text {
-    margin-top: calc(38px + 0.16 * clamp(64px, 7vw, 104px) - 0.42 * var(--text-body));
+    margin-top: calc(1.5 * var(--text-label) + var(--tight) + 0.16 * var(--text-section) - 0.42 * var(--text-body));
   }
   .about-seat {
     margin-top: 5px;

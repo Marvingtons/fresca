@@ -9,14 +9,14 @@ export default function Footer() {
   const link = "inline-flex min-h-[44px] items-center no-underline hover:text-ground";
 
   return (
-    <footer id="contact" className="overflow-hidden bg-ink px-pad pt-[clamp(96px,14vh,150px)] text-ground">
-      <div className="flex flex-wrap justify-between gap-x-20 gap-y-12">
-        <div className="flex-[1_1_420px]">
+    <footer id="contact" className="overflow-hidden bg-ink px-pad pt-section text-ground">
+      <div className="grid grid-cols-1 gap-x-gutter gap-y-block min-[1024px]:grid-cols-12">
+        <div className="min-[1024px]:col-[1/8]">
           <hgroup>
             <Reveal as="h2" variant="fade" className="cap text-on-dark">
               {contact.eyebrow}
             </Reveal>
-            <Reveal as="p" variant="lines" className="mb-6 mt-[18px] section-h leading-[.94]">
+            <Reveal as="p" variant="lines" className="mb-inner mt-tight section-h leading-[.94]">
               {contact.heading[0]} <br />
               <em>{contact.heading[1]}</em>
             </Reveal>
@@ -25,7 +25,7 @@ export default function Footer() {
             <p className="copy text-on-dark">
               <Copy text={contact.text} />
             </p>
-            <p className="copy mt-5 text-on-dark">
+            <p className="copy mt-tight text-on-dark">
               <span className="cap mr-2 text-ground">{contact.serviceArea.label}</span>
               {contact.serviceArea.text}
             </p>
@@ -34,8 +34,8 @@ export default function Footer() {
         <ContactForm />
       </div>
 
-      <div className="mt-24 flex flex-wrap justify-between gap-6 border-t border-ground/[.16] py-6 text-[13px] text-on-dark">
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-1">
+      <div className="mt-section flex flex-wrap justify-between gap-x-gutter gap-y-tight border-t border-ground/[.16] py-tight text-[length:var(--text-label)] text-on-dark">
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-gutter gap-y-1">
           {footerLinks.map((l) => (
             <a key={l.href} href={l.href} className={link}>
               {l.label}
@@ -63,7 +63,7 @@ export default function Footer() {
         </span>
       </div>
 
-      <p aria-hidden="true" className="f-word mt-5 text-center font-serif text-[27vw] italic leading-[.78] tracking-[-.02em]">
+      <p aria-hidden="true" className="f-word mt-tight text-center font-serif text-[min(27vw,518px)] italic leading-[.78] tracking-[-.02em]">
         <span>{site.shortName}</span>
       </p>
       <FooterMotion />

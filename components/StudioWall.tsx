@@ -15,7 +15,7 @@ import { StudioWallMotion } from "./SectionMotion";
  */
 const LEFT = { portrait: "min-[1024px]:col-[1/6]", landscape: "min-[1024px]:col-[1/7]" };
 const RIGHT = { portrait: "min-[1024px]:col-[8/13]", landscape: "min-[1024px]:col-[7/13]" };
-const GRID = "grid grid-cols-1 min-[1024px]:grid-cols-12 min-[1024px]:gap-x-6";
+const GRID = "grid grid-cols-1 min-[1024px]:grid-cols-12 gap-x-gutter";
 
 function Plate({ plate, index }: { plate: WallPlate; index: number }) {
   const portrait = plate.ratio === "3/4";
@@ -24,7 +24,7 @@ function Plate({ plate, index }: { plate: WallPlate; index: number }) {
     // A plain figure until project pages exist: plates link nowhere.
     <figure
       style={{ "--row": `${index + 1} / span 2` } as React.CSSProperties}
-      className={`pl pb-16 min-[1024px]:row-[var(--row)] min-[1024px]:pb-[max(240px,34vh)] min-[1024px]:last:pb-24 ${column}`}
+      className={`pl pb-block min-[1024px]:row-[var(--row)] min-[1024px]:pb-section ${column}`}
     >
       <div className="relative overflow-hidden bg-ground-2" style={{ aspectRatio: plate.ratio }}>
         {/* The photo layer is 108% of the frame's height (parallax room). */}
@@ -32,7 +32,7 @@ function Plate({ plate, index }: { plate: WallPlate; index: number }) {
           <Photo src={plate.src} alt={plate.alt} sizes={`(min-width: 1024px) ${portrait ? 40 : 48}vw, 100vw`} box={(portrait ? 3 / 4 : 4 / 3) / 1.08} />
         </div>
       </div>
-      <figcaption className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+      <figcaption className="mt-tight grid grid-cols-[auto_1fr] gap-x-gutter gap-y-1">
         <span className="label text-ink/65">{plate.no}</span>
         <h3 className="label text-ink">{plate.title}</h3>
         {plate.city && <span className="label col-start-2 text-ink/65">{plate.city}</span>}
@@ -44,14 +44,14 @@ function Plate({ plate, index }: { plate: WallPlate; index: number }) {
 
 export default function StudioWall() {
   return (
-    <section id="about" aria-label="The studio" className="px-6 pb-[clamp(32px,6vh,64px)] pt-[clamp(120px,20vh,200px)] md:px-12">
+    <section id="about" aria-label="The studio" className="px-pad py-section">
       <div className="cap flex justify-between gap-6 text-muted">
         <h2 className="whitespace-nowrap">{studio.caption[0]}</h2>
         <span className="text-right">{studio.caption[1]}</span>
       </div>
 
-      <div className={`${GRID} mt-10 items-end gap-y-8 pb-20 min-[1024px]:pb-[clamp(96px,16vh,160px)]`}>
-        <p className="font-cormorant text-[clamp(56px,7vw,112px)] font-medium leading-[.95] min-[1024px]:col-[1/8]">
+      <div className={`${GRID} mt-block items-end gap-y-inner pb-block min-[1024px]:pb-section`}>
+        <p className="section-h leading-[.95] min-[1024px]:col-[1/8]">
           <Line>{studio.heading[0]}</Line>{" "}
           <Line>
             <em>{studio.heading[1]}</em>
@@ -69,7 +69,7 @@ export default function StudioWall() {
       <div className={GRID}>
         <div className="art-p min-[1024px]:col-[8/13]">
           <p className="copy text-body">{studio.outro}</p>
-          <BodyCta href={studio.link.href} className="mt-6">
+          <BodyCta href={studio.link.href} className="mt-inner">
             {studio.link.label}
           </BodyCta>
         </div>

@@ -18,7 +18,7 @@ export default function NotFound() {
       </header>
       <main id="main" tabIndex={-1} className="flex min-h-[70svh] flex-col items-start justify-center px-pad outline-none">
         <p className="cap text-muted">404</p>
-        <h1 className="mb-8 mt-4 section-h leading-[.95]">{notFound.heading}</h1>
+        <h1 className="mb-block mt-tight section-h leading-[.95]">{notFound.heading}</h1>
         <Link href="/" className="pill pill-dark">
           {notFound.home}
         </Link>
