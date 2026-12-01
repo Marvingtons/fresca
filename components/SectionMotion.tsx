@@ -8,14 +8,18 @@
  */
 import { useEffect } from "react";
 import { useMotion } from "@/lib/gsap";
-import { DUR, ENTER, ENTER_INSET, MOTION, PARALLAX, prefersReducedMotion, RISE, SCRUB, STAGGER, revealLines } from "@/lib/motion";
+import { DUR, ENTER, ENTER_INSET, MOTION, PARALLAX, prefersReducedMotion, RISE, SCRUB, SETTLED, revealLines } from "@/lib/motion";
 
 const byId = (id: string) => document.getElementById(id)!;
 
 /** Seconds a row in view waits for the row above. */
 const ROW_WAIT = 0.3;
-/** Seconds a row takes: the plan drawing, or the photo's fade and then its text, plus a little so rows never overlap. */
-const ROW_TIME = Math.max(DUR.long, DUR.medium + DUR.short) + 0.1;
+/** Seconds between a row's photo and its text: the photo is SETTLED by then. */
+const TEXT_WAIT = DUR.medium * SETTLED;
+/** Seconds a row takes: the plan drawing, or the photo and its text, plus a little so rows never overlap. */
+const ROW_TIME = Math.max(DUR.long, TEXT_WAIT + DUR.short) + 0.1;
+/** A row moving faster than this, in px per second, shows its text ROW_WAIT after it enters. */
+const FAST = 500;
 
 export function PromisesMotion() {
   // One row at a time: a row that enters waits for the one before it, but never more
@@ -29,13 +33,16 @@ export function PromisesMotion() {
     let timer = 0;
     const waits = new Set<number>();
 
+    const showText = (row: HTMLElement) => row.setAttribute("data-text", "");
     const reveal = (row: HTMLElement) => {
       row.setAttribute("data-on", "");
+      waits.add(window.setTimeout(() => showText(row), TEXT_WAIT * 1000));
       row.querySelectorAll(".plan").forEach((svg) => svg.classList.add("drawn"));
     };
     const passed = (row: HTMLElement) => row.getBoundingClientRect().bottom < 0;
     const finish = (row: HTMLElement) => {
       row.setAttribute("data-done", "");
+      showText(row);
       reveal(row);
     };
     const play = (row: HTMLElement) => {
@@ -66,8 +73,10 @@ export function PromisesMotion() {
           if (!row.hasAttribute("data-queued")) {
             row.setAttribute("data-queued", "");
             waiting.push(row);
+            const y = window.scrollY;
             waits.add(
               window.setTimeout(() => {
+                if (Math.abs(window.scrollY - y) > FAST * ROW_WAIT) showText(row);
                 const at = waiting.indexOf(row);
                 if (at < 0) return;
                 // It and any row still waiting above it start now.
@@ -104,33 +113,26 @@ export function PromisesMotion() {
   return null;
 }
 
-/** Seconds a late step waits for the one before it, once the section's label has left the screen. */
+/** Seconds a step in view waits, at most, after the one before it started. */
 const STEP_WAIT = 0.3;
 
 export function AboutMotion() {
-  // Heading, then paragraph, facts and CTA, then the image, then the quote: one step
-  // at a time, each once it is in view. While the label is on screen a step waits
-  // for the one before it to finish. Once it has gone the reader has moved on, so a
-  // step in view waits STEP_WAIT at most: a late overlap is better than a blank.
-  // Steps scrolled past finish unseen.
+  // Heading, then paragraph, facts and CTA, then the image, then the quote, in that
+  // order, each once it is in view and STEP_WAIT after the one before it started: a
+  // late overlap is better than a blank. Steps scrolled past finish unseen.
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const steps = Array.from(byId("about-us").querySelectorAll<HTMLElement>("[data-step]"));
     const entered = new Set<HTMLElement>();
     const shown = new Set<HTMLElement>();
-    let busyUntil = 0;
-    let capped: number | undefined;
+    let next = 0;
     let timer = 0;
 
     const gone = (el: HTMLElement) => el.getBoundingClientRect().bottom < 0;
-    /** The section's label has scrolled off the top. */
-    const movedOn = () => steps[0].getBoundingClientRect().top < 0;
     const reveal = (step: HTMLElement) => {
       shown.add(step);
       const parts = step.hasAttribute("data-reveal") ? [step] : Array.from(step.querySelectorAll("[data-reveal]"));
       parts.forEach((part) => part.setAttribute("data-revealed", ""));
-      const last = Math.max(0, parts.length - 1, step.querySelectorAll(".rv-line").length - 1);
-      return DUR.medium + last * (parts.length > 1 ? STAGGER.item : STAGGER.line);
     };
     const run = () => {
       window.clearTimeout(timer);
@@ -142,14 +144,12 @@ export function AboutMotion() {
           continue;
         }
         if (!entered.has(step)) return;
-        if (movedOn()) busyUntil = Math.min(busyUntil, (capped ??= now + STEP_WAIT * 1000));
-        if (now < busyUntil) {
-          // Looks again soon: the reader may move on meanwhile.
-          timer = window.setTimeout(run, Math.min(busyUntil - now + 20, 100));
+        if (now < next) {
+          timer = window.setTimeout(run, next - now + 5);
           return;
         }
-        capped = undefined;
-        busyUntil = now + reveal(step) * 1000;
+        reveal(step);
+        next = now + STEP_WAIT * 1000;
       }
     };
     const io = new IntersectionObserver(

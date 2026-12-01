@@ -627,7 +627,7 @@ html:not(.intro) .hero-cycle {
 }
 
 /* ───────── process rows (components/Promises.tsx): the photo fades in, then its
-   title and paragraph. PromisesMotion sets data-on, one row at a time; data-done
+   title and paragraph. PromisesMotion sets data-on, one row at a time, then data-text; data-done
    (the row was scrolled past) skips to the end. The plan draws instead of fading. */
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   [data-row-media="photo"] {
@@ -637,10 +637,10 @@ html:not(.intro) .hero-cycle {
   [data-row-text] {
     opacity: 0;
     transform: translateY(var(--rise));
-    transition: opacity var(--dur-short) var(--ease) var(--dur-medium), transform var(--dur-short) var(--ease) var(--dur-medium);
+    transition: opacity var(--dur-short) var(--ease), transform var(--dur-short) var(--ease);
   }
   [data-row][data-on] > [data-row-media],
-  [data-row][data-on] > [data-row-text] {
+  [data-row][data-text] > [data-row-text] {
     opacity: 1;
     transform: none;
   }
