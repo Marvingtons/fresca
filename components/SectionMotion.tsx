@@ -269,6 +269,19 @@ export function StudioWallMotion() {
           gsap.from(el, { opacity: 0, y: RISE, duration: DUR.medium, scrollTrigger: { trigger: el, start: ENTER } });
         });
       });
+      // Stacked, the words stay put: drifting, they would cross the captions.
+      mm.add(`${MOTION} and (min-width: 1024px)`, () => {
+        // The large words move at half the scroll speed: half a screen's worth of drift, up to
+        // their place and past it.
+        gsap.utils.toArray<HTMLElement>(".pl-word").forEach((word) => {
+          const drift = () => (window.innerHeight + word.offsetHeight) / 4;
+          gsap.fromTo(
+            word,
+            { y: () => -drift() },
+            { y: drift, ease: "none", scrollTrigger: { trigger: word.parentElement, start: () => `center bottom+=${word.offsetHeight / 2}`, end: () => `center top-=${word.offsetHeight / 2}`, scrub: true, invalidateOnRefresh: true } },
+          );
+        });
+      });
       return () => mm.revert();
     },
     { scope: "about" },

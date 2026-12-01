@@ -278,6 +278,63 @@ html:not(.intro) .hero-cycle {
   display: none;
 }
 
+/* ───────── (01) studio wall (components/StudioWall.tsx). Column arithmetic: --w7 and
+   --w5 are the widths of seven and five columns, --hl and --hp the heights of a 4:3
+   plate seven wide and a 3:4 plate five wide. */
+#about {
+  position: relative;
+  isolation: isolate;
+  --col: calc((min(100vw - 2 * var(--pad), var(--content)) - 11 * var(--gutter)) / 12);
+  --hl: calc((7 * var(--col) + 6 * var(--gutter)) * 3 / 4);
+  --hp: calc((5 * var(--col) + 4 * var(--gutter)) * 4 / 3);
+}
+.pl-row {
+  display: grid;
+  gap: var(--block);
+}
+.pl-cap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 1.4em;
+  letter-spacing: 0.1em;
+}
+.pl-gap {
+  position: relative;
+  z-index: -1;
+  display: flex;
+  padding-block: var(--block);
+}
+.pl-word {
+  opacity: 0.12;
+  line-height: 1;
+  white-space: nowrap;
+}
+@media (min-width: 1024px) {
+  .pl-row {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0 var(--gutter);
+    align-items: start;
+  }
+  /* The right plate starts when the left one is two thirds past. */
+  .pl-row[data-left="landscape"] .pl-right {
+    margin-top: calc(var(--hl) * 2 / 3);
+  }
+  .pl-row[data-left="portrait"] .pl-right {
+    margin-top: calc(var(--hp) * 2 / 3);
+  }
+  /* Long enough that the next pair's second plate comes in as this pair's leaves, so
+     there are never three. Capped, so a tall narrow screen is not left empty. */
+  .pl-gap {
+    --next: var(--hp);
+    height: clamp(var(--section), 100svh - 88px - var(--next) * 2 / 3, 62svh);
+    padding-block: 0;
+    align-items: center;
+  }
+  .pl-gap[data-next="landscape"] {
+    --next: var(--hl);
+  }
+}
+
 /* ───────── (04) approach: navy ground, drawn grid, three scenes. Layout and beats
    are described in components/Approach.tsx. */
 .blueprint {

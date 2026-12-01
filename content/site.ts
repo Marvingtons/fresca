@@ -174,6 +174,8 @@ export const studio = {
   caption: ["(01) The studio", "Index of rooms · 01–07"],
   heading: ["A fresh home,", "considered."], // second line is italic
   intro: "Fresca is a residential design studio in Solana Beach. I design kitchens, baths and whole homes around how you actually live in them.",
+  /** Set large and quiet between the pairs of plates, one per gap. From the intro above. */
+  words: ["kitchens", "baths", "whole homes"],
   /** Alternating left and right, in this order. */
   plates: [
     {
