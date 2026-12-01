@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Outfit } from "next/font/google";
-import { HERO_TALL, HERO_WIDE, photoSrcSet, tallSrcSet } from "@/lib/photos";
+import { photoSrcSet } from "@/lib/photos";
 import SmoothScroll from "@/components/SmoothScroll";
 import { heroFilm } from "@/content/media";
 import { hero, site } from "@/content/site";
@@ -48,11 +48,6 @@ export const metadata: Metadata = {
 
 // The intro's first frame (AVIF), preloaded by introScript only when the intro plays.
 const introFrame = { srcSet: photoSrcSet(hero.cycle[0], "avif"), sizes: INTRO_SIZES };
-// The first hero photo, in its phone and landscape versions: only one media query matches.
-const heroFirst = [
-  { ...HERO_TALL, srcSet: tallSrcSet(hero.stills[0].src, "avif") },
-  { ...HERO_WIDE, srcSet: photoSrcSet(hero.stills[0].src, "avif") },
-];
 
 export const viewport: Viewport = {
   themeColor: "#F4F2EB",
@@ -67,8 +62,8 @@ export default function RootLayout({ children, ld }: Readonly<{ children: React.
     // `intro` may be added to <html> before hydration by introScript.
     <html lang="en" className={`${cormorant.variable} ${outfit.variable}`} style={motionVars} suppressHydrationWarning>
       <head>
-        {/* Also preloads the LCP image: the intro's first frame, the film's poster, or the first still. */}
-        <script dangerouslySetInnerHTML={{ __html: introScript(introFrame, `${heroFilm.poster.avif} ${heroFilm.poster.width}w`, heroFirst) }} />
+        {/* Also preloads the LCP image: the intro's first frame, or the hero poster. */}
+        <script dangerouslySetInnerHTML={{ __html: introScript(introFrame, heroFilm.poster.avif) }} />
         {ld}
       </head>
       <body>

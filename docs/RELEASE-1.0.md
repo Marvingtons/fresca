@@ -123,4 +123,4 @@ Also for Karen:
 
 ## Unreleased (branch `cinematic`)
 
-**Hero film back, slowed.** The film returned in round 2 (`components/HeroFilm.tsx`, `content/media.ts`) after a spell as five stills. It plays at 0.6 speed over its poster. The stills code is the fallback and shows its first photo only. DEPLOY.md 6.4 (watch the film play) applies again.
+**Hero and (01) The studio as on main.** Both sections were restored from main (`components/Hero.tsx`, `HeroFilm.tsx`, `StudioWall.tsx`): the film plays at normal speed over its poster, and the still-image sequence is gone. The rest of the page is the cinematic version.

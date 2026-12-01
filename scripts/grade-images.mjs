@@ -36,12 +36,9 @@ const EXPORT = path.resolve("assets/export");
 const POSTER = path.join(SRC, "fresca-hero-poster.jpg");
 const POSTER_OUT = path.resolve("public/media");
 const WIDTHS = [480, 768, 960, 1200, 1600, 2000];
-/** The hero stills fill the screen, so they also get this width. Keep in step with hero.stills (content/site.ts). */
-const HERO_WIDTH = 2400;
-const HERO = new Set(["mosaic-fireplace-family-room", "black-hood-kitchen-island", "sectional-living-room", "gloss-kitchen", "navy-chair-great-room"]);
-/** Phones get the middle of each hero still, 3:5, at full height: they would crop the rest away. */
-const PORTRAIT = 3 / 5;
-const PORTRAIT_WIDTHS = [480, 640, 960];
+/** The first slide in Selected work fills its frame on large screens, so it also gets this width. */
+const WIDE_WIDTH = 2400;
+const WIDE = new Set(["mosaic-fireplace-family-room"]);
 const FALLBACK_WIDTH = 1600;
 const BOARDS = new Set(["color-floor-plan", "kitchen-material-board", "lighting-ceiling-plan"]);
 
@@ -116,7 +113,7 @@ for (const name of used) {
   // than the largest listed width. Never above the master.
   const widths = WIDTHS.filter((w) => w <= width);
   if (width < WIDTHS.at(-1) && !widths.includes(width)) widths.push(width);
-  if (HERO.has(name) && width >= HERO_WIDTH) widths.push(HERO_WIDTH);
+  if (WIDE.has(name) && width >= WIDE_WIDTH) widths.push(WIDE_WIDTH);
   let bytes = 0;
   for (const w of widths) {
     const sized = () => from(master).resize({ width: w });
@@ -131,15 +128,6 @@ for (const name of used) {
     .jpeg({ quality: 82, mozjpeg: true })
     .toFile(path.join(OUT, `${name}.jpg`));
   manifest[name] = { width, height, widths };
-  if (HERO.has(name)) {
-    const crop = Math.floor(height * PORTRAIT);
-    const tall = await raw(from(master).extract({ left: Math.floor((width - crop) / 2), top: 0, width: crop, height }));
-    for (const w of PORTRAIT_WIDTHS.filter((w) => w <= crop)) {
-      await from(tall).resize({ width: w }).avif({ quality: 60, effort: 6 }).toFile(path.join(OUT, `${name}-tall-${w}.avif`));
-      await from(tall).resize({ width: w }).webp({ quality: 82, effort: 5 }).toFile(path.join(OUT, `${name}-tall-${w}.webp`));
-    }
-    manifest[name].tall = PORTRAIT_WIDTHS.filter((w) => w <= crop);
-  }
   const note = board ? "board, not graded" : wb ? `white balance R x${wb[0].toFixed(3)} B x${wb[2].toFixed(3)}` : "";
   console.log(`${name.padEnd(34)} ${width}x${height}  ${widths.join(",").padEnd(24)} ${(bytes / 1024).toFixed(0).padStart(5)} KB  ${note}`);
   if (sheet) pairs.push([`${name}${note ? `  (${note})` : ""}`, await sharp(file).resize(400).png().toBuffer(), await from(master).resize(400).png().toBuffer()]);
@@ -148,7 +136,7 @@ for (const name of used) {
 await writeFile("content/images.json", `${JSON.stringify({ grade: GRADE, images: manifest }, null, 2)}\n`);
 
 // Hero poster: same grade, 1920x1080. If it changes, rename it (v3) and update
-// scripts/make-og-image.mjs, its only user now: /media/* is cached for a year.
+// content/media.ts: /media/* is cached for a year.
 {
   const wb = await whiteBalance(POSTER);
   const master = await raw((await grade(POSTER, wb)).resize(1920, 1080, { fit: "cover" }));

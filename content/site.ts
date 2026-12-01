@@ -65,7 +65,7 @@ export const site = {
   // Karen's tagline and service list, under 155 characters.
   description:
     "Beautiful spaces begin with thoughtful planning. Kitchen, bath and whole home design by Karen Onofrey in Solana Beach and North County San Diego.",
-  // Made at build from the film's poster by scripts/make-og-image.mjs.
+  // Made at build from the hero poster by scripts/make-og-image.mjs.
   ogImage: {
     url: "/og-image.jpg",
     width: 1200,
@@ -134,27 +134,22 @@ export const hero = {
   /** Photos that flash in the small frame during the intro, in order. None of
    *  them appears further down the page. */
   cycle: [img("walnut-island-kitchen"), img("sectional-living-room"), img("iron-bed-bedroom")],
-  /**
-   * The film's fallback (components/HeroStills.tsx): only the first is shown, the room the
-   * film opens on, so one replaces the other without a jump. The rest are the retired sequence.
-   * Landscape, none of them Karen's phone photos, 2400px wide at source except the
-   * gloss kitchen (1448px), which is skipped on screens that would enlarge it.
-   */
-  stills: [
-    {
-      src: img("black-hood-kitchen-island"),
-      alt: "Kitchen in Solana Beach with white shaker cabinets, a black range hood, a marble island and three glass pendants",
-    },
-    { src: img("mosaic-fireplace-family-room"), alt: "Family room in Del Mar with a mosaic fireplace and blue art" },
-    { src: img("sectional-living-room"), alt: "Living room with tall windows, a gray sectional and a dark wood coffee table" },
-    { src: img("gloss-kitchen"), alt: "Modern kitchen in Solana Beach with white gloss cabinets and charcoal counters" },
-    { src: img("navy-chair-great-room"), alt: "Great room with two navy swivel chairs, a gray sectional and a kitchen beyond" },
-  ] as Photo[],
+  // The hero still is the film's poster (content/media.ts); this describes it.
+  image: {
+    // The Pl. 01 kitchen (Solana Beach).
+    alt: "Kitchen in Solana Beach with white shaker cabinets, a black range hood, a marble island and three glass pendants",
+  },
 };
 
-// ───────── studio wall (layout: components/StudioWall.tsx)
+// ───────── studio wall (exhibition layout)
+// Layout (positions, widths, drift speeds, section height) follows the v5 design.
+// x/y/w are percentages of the wall on desktop;
+// speed is the drift multiplier. `right` items align right in the mobile single
+// column. Order = mobile order.
 
-export type WallPlate = {
+type WallWord = { kind: "word"; text: string; italic?: boolean; x: string; y: string; speed: number; right?: boolean };
+type WallPlate = {
+  kind: "plate";
   no: string;
   title: string;
   /** Only locations Karen supplied. Leave out when she hasn't given one. */
@@ -164,64 +159,90 @@ export type WallPlate = {
   /** Optional note shown under the title in the label's small type. */
   caption?: string;
   src: string;
-  ratio: "3/4" | "4/3";
+  ratio: string;
+  x: string;
+  y: string;
+  w: string;
+  speed: number;
+  right?: boolean;
   /** "top": the photo's top edge stays in the frame as it drifts (for a ceiling
-   *  that is the point of the photo). By default the crop and the drift hide a few percent of it. */
+   *  that is the point of the photo). Default drift can hide up to 16% of the top. */
   focus?: "top";
 };
+/** maxWidth keeps a paragraph clear of the photo to its right at narrow widths. */
+type WallText = { kind: "text"; text: string; link?: { href: string; label: string }; x: string; y: string; speed: number; maxWidth: string };
+export type WallItem = WallWord | WallPlate | WallText;
 
 export const studio = {
+  srHeading: "A fresh home, considered.",
   caption: ["(01) The studio", "Index of rooms · 01–07"],
-  heading: ["A fresh home,", "considered."], // second line is italic
-  intro: "Fresca is a residential design studio in Solana Beach. I design kitchens, baths and whole homes around how you actually live in them.",
-  /** Set large and quiet between the pairs of plates, one per gap. From the intro above. */
-  words: ["kitchens", "baths", "whole homes"],
-  /** Alternating left and right, in this order. */
-  plates: [
+  /** Section height on desktop. */
+  height: "225vh",
+  /** Drift distance per unit of speed, as a fraction of the viewport height. */
+  drift: 0.24,
+  items: [
+    { kind: "word", text: "A fresh", x: "3%", y: "11%", speed: 0.55 },
     {
-      no: "Pl. 01", title: "Modern Coastal Kitchen", city: "Solana Beach",
+      kind: "plate", no: "Pl. 01", title: "Modern Coastal Kitchen", city: "Solana Beach",
       alt: "Kitchen in Solana Beach with white shaker cabinets, a black range hood, a marble island and three glass pendants",
-      src: img("black-hood-kitchen-island"), ratio: "4/3",
+      src: img("black-hood-kitchen-island"), ratio: "4/3", x: "42%", y: "7%", w: "21%", speed: 1.25,
       caption: "Glass pendants ×3",
     },
     {
-      no: "Pl. 02", title: "Blush Primary Bedroom", city: "Carmel Valley",
+      kind: "plate", no: "Pl. 02", title: "Blush Primary Bedroom", city: "Carmel Valley",
       alt: "Primary bedroom in Carmel Valley with a blush channel-tufted headboard, white quilt and upholstered bench",
-      src: img("blush-guest-bedroom"), ratio: "3/4",
+      src: img("blush-guest-bedroom"), ratio: "3/4", x: "79%", y: "17%", w: "13%", speed: 1.9, right: true,
     },
+    { kind: "word", text: "home,", x: "62%", y: "35%", speed: 0.85, right: true },
     {
-      no: "Pl. 03", title: "Coastal Secondary Bath", city: "San Diego",
+      kind: "plate", no: "Pl. 03", title: "Coastal Secondary Bath", city: "San Diego",
       // No city here: CLAUDE.md keeps "San Diego" to service-area phrasing.
       alt: "Secondary bathroom with a white subway tile shower, wood vanity, black fixtures and a stenciled ceiling",
       caption: "A look at the completed space before the final layers of furnishings and accessories.",
-      src: img("subway-tile-secondary-bath"), ratio: "3/4",
+      src: img("subway-tile-secondary-bath"), ratio: "3/4", x: "7%", y: "35%", w: "15%", speed: 1.45,
     },
     {
-      no: "Pl. 04", title: "Two-Story Living Room", city: "Carmel Valley",
+      kind: "text",
+      text: "Fresca is a residential design studio in Solana Beach. I design kitchens, baths and whole homes around how you actually live in them.",
+      x: "30%",
+      y: "45%",
+      speed: 1,
+      maxWidth: "min(330px, calc(31% - 20px))", // plate 4 starts at 61%
+    },
+    {
+      kind: "plate", no: "Pl. 04", title: "Two-Story Living Room", city: "Carmel Valley",
       alt: "Two-story living room in Carmel Valley with tall windows, a linen sectional and wood armchairs",
-      src: img("two-story-living-room"), ratio: "3/4",
+      src: img("two-story-living-room"), ratio: "3/4", x: "61%", y: "50%", w: "25%", speed: 1.05, right: true,
       caption: "Linen sectional",
     },
+    { kind: "word", text: "considered.", italic: true, x: "2%", y: "61%", speed: 0.7 },
     {
-      no: "Pl. 05", title: "Kitchen with Lantern Pendant",
+      kind: "plate", no: "Pl. 05", title: "Kitchen with Lantern Pendant",
       alt: "Kitchen with a brass cage pendant over a black island, white shaker cabinets, black appliances and a geometric tile backsplash",
-      src: img("lantern-pendant-kitchen-wide"), ratio: "4/3",
+      src: img("lantern-pendant-kitchen-wide"), ratio: "4/3", x: "47%", y: "74%", w: "13%", speed: 1.8,
       caption: "Brass cage pendant",
     },
     {
-      no: "Pl. 06", title: "Guest Bath with Stenciled Ceiling", city: "Solana Beach",
+      kind: "plate", no: "Pl. 06", title: "Guest Bath with Stenciled Ceiling", city: "Solana Beach",
       alt: "Guest bathroom in Solana Beach with a star-stenciled ceiling, a walk-in shower in vertical white tile, an oak vanity and black fixtures",
-      src: img("stenciled-ceiling-guest-bath"), ratio: "3/4",
+      src: img("stenciled-ceiling-guest-bath"), ratio: "3/4", x: "86%", y: "77%", w: "11%", speed: 1.65, right: true,
       focus: "top", // the stenciled ceiling is the point of the photo
     },
     {
-      no: "Pl. 07", title: "Bay Window Dining",
+      kind: "plate", no: "Pl. 07", title: "Bay Window Dining",
       alt: "Dining room with a round table in a bay window under a glass pendant chandelier",
-      src: img("bay-window-dining"), ratio: "3/4",
+      src: img("bay-window-dining"), ratio: "3/4", x: "12%", y: "83%", w: "17%", speed: 1.3,
     },
-  ] as WallPlate[],
-  outro: "As the principal designer, I carry every project from the first walkthrough to installation day, so the finished room looks the way it did on paper.",
-  link: { href: "#work", label: "View selected work" },
+    {
+      kind: "text",
+      text: "As the principal designer, I carry every project from the first walkthrough to installation day, so the finished room looks the way it did on paper.",
+      link: { href: "#work", label: "View selected work" },
+      x: "55%",
+      y: "88%",
+      speed: 1.15,
+      maxWidth: "min(330px, calc(31% - 20px))", // plate 6 starts at 86%
+    },
+  ] satisfies WallItem[] as WallItem[],
 };
 
 // ───────── project showcase

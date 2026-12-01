@@ -11,11 +11,14 @@ import type { Motion } from "./gsap";
  *     (A staggered group counts as one thing.)
  *   - Text waits until the photo in its section is 60% settled (SETTLED).
  *   - A section starts moving when its top is 15% into the viewport (ENTER).
+ *   - The hero and (01) The studio keep their own timings, as on main.
  *   - Reduced motion: no pins, no scrubs, everything in its final state.
  */
 
 /** Media queries for gsap.matchMedia(). Animations only run under MOTION. */
 export const MOTION = "(prefers-reduced-motion: no-preference)";
+/** The studio wall only. */
+export const DESKTOP_MOTION = "(min-width: 861px) and (prefers-reduced-motion: no-preference)";
 
 /** The one easing. Scrubbed tweens are the exception: they follow the scroll ("none") and SCRUB smooths them. */
 const BEZIER = [0.22, 0.61, 0.36, 1] as const;
@@ -46,7 +49,7 @@ export const RISE = 16;
 /** Photo parallax, as a percentage of the image's height: the whole travel, end to end. */
 export const PARALLAX = 10;
 
-/** Scale of the hero as it opens, and of a photo under the pointer. */
+/** Scale of a photo under the pointer. */
 export const IMAGE_SCALE = 1.04;
 
 /** A photo enters with a wipe from its bottom edge (DUR.medium) and settles from this scale. */
@@ -56,13 +59,6 @@ export const WIPE_TO = "inset(0% 0% 0% 0%)";
 
 /** Pixels the header lockup comes down on load. */
 export const LOCKUP_DROP = 8;
-
-/** Hero film speed: the 11 second file runs about 18 seconds per loop. */
-export const FILM_RATE = 0.6;
-
-/** The hero stills only: seconds each one holds, and the scale its push-in reaches (over the cap above, by design). */
-export const HERO_HOLD = 7;
-export const HERO_PUSH = 1.05;
 
 /** How far into a photo's animation its text may start. */
 export const SETTLED = 0.6;
@@ -135,4 +131,16 @@ export function wipe(frame: Element) {
   if (!img || img.complete) return go();
   img.addEventListener("load", go, { once: true });
   window.setTimeout(go, 1000);
+}
+
+/** Masked line reveals: every `.ln.rv` inside root slides up when it enters. */
+export function revealLines(gsap: Motion["gsap"], root: Element) {
+  root.querySelectorAll<HTMLElement>(".rv").forEach((line) => {
+    gsap.from(line.firstElementChild, {
+      yPercent: 110,
+      duration: 1.2,
+      ease: "power4.out",
+      scrollTrigger: { trigger: line, start: "top 88%" },
+    });
+  });
 }

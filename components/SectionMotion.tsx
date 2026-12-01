@@ -8,7 +8,7 @@
  */
 import { useEffect } from "react";
 import { useMotion } from "@/lib/gsap";
-import { DUR, ENTER_INSET, MOTION, prefersReducedMotion, SETTLED, wipe } from "@/lib/motion";
+import { DESKTOP_MOTION, DUR, ENTER_INSET, MOTION, prefersReducedMotion, revealLines, SETTLED, wipe } from "@/lib/motion";
 
 const byId = (id: string) => document.getElementById(id)!;
 
@@ -240,21 +240,61 @@ export function FooterMotion() {
   return null;
 }
 
-export function StudioWallMotion() {
+/** Karen round 3: plates travel a third less than before, with heavier scrub smoothing. */
+const PLATE_TRAVEL = 2 / 3;
+const PLATE_SCRUB = 1.2;
+
+export function StudioWallMotion({ drift }: { drift: number }) {
   useMotion(
     ({ gsap }) => {
       const mm = gsap.matchMedia();
-      // Stacked, the words stay put: drifting, they would cross the captions.
-      mm.add(`${MOTION} and (min-width: 1024px)`, () => {
-        // The large words move at half the scroll speed: half a screen's worth of drift, up to
-        // their place and past it.
-        gsap.utils.toArray<HTMLElement>(".pl-word").forEach((word) => {
-          const drift = () => (window.innerHeight + word.offsetHeight) / 4;
+      mm.add(MOTION, () => {
+        revealLines(gsap, byId("about"));
+
+        // The caption fades as it slides under the fixed header.
+        gsap.to(".wall-caption", {
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: { trigger: ".wall-caption", start: "top 150px", end: "top 80px", scrub: true },
+        });
+
+        // Plates unmask from the bottom, then their label arrives; the photo drifts inside its frame.
+        gsap.utils.toArray<HTMLElement>(".pl").forEach((pl) => {
+          const enter = { trigger: pl, start: "top 92%" };
           gsap.fromTo(
-            word,
-            { y: () => -drift() },
-            { y: drift, ease: "none", scrollTrigger: { trigger: word.parentElement, start: () => `center bottom+=${word.offsetHeight / 2}`, end: () => `center top-=${word.offsetHeight / 2}`, scrub: true, invalidateOnRefresh: true } },
+            pl.querySelector(".pl-frame"),
+            { clipPath: "inset(100% 0% 0% 0%)" },
+            { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "power3.out", scrollTrigger: enter },
           );
+          gsap.from(pl.querySelector(".pl-label"), { opacity: 0, y: 8, duration: 0.8, delay: 0.35, ease: "power2.out", scrollTrigger: enter });
+          // A top-anchored photo drifts a shorter way and ends flush with the
+          // frame's top edge, so the top of the photo is never more than ~3% hidden.
+          const img = pl.querySelector<HTMLElement>(".pl-img")!;
+          const top = img.dataset.focus === "top";
+          gsap.fromTo(
+            img,
+            { yPercent: (top ? -4 : -8) * PLATE_TRAVEL },
+            { yPercent: top ? 0 : 8 * PLATE_TRAVEL, ease: "none", scrollTrigger: { trigger: pl, start: "top bottom", end: "bottom top", scrub: PLATE_SCRUB } },
+          );
+
+        });
+
+        gsap.utils.toArray<HTMLElement>(".art-p").forEach((el) => {
+          gsap.from(el, { opacity: 0, y: 20, duration: 1, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 88%" } });
+        });
+      });
+
+      // Desktop: every word, plate and paragraph drifts up at its own speed.
+      // Plates travel less and smooth more (PLATE_TRAVEL, PLATE_SCRUB).
+      mm.add(DESKTOP_MOTION, () => {
+        gsap.utils.toArray<HTMLElement>("[data-speed]").forEach((el) => {
+          const plate = el.classList.contains("pl");
+          const speed = parseFloat(el.dataset.speed ?? "1") * (plate ? PLATE_TRAVEL : 1);
+          gsap.to(el, {
+            y: () => -window.innerHeight * drift * speed,
+            ease: "none",
+            scrollTrigger: { trigger: byId("about"), start: "top bottom", end: "bottom top", scrub: plate ? PLATE_SCRUB : 0.8, invalidateOnRefresh: true },
+          });
         });
       });
       return () => mm.revert();

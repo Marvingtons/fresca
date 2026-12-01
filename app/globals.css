@@ -129,9 +129,9 @@ html.lenis body {
     @apply bg-transparent font-sans text-[0.8em] font-medium normal-case not-italic tracking-normal text-terracotta;
   }
 
-  /* A line of the hero headline. The padding is kept from when it was masked. */
+  /* Masked line: the inner span slides up from below the mask. */
   .ln {
-    @apply -mb-[.06em] block pb-[.06em];
+    @apply -mb-[.06em] block overflow-hidden pb-[.06em];
   }
   .ln > span {
     @apply block;
@@ -277,13 +277,8 @@ html.intro .hero-media .hero-cycle:first-child img {
   opacity: 1;
   visibility: visible;
 }
-/* Set in <head> for reduced motion and Save-Data, or by HeroFilm when play() is refused. */
-html.hero-still .hero-film,
-html:not(.hero-still) .hero-still {
-  display: none;
-}
 html.intro .hero-final {
-  transform: scale(var(--image-scale));
+  transform: scale(1.35);
 }
 html.intro .hero-shade {
   opacity: 0;
@@ -294,82 +289,50 @@ html.intro .hero-content {
   visibility: hidden;
 }
 html.intro .hero-ln > span {
-  opacity: 0;
-  transform: translateY(var(--rise));
+  transform: translateY(110%);
 }
 html.intro .hero-fade {
   opacity: 0;
   visibility: hidden;
-  transform: translateY(var(--rise));
+  transform: translateY(14px);
 }
 html:not(.intro) .intro-ui,
 html:not(.intro) .hero-cycle {
   display: none;
 }
 
-/* ───────── (01) studio wall (components/StudioWall.tsx). Column arithmetic: --w7 and
-   --w5 are the widths of seven and five columns, --hl and --hp the heights of a 4:3
-   plate seven wide and a 3:4 plate five wide. */
+/* ───────── hero and (01) The studio, as on main: they keep main's side padding, text
+   size, label and film fade; every other section uses the fluid variables above. */
+#top,
 #about {
-  position: relative;
-  isolation: isolate;
-  --col: calc((min(100vw - 2 * var(--pad), var(--content)) - 11 * var(--gutter)) / 12);
-  --hl: calc((7 * var(--col) + 6 * var(--gutter)) * 3 / 4);
-  --hp: calc((5 * var(--col) + 4 * var(--gutter)) * 4 / 3);
+  --side: clamp(16px, 2.2vw, 32px);
+  font-size: 16px;
+  line-height: 1.6;
 }
-.pl-row {
-  display: grid;
-  gap: var(--block);
+#about .cap {
+  font-size: 11px;
+  line-height: inherit;
+  letter-spacing: 0.24em;
 }
-.pl-cap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3em 1.4em;
-  letter-spacing: 0.1em;
-}
-.pl-gap {
-  position: relative;
-  z-index: -1;
-  display: flex;
-  padding-block: var(--block);
-}
-.pl-word {
-  opacity: 0.12;
-  line-height: 1;
-  white-space: nowrap;
-}
-.pl-word::before {
-  content: attr(data-word);
-}
-@media (min-width: 1024px) {
-  .pl-row {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 0 var(--gutter);
-    align-items: start;
-  }
-  /* The right plate starts when the left one is two thirds past. */
-  .pl-row[data-left="landscape"] .pl-right {
-    margin-top: calc(var(--hl) * 2 / 3);
-  }
-  .pl-row[data-left="portrait"] .pl-right {
-    margin-top: calc(var(--hp) * 2 / 3);
-  }
-  /* Half the space that would keep the plates in view to two: a third shows briefly
-     between pairs, and the gap stays small. Capped, so a tall narrow screen is not left empty. */
-  .pl-gap {
-    --next: var(--hp);
-    height: clamp(var(--section), (100svh - 88px - var(--next) * 2 / 3) / 2, 31svh);
-    padding-block: 0;
-    align-items: center;
-  }
-  .pl-gap[data-next="landscape"] {
-    --next: var(--hl);
+@media (max-width: 860px) {
+  #about .cap {
+    font-size: 12px;
   }
 }
-/* An upright screen shows more plates at once: it keeps the whole gap. */
-@media (min-width: 1024px) and (max-aspect-ratio: 1/1) {
-  .pl-gap {
-    height: 62svh;
+#top video {
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
+
+/* Plate labels: on the narrowest plates everything stacks in one column. */
+.pl {
+  container-type: inline-size;
+}
+@container (max-width: 100px) {
+  .pl .pl-label {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl .pl-label > * {
+    grid-column: 1;
   }
 }
 

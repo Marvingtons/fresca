@@ -26,8 +26,8 @@ const at = (anchor: string) => `${home}${anchor}`;
 const label = (eyebrow: string) => eyebrow.replace(/^\(\d+\)\s*/, "");
 const place = (title: string, city?: string) => (city ? `${title}, ${city}` : title);
 
-const plates = studio.plates;
-const wallText = [studio.intro, studio.outro];
+const plates = studio.items.flatMap((item) => (item.kind === "plate" ? [item] : []));
+const wallText = studio.items.flatMap((item) => (item.kind === "text" ? [item.text] : []));
 
 export function llmsTxt() {
   return [
@@ -85,7 +85,7 @@ export function llmsFullTxt() {
     section(hero.eyebrow.join(" · "), `### ${hero.lines.join(" ")}`, "", hero.text),
     section(
       label(studio.caption[0]),
-      studio.heading.join(" "),
+      studio.srHeading,
       "",
       ...wallText.flatMap((t) => [t, ""]),
       ...plates.map((p) => `- ${p.no} ${place(p.title, p.city)}${p.caption ? `. ${p.caption}` : ""}`),
