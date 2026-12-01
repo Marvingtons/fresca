@@ -322,16 +322,22 @@ html:not(.intro) .hero-cycle {
   .pl-row[data-left="portrait"] .pl-right {
     margin-top: calc(var(--hp) * 2 / 3);
   }
-  /* Long enough that the next pair's second plate comes in as this pair's leaves, so
-     there are never three. Capped, so a tall narrow screen is not left empty. */
+  /* Half the space that would keep the plates in view to two: a third shows briefly
+     between pairs, and the gap stays small. Capped, so a tall narrow screen is not left empty. */
   .pl-gap {
     --next: var(--hp);
-    height: clamp(var(--section), 100svh - 88px - var(--next) * 2 / 3, 62svh);
+    height: clamp(var(--section), (100svh - 88px - var(--next) * 2 / 3) / 2, 31svh);
     padding-block: 0;
     align-items: center;
   }
   .pl-gap[data-next="landscape"] {
     --next: var(--hl);
+  }
+}
+/* An upright screen shows more plates at once: it keeps the whole gap. */
+@media (min-width: 1024px) and (max-aspect-ratio: 1/1) {
+  .pl-gap {
+    height: 62svh;
   }
 }
 

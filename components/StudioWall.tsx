@@ -12,8 +12,8 @@ import { StudioWallMotion } from "./SectionMotion";
  *
  * From 1024px a pair is a left plate (seven columns if landscape, five if portrait)
  * and a right one that starts when the left is two thirds past. The space between
- * pairs follows from the screen's height, so one or two plates are in view and never
- * three (app/globals.css, "studio wall"). The last plate shares its row with the
+ * pairs follows from the screen's height: one or two plates are in view, and a third
+ * briefly between pairs (app/globals.css, "studio wall"). The last plate shares its row with the
  * closing paragraph. Below 1024px: one column, in the same order.
  */
 const pairs = studio.plates.flatMap((plate, i, all) => (i % 2 ? [] : [all.slice(i, i + 2)]));
