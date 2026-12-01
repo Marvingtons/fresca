@@ -129,7 +129,7 @@ html.lenis body {
     @apply bg-transparent font-sans text-[0.8em] font-medium normal-case not-italic tracking-normal text-terracotta;
   }
 
-  /* A line of a heading: the inner span rises and fades in. The padding is kept from when it was masked. */
+  /* A line of the hero headline. The padding is kept from when it was masked. */
   .ln {
     @apply -mb-[.06em] block pb-[.06em];
   }
@@ -186,7 +186,37 @@ html.intro {
 .menu[aria-expanded="true"] .l2 {
   transform: translateY(-3px) rotate(-45deg);
 }
-/* Header call to action: a 1px line under the text that fades to 50% on hover. */
+/* Header: away while scrolling down. The lockup comes down as it appears. */
+.site-header {
+  transition: color var(--dur-short) var(--ease), translate var(--dur-short) var(--ease);
+}
+.site-header[data-away] {
+  translate: 0 -101%;
+}
+@keyframes lockup-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--lockup-drop));
+  }
+}
+html:not(.intro) .lockup-in {
+  animation: lockup-in var(--dur-short) var(--ease) backwards;
+}
+/* Counter digits: the new number rises into its window. */
+.tick {
+  display: inline-block;
+  clip-path: inset(0 -0.2em);
+}
+.tick > span {
+  display: inline-block;
+  animation: tick var(--dur-short) var(--ease);
+}
+@keyframes tick {
+  from {
+    transform: translateY(110%);
+  }
+}
+/* Header call to action: a 1px line under the text, drawn again on hover. */
 .cta-link > span::after {
   content: "";
   position: absolute;
@@ -195,10 +225,7 @@ html.intro {
   bottom: 0;
   height: 1px;
   background: currentColor;
-  transition: opacity var(--dur-short) var(--ease);
-}
-.cta-link:hover > span::after {
-  opacity: 0.5;
+  transform-origin: 0 50%;
 }
 
 /* Menu overlay: the panel fades in, then the links rise in turn, then the
@@ -368,7 +395,6 @@ html:not(.intro) .hero-cycle {
 }
 .ap-headline .rv-line-mask {
   width: fit-content;
-  transform-origin: 0 0;
 }
 .ap-dock,
 .ap-count,
@@ -502,14 +528,26 @@ html:not(.intro) .hero-cycle {
   }
 }
 
-/* Stacked, with motion: each part reveals as it enters. */
-@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .ap-rv {
+/* A part reveals when it has data-on: as it enters (stacked) or with its scene (pinned).
+   The title rises out of its mask, then the paragraph; the photo wipes; the drawing draws. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .ap-rv .rv-line {
+    transform: translateY(140%);
+    transition: transform var(--dur-medium) var(--ease);
+  }
+  .ap-rv .rv-line-mask + .rv-line-mask .rv-line {
+    transition-delay: var(--stagger-line);
+  }
+  .ap-no,
+  .ap-copy {
     opacity: 0;
     transform: translateY(var(--rise));
     transition: opacity var(--dur-medium) var(--ease), transform var(--dur-medium) var(--ease);
   }
-  .ap-rv[data-on] {
+  .ap-copy {
+    transition-delay: calc(2 * var(--stagger-item));
+  }
+  .ap-rv[data-on] :is(.rv-line, .ap-no, .ap-copy) {
     opacity: 1;
     transform: none;
   }
@@ -549,18 +587,23 @@ html:not(.intro) .hero-cycle {
   .ap-dock {
     left: 0;
     right: 0;
+    justify-content: center;
+    gap: 0.24em;
     font-size: var(--text-small);
+    opacity: 0;
   }
   .ap-headline {
     position: absolute;
     left: var(--side);
     top: 50%;
+    right: var(--side);
+    display: flex;
+    gap: 0.24em;
     margin: 0;
     translate: 0 -50%;
-  }
-  .ap-headline .rv-line-mask {
-    /* No will-change: the docked text is redrawn at its size instead of shrinking a large layer. */
     white-space: nowrap;
+    /* One line, whatever the width: the heading measures 14.2em. */
+    font-size: min(var(--text-section), (100vw - 2 * var(--pad)) / 14.6, var(--content) / 14.6);
   }
   .ap-scenes {
     position: absolute;
@@ -575,13 +618,20 @@ html:not(.intro) .hero-cycle {
     height: fit-content;
     margin: auto;
   }
-  .ap-text,
-  .ap-photo {
+  /* The scene on show has data-live; the one before it fades in half the short duration and
+     only then is reset (Approach.tsx), so nothing is seen to undo itself. */
+  .ap-scene {
+    visibility: hidden;
     opacity: 0;
-    will-change: transform, opacity;
+    transition: opacity calc(var(--dur-short) / 2) var(--ease), visibility 0s calc(var(--dur-short) / 2);
   }
-  .ap-drawing {
-    will-change: opacity;
+  .ap-scene[data-live] {
+    visibility: visible;
+    opacity: 1;
+    transition: none;
+  }
+  .ap-scene[data-reset] * {
+    transition: none !important;
   }
   .ap-line {
     position: absolute;
@@ -715,29 +765,38 @@ html:not(.intro) .hero-cycle {
   }
 }
 
-/* ───────── process rows (components/Promises.tsx): the photo fades in, then its
-   title and paragraph. PromisesMotion sets data-on, one row at a time, then data-text; data-done
-   (the row was scrolled past) skips to the end. The plan draws instead of fading. */
+/* ───────── photo wipe (lib/motion.ts wipe(), components/PhotoMotion.tsx). The clip is on the
+   image, not its frame, so the frame can be observed; PhotoMotion also loads the photo ahead. */
+[data-parallax] {
+  position: absolute;
+  inset: -6% 0 auto;
+  height: 112%;
+}
+[data-parallax="top"] {
+  top: 0;
+}
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  [data-row-media="photo"] {
-    opacity: 0;
-    transition: opacity var(--dur-medium) var(--ease);
+  [data-wipe] img {
+    clip-path: inset(100% 0% 0% 0%);
+    scale: var(--wipe-scale);
   }
-  [data-row-text] {
-    opacity: 0;
-    transform: translateY(var(--rise));
-    transition: opacity var(--dur-short) var(--ease), transform var(--dur-short) var(--ease);
+  [data-wipe][data-on] img {
+    clip-path: inset(0% 0% 0% 0%);
+    scale: 1;
+    transition: clip-path var(--dur-medium) var(--ease), scale var(--dur-medium) var(--ease);
   }
-  [data-row][data-on] > [data-row-media],
-  [data-row][data-text] > [data-row-text] {
-    opacity: 1;
-    transform: none;
+  [data-zoom][data-settled] img {
+    transition: scale var(--dur-short) var(--ease);
   }
-  [data-row][data-done] > [data-row-media],
-  [data-row][data-done] > [data-row-text],
-  [data-row][data-done] .plan * {
-    transition: none;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  [data-zoom][data-settled]:hover img {
+    scale: var(--image-scale);
   }
+}
+/* A row scrolled past before its turn (PromisesMotion) is simply finished. */
+[data-row][data-done] * {
+  transition: none !important;
 }
 
 /* ───────── reveal system (components/Reveal.tsx). Three variants.
@@ -745,13 +804,39 @@ html:not(.intro) .hero-cycle {
    is simply final. Nothing here changes a box: transform and opacity only. */
 .rv-line-mask {
   display: block;
-  /* Not a clip: lines rise 12px and fade (SplitText would set overflow: clip inline). */
+  /* The mask is the clip-path: it reaches past the box, so tails and italics are never cut.
+     (SplitText would set overflow: clip inline.) */
   overflow: visible !important;
+  clip-path: inset(-0.1em -0.3em -0.04em);
   padding-bottom: 0.14em;
   margin-bottom: -0.14em;
 }
 .rv-line {
   display: block;
+}
+.line-mask {
+  clip-path: inset(-0.1em -0.3em -0.2em);
+}
+/* A hairline on an element's edge, drawn when the element, or what it is in, reveals. */
+.rule-t,
+.rule-b {
+  position: relative;
+}
+.rule-t::before,
+.rule-b::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+  transform-origin: 0 50%;
+}
+.rule-t::before {
+  top: 0;
+}
+.rule-b::after {
+  bottom: 0;
 }
 [data-reveal="rule"] {
   position: relative;
@@ -770,9 +855,8 @@ html:not(.intro) .hero-cycle {
     visibility: hidden;
   }
   [data-reveal="lines"] .rv-line {
-    opacity: 0;
-    transform: translateY(var(--rise));
-    transition: transform var(--dur-medium) var(--ease), opacity var(--dur-medium) var(--ease);
+    transform: translateY(140%);
+    transition: transform var(--dur-medium) var(--ease);
     transition-delay: calc(var(--i, 0) * var(--stagger-line));
   }
   [data-reveal="fade"]:not([data-stagger]),
@@ -780,11 +864,20 @@ html:not(.intro) .hero-cycle {
     opacity: 0;
     transform: translateY(var(--rise));
     transition: transform var(--dur-medium) var(--ease), opacity var(--dur-medium) var(--ease);
-    transition-delay: calc(var(--i, 0) * var(--stagger-item));
+    transition-delay: calc((var(--i, 0) + var(--after, 0)) * var(--stagger-item));
   }
-  [data-reveal="rule"]::before {
+  [data-reveal="rule"]::before,
+  .rule-t::before,
+  .rule-b::after {
     transform: scaleX(0);
-    transition: transform var(--dur-medium) var(--ease);
+    transition: transform var(--rule) var(--ease) calc(var(--i, 0) * var(--stagger-item));
+  }
+  [data-revealed] .rule-t::before,
+  .rule-t[data-revealed]::before,
+  .rule-t:has([data-revealed])::before,
+  .rule-b[data-revealed]::after,
+  .rule-b:has([data-revealed])::after {
+    transform: none;
   }
   [data-reveal="lines"][data-revealed] .rv-line,
   [data-reveal="fade"][data-revealed]:not([data-stagger]),
@@ -825,6 +918,38 @@ html:not(.intro) .hero-cycle {
   bottom: 0;
   height: 1px;
   background: currentColor;
+  transform-origin: 0 50%;
+}
+/* Text links: the underline draws from the left. One that is always there draws again. */
+@keyframes underline-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes link-draw {
+  from {
+    background-size: 0 1px;
+  }
+}
+.body-cta:hover .body-cta-label::after,
+.body-cta:focus-visible .body-cta-label::after,
+.cta-link:hover > span::after,
+.cta-link:focus-visible > span::after {
+  animation: underline-draw var(--dur-short) var(--ease);
+}
+.link-draw {
+  padding-bottom: 2px;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size var(--dur-short) var(--ease);
+}
+.link-drawn,
+:is(a:hover, a:focus-visible) > .link-draw {
+  background-size: 100% 1px;
+}
+.link-drawn:hover,
+.link-drawn:focus-visible {
+  animation: link-draw var(--dur-short) var(--ease);
 }
 .body-cta-arrow {
   /* Sits on the text line, not the padded box. */
@@ -875,12 +1000,6 @@ details[open]:not([data-closing]) .faq-mark {
     margin-top: 5px;
   }
 }
-@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .about-seat[data-reveal] {
-    transform: none !important;
-  }
-}
-
 /* ───────── (05) about: the quote's opening mark hangs in the margin. Once
    Reveal has split the quote, the first line carries the hang instead. */
 .about-quote {

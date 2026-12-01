@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cta, founder, navLinks, site } from "@/content/site";
+import { prefersReducedMotion } from "@/lib/motion";
 import Lockup from "./Lockup";
 import { useSmoothScroll } from "./SmoothScroll";
 
@@ -43,6 +44,28 @@ function usePastHero(headerRef: React.RefObject<HTMLElement | null>) {
   return past;
 }
 
+/** Scroll distance, in px, before the header reacts to a change of direction. */
+const TURN = 8;
+
+/** True while the reader scrolls down past the top of the page. Never under reduced motion. */
+function useHeaderHidden(headerRef: React.RefObject<HTMLElement | null>) {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < TURN) return;
+      const down = y > last;
+      last = y;
+      setHidden(down && y > (headerRef.current?.offsetHeight ?? 0) && !headerRef.current?.querySelector(":focus-visible"));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [headerRef]);
+  return [hidden, setHidden] as const;
+}
+
 /** Index of the menu link for the section under the upper part of the viewport, or -1 (the hero). */
 function currentSection() {
   const y = window.innerHeight * 0.4;
@@ -73,6 +96,8 @@ export default function Navigation() {
   const menuRef = useRef<HTMLDivElement>(null);
   const { stop, start } = useSmoothScroll();
   const solid = usePastHero(headerRef);
+  const [hidden, setHidden] = useHeaderHidden(headerRef);
+  const away = hidden && !open;
 
   const openMenu = () => {
     setCurrent(currentSection());
@@ -132,6 +157,8 @@ export default function Navigation() {
     <>
       <header
         ref={headerRef}
+        data-away={away || undefined}
+        onFocus={() => setHidden(false)}
         className={`site-header fixed inset-x-0 top-0 z-[var(--z-header)] grid h-[72px] grid-cols-[1fr_auto_1fr] items-center px-pad transition-colors motion-reduce:transition-none md:h-[88px] ${
           ink ? "text-[#2A2521]" : "text-white"
         }`}
@@ -139,8 +166,8 @@ export default function Navigation() {
         {/* Scrim over the hero, so the header reads on bright photos. */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-[160px] bg-[linear-gradient(rgba(20,18,16,.5),rgba(20,18,16,0))] transition-opacity motion-reduce:transition-none ${
-            ink ? "opacity-0" : "opacity-100"
+          className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-[160px] bg-[linear-gradient(rgba(20,18,16,.78),rgba(20,18,16,.6)_45%,rgba(20,18,16,0))] transition-opacity motion-reduce:transition-none ${
+            ink || away ? "opacity-0" : "opacity-100"
           }`}
         />
         {/* Ivory bar with a hairline rule, past the hero. The open menu draws its own. */}
@@ -197,7 +224,7 @@ export default function Navigation() {
           onClick={closeIfOpen}
           className="inline-flex min-h-[44px] items-center justify-center no-underline"
         >
-          <Lockup />
+          <Lockup className="lockup-in" />
         </a>
 
         <a href={cta.href} onClick={closeIfOpen} className="cta-link justify-self-end inline-flex min-h-[44px] items-center no-underline">
@@ -261,7 +288,7 @@ export default function Navigation() {
                     {row.href ? (
                       <a
                         href={row.href}
-                        className="underline decoration-[rgba(42,37,33,.35)] decoration-1 underline-offset-[3px] transition-[text-decoration-color] hover:decoration-current"
+                        className="link-draw link-drawn"
                       >
                         {row.value}
                       </a>

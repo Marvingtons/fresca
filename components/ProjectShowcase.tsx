@@ -3,9 +3,10 @@
 import { type CSSProperties, useRef, useState } from "react";
 import { showcase } from "@/content/site";
 import { type Motion, useMotion } from "@/lib/gsap";
-import { DUR, EASE, MOTION, prefersReducedMotion, RISE, SCRUB, SETTLED, STAGGER } from "@/lib/motion";
+import { DUR, EASE, MOTION, prefersReducedMotion, RISE, SCRUB, SETTLED, STAGGER, WIPE_FROM, WIPE_SCALE, WIPE_TO } from "@/lib/motion";
 import { lookup } from "@/lib/photos";
 import Photo from "./Photo";
+import Reveal from "./Reveal";
 
 const { projects } = showcase;
 const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -25,6 +26,8 @@ const GROW = 1; // screens of scroll
 const HOLD = 1;
 /** Width of the opening window, as a fraction of the viewport. */
 const FROM = 0.6;
+/** Milliseconds a slide change waits, at most, for its photo. */
+const LATEST = 600;
 
 function slideBox(src: string): { style: CSSProperties; sizes: string } {
   const { entry } = lookup(src);
@@ -56,7 +59,7 @@ export default function ProjectShowcase() {
   const track = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const slides = useRef<(HTMLDivElement | null)[]>([]);
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  const titleRef = useRef<HTMLSpanElement>(null);
   const cur = useRef(0);
   const busy = useRef(false);
   const [shown, setShown] = useState(0); // project whose text is displayed
@@ -88,7 +91,8 @@ export default function ProjectShowcase() {
     { scope: root },
   );
 
-  // Prev/next: the incoming photo wipes across while the title fades out and back in.
+  // Prev/next: the incoming photo wipes up, its image settling, while the title slides up out of
+  // its mask and the next one slides in. The counter ticks over with the title.
   const go = (dir: 1 | -1) => {
     if (busy.current) return;
     const n = wrap(cur.current + dir);
@@ -103,15 +107,25 @@ export default function ProjectShowcase() {
       if (next) next.style.opacity = "1";
       setShown(n);
     };
-    if (prefersReducedMotion() || !run(({ gsap }) => wipe(gsap, prev, next, n, dir))) swap();
+    if (prefersReducedMotion()) return swap();
+    // The wipe opens on a decoded photo, or after LATEST if it is slow to come.
+    busy.current = true;
+    const decoded = next?.querySelector("img")?.decode().catch(() => {});
+    Promise.race([decoded, new Promise((done) => setTimeout(done, LATEST))]).then(() => {
+      if (run(({ gsap }) => wipe(gsap, prev, next, n))) return;
+      busy.current = false;
+      swap();
+    });
   };
 
-  const wipe = (gsap: Motion["gsap"], prev: HTMLDivElement | null, next: HTMLDivElement | null, n: number, dir: 1 | -1) => {
+  const wipe = (gsap: Motion["gsap"], prev: HTMLDivElement | null, next: HTMLDivElement | null, n: number) => {
     busy.current = true;
-    gsap.set(next, { opacity: 1, zIndex: 2, clipPath: dir > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" });
-    gsap.to(next, {
-      clipPath: "inset(0 0% 0 0%)",
-      duration: DUR.long,
+    gsap.set(next, { opacity: 1, zIndex: 2 });
+    const img = next?.querySelector("img");
+    if (img) gsap.fromTo(img, { scale: WIPE_SCALE }, { scale: 1, duration: DUR.medium, ease: EASE, clearProps: "transform" });
+    gsap.fromTo(next, { clipPath: WIPE_FROM }, {
+      clipPath: WIPE_TO,
+      duration: DUR.medium,
       ease: EASE,
       onComplete: () => {
         gsap.set(prev, { opacity: 0, zIndex: 0 });
@@ -120,15 +134,14 @@ export default function ProjectShowcase() {
       },
     });
     gsap.to(titleRef.current, {
-      opacity: 0,
+      yPercent: -140,
       duration: DUR.short,
       onComplete: () => {
         setShown(n);
-        // Back once the photo is 60% across.
-        gsap.fromTo(titleRef.current, { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: DUR.short, delay: DUR.long * SETTLED - DUR.short });
+        gsap.fromTo(titleRef.current, { yPercent: 140 }, { yPercent: 0, duration: DUR.medium });
       },
     });
-    gsap.fromTo(".sc-city", { opacity: 1 }, { opacity: 0, duration: DUR.short, yoyo: true, repeat: 1, repeatDelay: DUR.long * SETTLED - DUR.short });
+    gsap.fromTo(".sc-city", { opacity: 1 }, { opacity: 0, duration: DUR.short, yoyo: true, repeat: 1 });
   };
 
   const p = projects[shown];
@@ -141,7 +154,9 @@ export default function ProjectShowcase() {
       className="pt-section [--hh:72px] md:[--hh:88px]"
       style={{ "--pin": GROW + HOLD } as CSSProperties}
     >
-      <h2 className="cap px-pad text-muted">{showcase.eyebrow}</h2>
+      <Reveal as="h2" variant="fade" className="cap px-pad text-muted">
+        {showcase.eyebrow}
+      </Reveal>
 
       <div ref={track} className="h-[calc((1+var(--pin))*100svh)] motion-reduce:h-auto motion-reduce:pb-block">
         {/* The page ground shows around the photo: no backdrop, nothing drawn over it. */}
@@ -160,7 +175,7 @@ export default function ProjectShowcase() {
                   aria-hidden={i !== shown || undefined}
                   className={`absolute inset-0 flex items-center justify-center bg-ground ${i === 0 ? "opacity-100" : "opacity-0"}`}
                 >
-                  <div className="relative max-w-full" style={box.style}>
+                  <div data-wipe={i === 0 ? "" : undefined} data-zoom="" data-settled={i === 0 ? undefined : ""} className="relative max-w-full overflow-hidden" style={box.style}>
                     <Photo src={project.image.src} alt={project.image.alt} sizes={box.sizes} />
                   </div>
                 </div>
@@ -172,8 +187,12 @@ export default function ProjectShowcase() {
               and arrows. Desktop: title over location on the left, counter and arrows right. */}
           <div className="mt-tight grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-gutter gap-y-1">
             <div className="sc-fade max-md:col-span-2 max-md:min-h-[71px] max-[359px]:min-h-[106px]">
-              <h3 ref={titleRef} className="row-h !leading-[1.1]">
-                {p.title}
+              <h3 className="row-h !leading-[1.1]">
+                <span className="line-mask block">
+                  <span ref={titleRef} className="block">
+                    {p.title}
+                  </span>
+                </span>
               </h3>
             </div>
             <div className="sc-fade col-start-1 md:row-start-2">
@@ -181,7 +200,10 @@ export default function ProjectShowcase() {
             </div>
             <div className="sc-fade col-start-2 flex items-center gap-4 md:row-span-2 md:row-start-1">
               <span className="label tabular-nums" aria-live="polite">
-                {pad2(shown + 1)} / {pad2(projects.length)}
+                <span className="tick">
+                  <span key={shown}>{pad2(shown + 1)}</span>
+                </span>{" "}
+                / {pad2(projects.length)}
               </span>
               <div className="flex items-center gap-2">
                 <Arrow dir="prev" onClick={() => go(-1)} />

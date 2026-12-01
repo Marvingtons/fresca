@@ -18,10 +18,11 @@ export default function FAQ() {
           </Reveal>
         </hgroup>
       </div>
-      <div className="min-w-0 border-t min-[1024px]:col-[6/13] border-ink">
+      <div className="min-w-0 min-[1024px]:col-[6/13]">
+        <Reveal variant="rule" className="text-ink" />
         {faq.items.map((item, i) => (
-          <Reveal key={item.q} variant="fade" index={i}>
-            <details open={i === 0} name="faq" className="group border-b border-line">
+          <Reveal key={item.q} variant="fade" index={i} className="rule-b">
+            <details open={i === 0} name="faq" className="group">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-gutter py-inner [&::-webkit-details-marker]:hidden">
                 <h3 className="font-serif text-[length:var(--text-small)] font-normal leading-[1.2]">{item.q}</h3>
                 <span

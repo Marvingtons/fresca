@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { contact, privacy } from "@/content/site";
 import type { ContactField } from "@/lib/contact";
 import { HONEYPOT } from "@/lib/honeypot";
+import Reveal from "./Reveal";
 
 type Errors = Partial<Record<ContactField, string>>;
 type Status = "idle" | "sending" | "sent" | "error";
@@ -107,7 +108,7 @@ export default function ContactForm() {
 
   return (
     <form ref={formRef} noValidate onSubmit={onSubmit} className="grid content-start gap-tight min-[1024px]:col-[8/13]" aria-busy={sending}>
-      {FIELDS.map((f) => {
+      {FIELDS.map((f, i) => {
         const id = `contact-${f.name}`;
         const error = errors[f.name];
         const props = {
@@ -125,7 +126,7 @@ export default function ContactForm() {
           className: `${input} ${error ? "border-error" : "border-ground/30"}`,
         };
         return (
-          <div key={f.name}>
+          <Reveal key={f.name} variant="fade" index={i + 1}>
             <label htmlFor={id} className="label mb-1.5 block text-on-dark">
               {contact.fields[f.name]}
             </label>
@@ -135,7 +136,7 @@ export default function ContactForm() {
                 {error}
               </p>
             )}
-          </div>
+          </Reveal>
         );
       })}
 
@@ -145,15 +146,17 @@ export default function ContactForm() {
         <input id="contact-company" name={HONEYPOT} type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <button type="submit" disabled={sending} className="pill pill-light mt-tight cursor-pointer justify-self-start border-0 disabled:cursor-wait disabled:opacity-70">
-        {sending ? contact.sending : contact.submit}
-      </button>
-      <p className="copy text-on-dark">
+      <Reveal variant="fade" index={FIELDS.length + 1} className="mt-tight">
+        <button type="submit" disabled={sending} className="pill pill-light cursor-pointer border-0 disabled:cursor-wait disabled:opacity-70">
+          {sending ? contact.sending : contact.submit}
+        </button>
+      </Reveal>
+      <Reveal as="p" variant="fade" index={FIELDS.length + 2} className="copy text-on-dark">
         {privacy.formNote}{" "}
-        <Link href={privacy.link.href} className="underline underline-offset-2 hover:text-ground">
+        <Link href={privacy.link.href} className="link-draw link-drawn hover:text-ground">
           {privacy.link.label}
         </Link>
-      </p>
+      </Reveal>
       {status === "error" && (
         <p role="alert" className="copy text-error">
           {contact.error}

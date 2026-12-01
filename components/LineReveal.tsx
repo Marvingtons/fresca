@@ -1,20 +1,9 @@
 import type { ReactNode } from "react";
 
-/**
- * A masked line (`.ln`). With `reveal`, the line slides up from its mask when
- * it scrolls into view (wired up by revealLines() in the section's animation).
- */
-export default function Line({
-  children,
-  reveal = true,
-  className = "",
-}: {
-  children: ReactNode;
-  reveal?: boolean;
-  className?: string;
-}) {
+/** A line of the hero headline (`.ln`): its inner span is what the hero animates. */
+export default function Line({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <span className={`ln ${reveal ? "rv" : ""} ${className}`}>
+    <span className={`ln ${className}`}>
       <span>{children}</span>
     </span>
   );

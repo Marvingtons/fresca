@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import FAQ from "@/components/FAQ";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
+import PhotoMotion from "@/components/PhotoMotion";
 import Navigation from "@/components/Navigation";
 import ProjectShowcase from "@/components/ProjectShowcase";
 import Promises from "@/components/Promises";
@@ -27,6 +28,7 @@ export default function Home() {
         <FAQ />
       </main>
       <Footer />
+      <PhotoMotion />
     </>
   );
 }

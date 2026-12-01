@@ -7,7 +7,7 @@ import type { Motion } from "./gsap";
  * custom properties in `motionVars`, which app/layout.tsx sets on <html>. Change
  * a value here and both follow.
  *
- *   - At most two things move at any scroll position, only one of them a photo.
+ *   - At most three things move at any scroll position.
  *     (A staggered group counts as one thing.)
  *   - Text waits until the photo in its section is 60% settled (SETTLED).
  *   - A section starts moving when its top is 15% into the viewport (ENTER).
@@ -31,6 +31,9 @@ export const DUR = {
   long: 1.8,
 } as const;
 
+/** Seconds a hairline takes to draw from the left. */
+export const RULE = 0.8;
+
 /** Seconds between lines of text, and between items of a group. */
 export const STAGGER = { line: 0.09, item: 0.14 } as const;
 
@@ -38,13 +41,21 @@ export const STAGGER = { line: 0.09, item: 0.14 } as const;
 export const SCRUB = 1.4;
 
 /** How far text rises, in px. */
-export const RISE = 12;
+export const RISE = 16;
 
 /** Photo parallax, as a percentage of the image's height: the whole travel, end to end. */
-export const PARALLAX = 6;
+export const PARALLAX = 10;
 
-/** Largest scale an image may have. */
+/** Scale of the hero as it opens, and of a photo under the pointer. */
 export const IMAGE_SCALE = 1.04;
+
+/** A photo enters with a wipe from its bottom edge (DUR.medium) and settles from this scale. */
+export const WIPE_SCALE = 1.12;
+export const WIPE_FROM = "inset(100% 0% 0% 0%)";
+export const WIPE_TO = "inset(0% 0% 0% 0%)";
+
+/** Pixels the header lockup comes down on load. */
+export const LOCKUP_DROP = 8;
 
 /** Hero film speed: the 11 second file runs about 18 seconds per loop. */
 export const FILM_RATE = 0.6;
@@ -70,6 +81,9 @@ export const motionVars = {
   "--dur-long": ms(DUR.long),
   "--stagger-line": ms(STAGGER.line),
   "--stagger-item": ms(STAGGER.item),
+  "--rule": ms(RULE),
+  "--wipe-scale": String(WIPE_SCALE),
+  "--lockup-drop": `${LOCKUP_DROP}px`,
   "--rise": `${RISE}px`,
   "--image-scale": String(IMAGE_SCALE),
 } as CSSProperties;
@@ -103,17 +117,22 @@ export function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Line reveals: every `.ln.rv` inside root rises and fades in when it enters, 90ms after the line above it. */
-export function revealLines(gsap: Motion["gsap"], root: Element) {
-  root.querySelectorAll<HTMLElement>(".rv").forEach((line) => {
-    const siblings = Array.from(line.parentElement!.querySelectorAll(":scope > .rv"));
-    gsap.from(line.firstElementChild, {
-      y: RISE,
-      opacity: 0,
-      duration: DUR.medium,
-      delay: siblings.indexOf(line) * STAGGER.line,
-      ease: EASE,
-      scrollTrigger: { trigger: line.parentElement, start: ENTER },
-    });
-  });
+/**
+ * Opens a [data-wipe] frame (app/globals.css, "photo wipe"), once its photo has loaded
+ * or a second has passed. data-settled, when it is done, hands the photo over to hover.
+ */
+export function wipe(frame: Element) {
+  if (frame.hasAttribute("data-on") || frame.hasAttribute("data-queued-wipe")) return;
+  frame.setAttribute("data-queued-wipe", "");
+  let begun = false;
+  const go = () => {
+    if (begun) return;
+    begun = true;
+    frame.setAttribute("data-on", "");
+    window.setTimeout(() => frame.setAttribute("data-settled", ""), DUR.medium * 1000 + 50);
+  };
+  const img = frame.querySelector("img");
+  if (!img || img.complete) return go();
+  img.addEventListener("load", go, { once: true });
+  window.setTimeout(go, 1000);
 }

@@ -8,7 +8,7 @@
  */
 import { useEffect } from "react";
 import { useMotion } from "@/lib/gsap";
-import { DUR, ENTER, ENTER_INSET, MOTION, PARALLAX, prefersReducedMotion, RISE, SCRUB, SETTLED, revealLines } from "@/lib/motion";
+import { DUR, ENTER_INSET, MOTION, prefersReducedMotion, SETTLED, wipe } from "@/lib/motion";
 
 const byId = (id: string) => document.getElementById(id)!;
 
@@ -33,9 +33,9 @@ export function PromisesMotion() {
     let timer = 0;
     const waits = new Set<number>();
 
-    const showText = (row: HTMLElement) => row.setAttribute("data-text", "");
+    const showText = (row: HTMLElement) => row.querySelectorAll("[data-reveal]").forEach((el) => el.setAttribute("data-revealed", ""));
     const reveal = (row: HTMLElement) => {
-      row.setAttribute("data-on", "");
+      row.querySelectorAll("[data-wipe]").forEach(wipe);
       waits.add(window.setTimeout(() => showText(row), TEXT_WAIT * 1000));
       row.querySelectorAll(".plan").forEach((svg) => svg.classList.add("drawn"));
     };
@@ -101,15 +101,6 @@ export function PromisesMotion() {
       waits.forEach((id) => window.clearTimeout(id));
     };
   }, []);
-
-  useMotion(
-    ({ gsap }) => {
-      const mm = gsap.matchMedia();
-      mm.add(MOTION, () => revealLines(gsap, byId("process")));
-      return () => mm.revert();
-    },
-    { scope: "process" },
-  );
   return null;
 }
 
@@ -131,6 +122,7 @@ export function AboutMotion() {
     const gone = (el: HTMLElement) => el.getBoundingClientRect().bottom < 0;
     const reveal = (step: HTMLElement) => {
       shown.add(step);
+      step.querySelectorAll("[data-wipe]").forEach(wipe);
       const parts = step.hasAttribute("data-reveal") ? [step] : Array.from(step.querySelectorAll("[data-reveal]"));
       parts.forEach((part) => part.setAttribute("data-revealed", ""));
     };
@@ -183,11 +175,13 @@ export function FaqMotion() {
       if (open === (item.open && !closing(item))) return;
       const answer = item.querySelector<HTMLElement>("[data-answer]")!;
       const from = item.open ? answer.getBoundingClientRect().height : 0;
+      const alpha = item.open ? Number(getComputedStyle(answer).opacity) : 0;
       running.get(item)?.cancel();
       item.toggleAttribute("data-closing", !open);
       if (open) item.open = true;
       const animation = answer.animate(
-        { height: [`${from}px`, `${open ? answer.scrollHeight : 0}px`] },
+        // The text fades with the height, from wherever it had got to.
+        { height: [`${from}px`, `${open ? answer.scrollHeight : 0}px`], opacity: [String(alpha), open ? "1" : "0"] },
         { duration: DUR.short * 1000, easing: getComputedStyle(item).getPropertyValue("--ease"), fill: "both" },
       );
       running.set(item, animation);
@@ -250,25 +244,6 @@ export function StudioWallMotion() {
   useMotion(
     ({ gsap }) => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION, () => {
-        revealLines(gsap, byId("about"));
-
-        // Each plate fades in as it enters; its photo drifts inside the frame. Nothing else.
-        gsap.utils.toArray<HTMLElement>(".pl").forEach((pl) => {
-          gsap.from(pl, { opacity: 0, y: RISE, duration: DUR.medium, scrollTrigger: { trigger: pl, start: ENTER } });
-          // A top-anchored photo drifts half as far and ends flush with the frame's top edge.
-          const img = pl.querySelector<HTMLElement>(".pl-img")!;
-          gsap.fromTo(
-            img,
-            { yPercent: -PARALLAX / 2 },
-            { yPercent: img.dataset.focus === "top" ? 0 : PARALLAX / 2, ease: "none", scrollTrigger: { trigger: pl, start: "top bottom", end: "bottom top", scrub: SCRUB } },
-          );
-        });
-
-        gsap.utils.toArray<HTMLElement>(".art-p").forEach((el) => {
-          gsap.from(el, { opacity: 0, y: RISE, duration: DUR.medium, scrollTrigger: { trigger: el, start: ENTER } });
-        });
-      });
       // Stacked, the words stay put: drifting, they would cross the captions.
       mm.add(`${MOTION} and (min-width: 1024px)`, () => {
         // The large words move at half the scroll speed: half a screen's worth of drift, up to

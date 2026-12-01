@@ -187,10 +187,10 @@ export default function Hero() {
       >
         <h1 className="font-cormorant text-[clamp(44px,7.2vw,138px)] font-medium leading-[.95] tracking-[-.01em]">
           <span className="sr-only">{hero.srPrefix} </span>
-          <Line reveal={false} className="hero-ln -mb-[.22em] pb-[.22em]">
+          <Line className="hero-ln -mb-[.22em] pb-[.22em]">
             {hero.lines[0]}
           </Line>{" "}
-          <Line reveal={false} className="hero-ln -mb-[.22em] pb-[.22em]">
+          <Line className="hero-ln -mb-[.22em] pb-[.22em]">
             <em className="font-medium">{hero.lines[1]}</em>
           </Line>
         </h1>

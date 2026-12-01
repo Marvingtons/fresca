@@ -41,29 +41,33 @@ export default function AboutStack() {
           <Reveal as="p" variant="fade" held className="copy text-body">
             {about.text}
           </Reveal>
-          <Reveal as="dl" variant="fade" held index={1} className="mt-block border-b border-line">
+          <Reveal as="dl" variant="fade" held stagger className="rule-b mt-block">
             {facts.map((fact) => (
-              <div key={fact.label} className="grid grid-cols-[clamp(110px,8vw,150px)_1fr] items-baseline border-t border-line py-[calc(var(--tight)*.8)]">
+              <div key={fact.label} className="rule-t grid grid-cols-[clamp(110px,8vw,150px)_1fr] items-baseline py-[calc(var(--tight)*.8)]">
                 <dt className="label text-muted">{fact.label}</dt>
                 <dd className="text-balance font-outfit text-[length:var(--text-body)] leading-[1.4]">{fact.value}</dd>
               </div>
             ))}
           </Reveal>
-          <Reveal variant="fade" held index={2} className="mt-block">
+          <Reveal variant="fade" held index={4} className="mt-block">
             <BodyCta href={cta.href}>{cta.label}</BodyCta>
           </Reveal>
         </div>
 
-        {/* 520px at most when stacked. Opacity only: the photo does not rise. */}
-        <Reveal as="figure" variant="fade" held data-step className="about-seat mt-block w-full max-w-[520px] min-[1024px]:col-[10/13]">
-          <div className="relative aspect-[4/5] overflow-hidden">
-            <Photo src={seat.image} alt={seat.alt} sizes="(min-width: 1024px) 23vw, (min-width: 568px) 520px, 100vw" box={4 / 5} className="object-top" />
+        {/* 520px at most when stacked. */}
+        <figure data-step className="about-seat mt-block w-full max-w-[520px] min-[1024px]:col-[10/13]">
+          <div data-wipe="held" data-zoom="" className="relative aspect-[4/5] overflow-hidden">
+            <div data-parallax="top">
+              <Photo src={seat.image} alt={seat.alt} sizes="(min-width: 1024px) 23vw, (min-width: 568px) 520px, 100vw" box={4 / 5 / 1.12} className="object-top" />
+            </div>
           </div>
-          <figcaption className="label mt-tight text-muted">{seat.caption}</figcaption>
-        </Reveal>
+          <Reveal as="figcaption" variant="fade" held index={2} className="label mt-tight text-muted">
+            {seat.caption}
+          </Reveal>
+        </figure>
       </div>
 
-      <figure data-step className="mt-block border-t border-line pt-block">
+      <figure data-step className="rule-t mt-block pt-block">
         <div>
           <Reveal as="blockquote" variant="lines" held className="about-quote font-cormorant text-[length:var(--text-quote)] font-medium leading-[1.1]">
             {quote.text}

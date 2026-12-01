@@ -8,11 +8,11 @@ import { ENTER_INSET, prefersReducedMotion } from "@/lib/motion";
  * The site's one text reveal. Three variants, timings in app/globals.css
  * ("reveal system"):
  *
- *   lines  headings. Each line rises 12px while fading in: 1100ms, 90ms between lines.
- *   fade   paragraphs, captions, labels. Opacity plus 12px of travel, 1100ms.
+ *   lines  headings. Each line rises out of its mask: 1100ms, 90ms between lines.
+ *   fade   paragraphs, captions, labels. Opacity plus 16px of travel, 1100ms.
  *          `index` delays it by 140ms steps inside a group; `stagger` animates
  *          the direct children in turn instead of the element itself.
- *   rule   hairlines. scaleX 0 to 1 from the left, 1100ms. Colour is currentColor.
+ *   rule   hairlines. scaleX 0 to 1 from the left, 800ms. Colour is currentColor.
  *
  * Every variant plays once, when the element's top is 15% into the viewport, and
  * never again. Anything already in view on load plays on load, after the intro.
@@ -20,7 +20,7 @@ import { ENTER_INSET, prefersReducedMotion } from "@/lib/motion";
  *
  * The hidden state lives in CSS behind `(scripting: enabled)`, so the markup is
  * final and the page reads normally without JavaScript. Nothing here changes an
- * element's box: lines and fades use transform and opacity only.
+ * element's box: transform, opacity and clip-path only.
  */
 
 type Variant = "lines" | "fade" | "rule";

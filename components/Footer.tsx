@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { contact, footerLinks, privacy, site } from "@/content/site";
 import ContactForm from "./ContactForm";
@@ -21,7 +22,7 @@ export default function Footer() {
               <em>{contact.heading[1]}</em>
             </Reveal>
           </hgroup>
-          <Reveal variant="fade" stagger>
+          <Reveal variant="fade" stagger style={{ "--after": "3" } as CSSProperties}>
             <p className="copy text-on-dark">
               <Copy text={contact.text} />
             </p>
@@ -34,27 +35,28 @@ export default function Footer() {
         <ContactForm />
       </div>
 
-      <div className="mt-section flex flex-wrap justify-between gap-x-gutter gap-y-tight border-t border-ground/[.16] py-tight text-[length:var(--text-label)] text-on-dark">
+      <Reveal variant="rule" className="mt-section text-ground/[.16]" />
+      <div className="flex flex-wrap justify-between gap-x-gutter gap-y-tight py-tight text-[length:var(--text-label)] text-on-dark">
         <nav aria-label="Footer" className="flex flex-wrap gap-x-gutter gap-y-1">
           {footerLinks.map((l) => (
             <a key={l.href} href={l.href} className={link}>
-              {l.label}
+              <span className="link-draw">{l.label}</span>
             </a>
           ))}
           <a href={site.instagram.href} className={link}>
-            {site.instagram.handle}
+            <span className="link-draw">{site.instagram.handle}</span>
           </a>
           <Link href={privacy.link.href} className={link}>
-            {privacy.link.label}
+            <span className="link-draw">{privacy.link.label}</span>
           </Link>
         </nav>
         <span>
           <a href={site.phone.href} className={link}>
-            {site.phone.label}
+            <span className="link-draw">{site.phone.label}</span>
           </a>
           {" · "}
           <a href={`mailto:${site.email}`} className={link}>
-            {site.email}
+            <span className="link-draw">{site.email}</span>
           </a>
         </span>
         {/* Year at render time; suppress the warning if the build year differs. */}
