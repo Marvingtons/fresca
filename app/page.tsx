@@ -5,6 +5,7 @@ import FAQ from "@/components/FAQ";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import Navigation from "@/components/Navigation";
+import Preloader from "@/components/Preloader";
 import ProjectShowcase from "@/components/ProjectShowcase";
 import Promises from "@/components/Promises";
 import StudioWall from "@/components/StudioWall";
@@ -16,6 +17,7 @@ export const metadata: Metadata = pageMetadata({ title: site.title, description:
 export default function Home() {
   return (
     <>
+      <Preloader />
       <Navigation />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />

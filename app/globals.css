@@ -19,7 +19,7 @@
   --sans: var(--outfit);
   --mono: var(--outfit);
   --pad: clamp(16px, 2.2vw, 32px);
-  /* Stacking scale. The preloader (the hero intro's counter layer) is the top. */
+  /* Stacking scale. The preloader (components/Preloader.tsx) is the top. */
   --z-menu: 40;
   --z-header: 50;
   --z-skip: 100;
@@ -95,8 +95,10 @@ html.lenis body {
   }
 }
 
-/* ───────── intro: pre-paint state, set by the inline script in <head> when
-   the intro will play. Without the class everything renders final. */
+/* ───────── preloader: html.intro and data-preloader are set before first paint
+   by the <head> script (lib/intro.ts) on the home page, and removed when the
+   preloader completes (components/PreloaderRun.tsx). Without them everything
+   renders final. Scrolling is locked while it runs. */
 html.intro {
   overflow: hidden;
 }
@@ -191,43 +193,55 @@ html.intro {
   }
 }
 
-html.intro .site-header {
-  opacity: 0;
+/* The header and the hero text are not painted until the opening starts growing
+   (3.60s, data-preloader-stage="open"). visibility, not opacity: nothing of them
+   shows through the preloader, whatever the transform. */
+html.intro:not([data-preloader-stage="open"]) .site-header,
+html.intro:not([data-preloader-stage="open"]) .hero-content {
   visibility: hidden;
 }
-html.intro .hero-media {
-  clip-path: inset(37% 41.5% 37% 41.5%);
-}
-html.intro .hero-media img {
-  opacity: 0;
-  visibility: hidden;
-}
-html.intro .hero-media .hero-cycle:first-child img {
-  opacity: 1;
-  visibility: visible;
-}
-html.intro .hero-final {
-  transform: scale(1.35);
-}
-html.intro .hero-shade {
+/* Start states for their reveals (components/Hero.tsx, from 4.08s). Reduced
+   motion has no reveals: they appear as the preloader fades. */
+html.intro:not([data-preloader="reduced"]) .site-header {
   opacity: 0;
 }
-/* The hero text layer waits for the preloader's complete event (components/Hero.tsx).
-   visibility, not opacity: nothing of it paints, whatever the mask or transform. */
-html.intro .hero-content {
-  visibility: hidden;
-}
-html.intro .hero-ln > span {
+html.intro:not([data-preloader="reduced"]) .hero-ln > span {
   transform: translateY(110%);
 }
-html.intro .hero-fade {
+html.intro:not([data-preloader="reduced"]) .hero-fade {
   opacity: 0;
-  visibility: hidden;
   transform: translateY(14px);
 }
-html:not(.intro) .intro-ui,
-html:not(.intro) .hero-cycle {
-  display: none;
+html.intro:not([data-preloader="reduced"]) .hero-shade {
+  opacity: 0;
+}
+html.intro[data-preloader-stage="open"]:not([data-preloader="reduced"]) .hero-shade {
+  animation: hero-in calc(0.6s * var(--k, 1)) ease calc(0.18s * var(--k, 1)) both;
+}
+/* The hero photo's slow settle, from 3.00s (data-hero-settle). The `scale`
+   property, so it composes with the parallax's transform instead of fighting it.
+   The poster itself is never hidden: it is the LCP image. */
+html.intro:not([data-preloader="reduced"]) .hero-final {
+  scale: 1.14;
+}
+html[data-hero-settle] .hero-final {
+  animation: hero-settle calc(1.92s * var(--k, 1)) cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hero-settle {
+  from {
+    scale: 1.14;
+  }
+  to {
+    scale: 1;
+  }
 }
 
 /* Plate labels: on the narrowest plates everything stacks in one column. */

@@ -8,7 +8,8 @@ type Connection = { saveData?: boolean; effectiveType?: string };
 
 /**
  * The hero film, layered over the poster. It has no sources until `ready` (the
- * preloader has finished), so it never competes with the intro for bandwidth.
+ * poster, the LCP image, has loaded), so it never competes with it for bandwidth.
+ * The preloader uses no network, so the film loads while it plays.
  * It stays invisible until its first "playing" event, so the poster is never
  * replaced by a black frame. Reduced motion or Save-Data: never requested.
  */

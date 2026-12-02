@@ -116,17 +116,6 @@
         1448
       ]
     },
-    "iron-bed-bedroom": {
-      "width": 1792,
-      "height": 2390,
-      "widths": [
-        480,
-        768,
-        1200,
-        1600,
-        1792
-      ]
-    },
     "kitchen-material-board": {
       "width": 1437,
       "height": 874,
@@ -188,17 +177,6 @@
         2000
       ]
     },
-    "sectional-living-room": {
-      "width": 2400,
-      "height": 1610,
-      "widths": [
-        480,
-        768,
-        1200,
-        1600,
-        2000
-      ]
-    },
     "stenciled-ceiling-guest-bath": {
       "width": 1200,
       "height": 1600,
@@ -218,17 +196,6 @@
       ]
     },
     "two-story-living-room": {
-      "width": 1792,
-      "height": 2400,
-      "widths": [
-        480,
-        768,
-        1200,
-        1600,
-        1792
-      ]
-    },
-    "walnut-island-kitchen": {
       "width": 1792,
       "height": 2400,
       "widths": [

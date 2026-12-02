@@ -3,7 +3,7 @@ import { site } from "@/content/site";
 /**
  * The FRESCA INTERIOR DESIGN wordmark, set in type until the logo is decided.
  * One line of 18px from 768px up; under 768px, FRESCA (14px) over INTERIOR DESIGN (8px).
- * Used by the header (over the hero, on the ivory bar and over the open menu) and the preloader.
+ * Used by the header (over the hero, on the ivory bar and over the open menu).
  * Color comes from the parent.
  */
 export default function Lockup({ className = "" }: { className?: string }) {

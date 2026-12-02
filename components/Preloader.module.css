@@ -1,0 +1,308 @@
+/* The preloader (components/Preloader.tsx). Motion and timing are copied from
+   docs/reference/fresca-preloader-drawn-then-gilded.html (dark version).
+
+   html[data-preloader] (set before first paint by lib/intro.ts):
+     full     steps 1 to 5 draw from the first paint
+     short    the finished logo, static (later loads in the session)
+     reduced  the finished logo, static, then a plain fade
+   .root[data-stage] (set by PreloaderRun.tsx):
+     reveal   3.00s: the signature fades, the hero fades in inside the ring
+     open     3.60s: the opening and the ring grow to the full screen
+     fade     reduced motion: the overlay fades out
+   --k is 1, or 0.8 for the short version (steps 6 and 7 only).
+   Keyframes are global (pl- prefix) so their names stay out of the client JS. */
+
+.root {
+  --lw: min(82vmin, 640px); /* logo width */
+  --u: calc(var(--lw) / 580); /* px per SVG unit */
+  --r0: calc(var(--lw) * 0.333); /* inside of the ring: 193.1 of 580 units */
+  --e: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --io: cubic-bezier(0.65, 0, 0.25, 1);
+  --open: cubic-bezier(0.7, 0, 0.2, 1);
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-preloader);
+  display: none;
+  overflow: hidden;
+}
+:global(html.intro) .root {
+  display: block;
+}
+
+/* The black: everything outside the hole. */
+.hole {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--r0) * 2);
+  height: calc(var(--r0) * 2);
+  margin: calc(var(--r0) * -1) 0 0 calc(var(--r0) * -1);
+  border-radius: 50%;
+  box-shadow: 0 0 0 200vmax #0b0a09;
+}
+/* Covers the hole until 3.00s. A little larger than the hole, so no seam. */
+.disc {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: #0b0a09;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.logo {
+  display: block;
+  width: var(--lw);
+  aspect-ratio: 580 / 520;
+  overflow: visible;
+}
+
+/* ───────── base states (reference, lines 13 to 18) */
+.root :global(.draft) {
+  stroke: #f3efe8;
+  /* 1 unit; 1.5px on screens under 600px wide (--dw, lib/intro.ts) */
+  stroke-width: var(--dw, 1);
+}
+.root :global(.tip) {
+  fill: #e9d9a6;
+}
+.root :global(.word) {
+  fill: #e9d9a6;
+}
+.root :global(.caps) {
+  color: #f1e6c4;
+  opacity: 0;
+  transform: translateY(6px);
+}
+.root :global(.sweep) {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.root :global(.sheen) {
+  stroke-dasharray: 0.07 1;
+  stroke-dashoffset: 0.08;
+}
+.root :global(.shine) {
+  opacity: 0.75;
+  mix-blend-mode: screen;
+}
+.root :global(.cl) {
+  opacity: 0.26;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.root :global(.cl.h) {
+  transform: scaleX(0);
+}
+.root :global(.cl.v) {
+  transform: scaleY(0);
+}
+.root :global(.cm) {
+  opacity: 0;
+}
+.root :global(.dc) {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.7;
+}
+.root :global(.tk) {
+  opacity: 0;
+}
+.root :global(.arm) {
+  transform: rotate(60deg);
+  opacity: 0;
+}
+.root :global(.gd) {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.3;
+}
+.root :global(.ringwrap) {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+/* ───────── full: steps 1 to 5, from the first paint (reference, lines 19 to 32) */
+/* 1 set out */
+:global(html[data-preloader="full"]) .root :global(.cl.h) {
+  animation: global(pl-sx) 0.42s var(--e) 0.06s forwards, global(pl-out) 0.48s ease 2.34s forwards;
+}
+:global(html[data-preloader="full"]) .root :global(.cl.v) {
+  animation: global(pl-sy) 0.42s var(--e) 0.12s forwards, global(pl-out) 0.48s ease 2.34s forwards;
+}
+:global(html[data-preloader="full"]) .root :global(.cm) {
+  animation: global(pl-in6) 0.18s linear 0.24s forwards, global(pl-out) 0.36s ease 1.56s forwards;
+}
+/* 2 compass */
+:global(html[data-preloader="full"]) .root :global(.arm) {
+  animation: global(pl-in6) 0.12s linear 0.27s forwards, global(pl-spin) 0.66s var(--io) 0.3s forwards, global(pl-out) 0.21s linear 0.96s forwards;
+}
+:global(html[data-preloader="full"]) .root :global(.dc) {
+  animation: global(pl-draw) 0.66s var(--io) 0.3s forwards, global(pl-out) 0.48s ease 2.16s forwards;
+}
+:global(html[data-preloader="full"]) .root :global(.tk) {
+  animation: global(pl-in6) 0.15s linear var(--d) forwards, global(pl-out) 0.36s ease 1.74s forwards;
+}
+/* 3 the brush chases the pencil */
+:global(html[data-preloader="full"]) .root :global(.sweep) {
+  animation: global(pl-draw) 0.9s var(--e) 0.75s forwards;
+}
+:global(html[data-preloader="full"]) .root :global(.sheen) {
+  animation: global(pl-glint) 0.66s var(--io) 2.1s forwards;
+}
+/* 4 ruled, then written with a soft ink edge */
+:global(html[data-preloader="full"]) .root :global(.gd) {
+  animation: global(pl-draw) 0.3s var(--e) 1.29s forwards, global(pl-out) 0.42s ease 2.34s forwards;
+}
+:global(html[data-preloader="full"]) .root :global(.inkF) {
+  animation: global(pl-inkF) 0.36s var(--e) 1.53s forwards;
+}
+:global(html[data-preloader="full"]) .root :global(.inkR) {
+  animation: global(pl-inkR) 0.63s cubic-bezier(0.4, 0, 0.3, 1) 1.77s forwards;
+}
+:global(html[data-preloader="full"]) .root :global(.caps) {
+  animation: global(pl-rise) 0.48s var(--e) 2.34s forwards;
+}
+
+/* ───────── short and reduced: the finished logo (the end of step 5) */
+:global(html[data-preloader="short"]) .root :global(:is(.cl, .cm, .dc, .tk, .arm, .gd)),
+:global(html[data-preloader="reduced"]) .root :global(:is(.cl, .cm, .dc, .tk, .arm, .gd)) {
+  opacity: 0;
+}
+:global(html[data-preloader="short"]) .root :global(.sweep),
+:global(html[data-preloader="reduced"]) .root :global(.sweep) {
+  stroke-dashoffset: 0;
+}
+:global(html[data-preloader="short"]) .root :global(.sheen),
+:global(html[data-preloader="reduced"]) .root :global(.sheen) {
+  stroke-dashoffset: -1.02;
+}
+:global(html[data-preloader="short"]) .root :global(.inkF),
+:global(html[data-preloader="reduced"]) .root :global(.inkF) {
+  transform: translateX(280px);
+}
+:global(html[data-preloader="short"]) .root :global(.inkR),
+:global(html[data-preloader="reduced"]) .root :global(.inkR) {
+  transform: translateX(530px);
+}
+:global(html[data-preloader="short"]) .root :global(.caps),
+:global(html[data-preloader="reduced"]) .root :global(.caps) {
+  opacity: 1;
+  transform: none;
+}
+
+/* ───────── 6 the room appears inside the ring (3.00s) */
+.root[data-stage] :global(.word) {
+  animation: global(pl-out) calc(0.3s * var(--k, 1)) ease forwards;
+}
+.root[data-stage] .disc {
+  animation: global(pl-out) calc(0.48s * var(--k, 1)) ease forwards;
+}
+/* The sweep and the glint are complete: drop the sweep's mask so the growing
+   ring is a plain group, and the spent glint layer with it. */
+.root[data-stage] :global(.ringwrap > g:first-child) {
+  mask: none;
+}
+.root[data-stage] :global(.shine) {
+  display: none;
+}
+
+/* ───────── 7 the opening grows to the full screen, the ring with it (3.60s).
+   Both scale by --sc (PreloaderRun.tsx: the viewport's half-diagonal over the
+   hole's radius) on the same easing and clock, so the hole stays inside the ring. */
+.root[data-stage="open"] .hole {
+  animation: global(pl-iris) calc(0.81s * var(--k, 1)) var(--open) forwards;
+}
+.root[data-stage="open"] :global(.ringwrap) {
+  animation: global(pl-grow) calc(0.81s * var(--k, 1)) var(--open) forwards;
+}
+
+/* ───────── reduced motion: no drawing and no growing ring, a 300ms fade. */
+.root[data-stage="fade"] {
+  animation: global(pl-out) 0.3s ease forwards;
+}
+
+/* cssmodules-pure-ignore */
+@keyframes :global(pl-draw) {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* cssmodules-pure-ignore */
+@keyframes :global(pl-glint) {
+  to {
+    stroke-dashoffset: -1.02;
+  }
+}
+/* cssmodules-pure-ignore */
+@keyframes :global(pl-rise) {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* cssmodules-pure-ignore */
+@keyframes :global(pl-inkF) {
+  to {
+    transform: translateX(280px);
+  }
+}
+/* cssmodules-pure-ignore */
+@keyframes :global(pl-inkR) {
+  to {
+    transform: translateX(530px);
+  }
+}
+/* cssmodules-pure-ignore */
+@keyframes :global(pl-sx) {
+  to {
+    transform: scaleX(1);
+  }
+}
+/* cssmodules-pure-ignore */
+@keyframes :global(pl-sy) {
+  to {
+    transform: scaleY(1);
+  }
+}
+/* cssmodules-pure-ignore */
+@keyframes :global(pl-in6) {
+  to {
+    opacity: 0.6;
+  }
+}
+/* cssmodules-pure-ignore */
+@keyframes :global(pl-out) {
+  to {
+    opacity: 0;
+  }
+}
+/* cssmodules-pure-ignore */
+@keyframes :global(pl-spin) {
+  from {
+    transform: rotate(60deg);
+  }
+  to {
+    transform: rotate(420deg);
+  }
+}
+/* cssmodules-pure-ignore */
+@keyframes :global(pl-iris) {
+  to {
+    transform: scale(var(--sc, 8));
+  }
+}
+/* cssmodules-pure-ignore */
+@keyframes :global(pl-grow) {
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(var(--sc, 8));
+    opacity: 0;
+  }
+}

@@ -29,8 +29,9 @@
  * Not on the site and deleted from public/images: 1 black-hood-kitchen,
  * 31 navy-double-vanity, 32 hammered-sink-bath, 38 reclaimed-wood-bedroom,
  * 34 walnut-guest-bath, 42 cognac-living-room, 7 blue-gray-island-kitchen (Karen
- * round 3: its orb pendant; scripts/prepare-images.mjs would
- * write them again).
+ * round 3: its orb pendant), and 5 walnut-island-kitchen, 40 iron-bed-bedroom,
+ * 44 sectional-living-room (only shown by the old photo-tile intro, removed with
+ * it); scripts/prepare-images.mjs would write them again.
  *
  * Karen's round 1 photos (assets/source/karen-round1/, prepared by
  * scripts/prepare-karen-round1.mjs, which also turns them upright):
@@ -78,7 +79,7 @@ export const site = {
   email: "frescainteriordesign@gmail.com",
   instagram: { handle: "fresca.interior.design", href: "https://www.instagram.com/fresca.interior.design/" },
   legalName: "Fresca Interior Design, LLC",
-  /** The typeset wordmark in the header and preloader (components/Lockup.tsx). */
+  /** The typeset wordmark in the header (components/Lockup.tsx). */
   lockup: ["Fresca", "Interior Design"] as const,
 };
 
@@ -131,9 +132,6 @@ export const hero = {
   srPrefix: "Interior design in Solana Beach:",
   lines: ["Interiors that", "feel fresh."], // second line is italic
   text: "Beautiful spaces begin with thoughtful planning.",
-  /** Photos that flash in the small frame during the intro, in order. None of
-   *  them appears further down the page. */
-  cycle: [img("walnut-island-kitchen"), img("sectional-living-room"), img("iron-bed-bedroom")],
   // The hero still is the film's poster (content/media.ts); this describes it.
   image: {
     // The Pl. 01 kitchen (Solana Beach).
