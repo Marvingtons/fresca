@@ -333,36 +333,41 @@ export const promises = {
   ] as PromiseRow[],
 };
 
-// ───────── approach (pinned horizontal)
+// ───────── approach (pinned scenes)
 
-/** Line drawing shown above each approach panel (see components/ApproachDrawing.tsx). */
+/** The drawing traced from each approach photo (components/approachScenes.ts). */
 export type ApproachDrawingKind = "plan" | "elevation" | "ceiling";
 
 export const approach = {
   eyebrow: "(04) Approach",
   heading: ["Plan the space,", "then make it beautiful."],
   /**
-   * One photo per card, 4:5, in its own slot above the drawing. Plan and Light
-   * reuse studio wall plates (Pl. 04, Pl. 06); Design is the lantern kitchen
-   * (Pl. 05), as Karen asked in round 3. `focus` is the object-position.
+   * One photo per scene, cropped to the 3:2 stage, with its drawing traced from
+   * that crop (components/approachScenes.ts): change `focus` and the drawing
+   * no longer registers. Plan and Light reuse studio wall plates (Pl. 04,
+   * Pl. 06); Design is the lantern kitchen (Pl. 05), as Karen asked in round 3.
+   * `caption` repeats the plate's title and city.
    */
   panels: [
     {
       title: "Plan",
       text: "I start with how you move through the house: where you cook, gather and put things down. The floor plan comes before any finish.",
-      photo: { src: img("two-story-living-room"), alt: "Two-story living room in Carmel Valley with tall windows, a linen sectional and wood armchairs", focus: "50% 50%" },
+      photo: { src: img("two-story-living-room"), alt: "Two-story living room in Carmel Valley with tall windows, a linen sectional and wood armchairs", focus: "50% 80%" },
+      caption: { title: "Two-Story Living Room", city: "Carmel Valley" },
       drawing: "plan" as ApproachDrawingKind,
     },
     {
       title: "Design",
       text: "Cabinetry, stone, tile and paint are chosen together on one board, so every surface agrees with the one beside it.",
-      photo: { src: img("lantern-pendant-kitchen-wide"), alt: "Kitchen with a brass cage pendant over a black island, white shaker cabinets and a geometric tile backsplash", focus: "40% 50%" },
+      photo: { src: img("lantern-pendant-kitchen-wide"), alt: "Kitchen with a brass cage pendant over a black island, white shaker cabinets and a geometric tile backsplash", focus: "50% 30%" },
+      caption: { title: "Kitchen with Lantern Pendant", city: "[PLACEHOLDER: location]" },
       drawing: "elevation" as ApproachDrawingKind,
     },
     {
       title: "Light",
       text: "Each fixture is placed on a ceiling plan with the room’s daylight in mind, so the space works at noon and at night.",
       photo: { src: img("stenciled-ceiling-guest-bath"), alt: "Guest bathroom in Solana Beach with a star-stenciled ceiling, a walk-in shower in vertical white tile, an oak vanity and black fixtures", focus: "50% 0%" },
+      caption: { title: "Guest Bath with Stenciled Ceiling", city: "Solana Beach" },
       drawing: "ceiling" as ApproachDrawingKind,
     },
   ],

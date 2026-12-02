@@ -2,248 +2,474 @@
 
 import { useRef } from "react";
 import { approach } from "@/content/site";
-import { useMotion } from "@/lib/gsap";
-import { MOTION } from "@/lib/motion";
-import ApproachDrawing from "./ApproachDrawing";
+import { useMotion, type Motion } from "@/lib/gsap";
+import ApproachDrawing, { wallPath } from "./ApproachDrawing";
+import { SCENES, VIEW_W, feet } from "./approachScenes";
+import { isPlaceholder, SHOW_PLACEHOLDERS } from "@/lib/placeholders";
+import Copy from "./Copy";
 import Photo from "./Photo";
 
-/** Every animation here eases behind the scroll by this much (the one-off drawings excepted). */
+/** Everything scrubbed eases behind the scroll by this much. */
 const SCRUB = 1.2;
-/**
- * Titles and paragraphs travel at this fraction of the drawings' speed once
- * their card has passed the viewport centre (aligned until then, so text never
- * runs ahead of its card). 0.92 read as misalignment at 1440, hence 0.96.
- */
-const TEXT_SPEED = 0.96;
-/** The ruler reads 0′ to this many feet across the cards' travel. */
-const FEET = 16;
-/** A drawing draws when its card's left edge crosses this fraction of the viewport width. */
-const DRAW_AT = 0.6;
+/** Scroll, in viewport heights: the headline alone, then each scene. Total pin 5.5. */
+const BEAT0 = 0.7;
+const SCENE = 1.6;
+const TOTAL = BEAT0 + 3 * SCENE;
+/** A scene's own length in seconds: real time on small screens, stretched to SCENE on scroll. */
+const T = 5;
+/** The photo's corner radius, which the outer wall follows. */
+const RADIUS = 10;
+/** Line weight and label size on screen, whatever the stage's size. */
+const STROKE_PX = 1.5;
+const LABEL_PX = 13;
+
+const PINNED = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
+const STACKED = "(max-width: 1023px) and (prefers-reduced-motion: no-preference)";
+
+/** cubic-bezier(0.22, 0.61, 0.36, 1), the one easing for timed parts. */
+const EASE = bezier(0.22, 0.61, 0.36, 1);
+function bezier(x1: number, y1: number, x2: number, y2: number) {
+  const f = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  return (x: number) => {
+    if (x <= 0 || x >= 1) return x;
+    let lo = 0;
+    let hi = 1;
+    let t = x;
+    for (let i = 0; i < 20; i++) {
+      t = (lo + hi) / 2;
+      if (f(x1, x2, t) < x) lo = t;
+      else hi = t;
+    }
+    return f(y1, y2, t);
+  };
+}
+
+/** Runs in the HTML before the section paints: motion layouts only with JavaScript and without reduced motion. */
+const FLAG = `try{if(matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('ap-motion')}catch(e){}`;
+
+type Kind = keyof typeof SCENES;
 
 /**
- * Beats, as fractions of the pin's scroll distance. The section's height in
- * app/globals.css is sized so the travel (TRAVEL_FROM to 1) moves the cards
- * about 1px per pixel scrolled: keep APPROACH_PIN there equal to 1 / (1 - TRAVEL_FROM).
+ * One scene's sequence (percentages of the scene, of T seconds):
+ *    0-8   title rises from its mask, the number fades in            (pinned only)
+ *    8-45  the drawing constructs itself under a terracotta crosshair
+ *   45-60  the step's own beat
+ *   60-80  the photo rises behind the lines, which go 90% with a navy shadow
+ *   80-90  lines fade group by group, walls last; paragraph and caption up
+ *   90-100 hold, the photo pushing to 1.03
  */
-const GRID = [0, 0.2]; // grid lines draw in
-const DOCK = [0.2, 0.35]; // headline scales down to the docked line
-const LABEL_OUT = [0.28, 0.35]; // the (04) label fades as the docked line arrives
-const TRAVEL_FROM = 0.3; // cards start in from the right edge
-const EXIT = [0.9, 1]; // cards slow to a stop, the navy lightens 4% toward ivory
+function buildScene({ gsap }: Motion, scene: HTMLElement, kind: Kind, pinned: boolean, veil?: HTMLElement) {
+  const q = <E extends Element = SVGGraphicsElement>(sel: string) => Array.from(scene.querySelectorAll<E>(sel));
+  const one = <E extends Element = SVGGraphicsElement>(sel: string) => scene.querySelector<E>(sel)!;
+  const frame = one<HTMLElement>(".ap-frame");
+  const svg = one<SVGSVGElement>(".ap-live");
+  const wall = one<SVGPathElement>(".ap-wall");
+  const shadow = one(".ap-shadow");
+  const group = (name: string) => one<SVGGElement>(`[data-g="${name}"]`);
+  const cross = one<HTMLElement>(".ap-cross");
+  const pen = one<HTMLElement>(".ap-pen");
+  const lead = scene.querySelector<SVGCircleElement>(".ap-lead");
+  const at = (pct: number) => (pct / 100) * T;
+  const ease = EASE;
+
+  // Sizes follow the stage: strokes and labels stay the same on screen, the wall keeps the photo's radius.
+  let k = 1;
+  const measure = () => {
+    k = frame.clientWidth / VIEW_W || 1;
+    svg.style.setProperty("--sw", String(STROKE_PX / k));
+    svg.style.setProperty("--fs", String(LABEL_PX / k));
+    const d = wallPath(RADIUS / k, STROKE_PX / k / 2);
+    wall.setAttribute("d", d);
+    one(".ap-wall-sh").setAttribute("d", d);
+    shadow.setAttribute("transform", `translate(0 ${1 / k})`);
+  };
+  measure();
+
+  // ── 8 to 45%: the drawing, built at its natural pace, then fitted to its window.
+  type Segment = { el: SVGGeometryElement; t0: number; t1: number; len?: number };
+  const segments: Segment[] = [];
+  const draw = gsap.timeline({ defaults: { ease: "none" } });
+  const DRAW = 0.24;
+  const STEP = 0.06;
+  const stroke = (el: SVGGeometryElement, t: number, dur: number) => {
+    draw.fromTo(el, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: dur, ease }, t);
+    segments.push({ el, t0: t, t1: t + dur });
+  };
+
+  draw.fromTo([cross, pen], { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0);
+  stroke(wall, 0.05, 0.6);
+  let cursor = 0.75;
+
+  for (const name of ["openings", "fixtures", "furniture"]) {
+    const els = Array.from(group(name).querySelectorAll<SVGGeometryElement>(".ap-ln[pathLength], .ap-mk"));
+    if (!els.length) continue;
+    els.forEach((el, i) => {
+      const t = cursor + i * STEP;
+      const [ox, oy] = (el.dataset.o ?? "0 0").split(" ").map(Number);
+      stroke(el, t, DRAW);
+      // The stroke runs 4% past its end and settles back.
+      const target = el.classList.contains("ap-mk") ? el.closest("g")!.querySelector(".ap-dash")! : el;
+      draw.fromTo(target, { scale: 1, svgOrigin: `${ox} ${oy}` }, { scale: 1.04, duration: DRAW * 0.85 }, t).to(target, { scale: 1, duration: 0.14, ease }, t + DRAW * 0.85);
+      // Registration ticks at its corners, 200ms.
+      const idx = el.dataset.ticks ?? target.getAttribute("data-ticks");
+      const tk = idx != null ? svg.querySelector(`[data-ticks-for="${name}"] [data-for="${idx}"]`) : null;
+      if (tk) draw.fromTo(tk, { opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: true }, t + DRAW).to(tk, { opacity: 0, duration: 0.01 }, t + DRAW + 0.2);
+    });
+    cursor += (els.length - 1) * STEP + DRAW + 0.08;
+  }
+
+  // Dimensions: out from the centre, end ticks snap on, the measurement counts up.
+  q<SVGGElement>(".ap-dim").forEach((dim, i) => {
+    const t = cursor + i * 0.1;
+    const halves = Array.from(dim.querySelectorAll<SVGGeometryElement>(".ap-dm"));
+    halves.forEach((h) => stroke(h, t, 0.26));
+    dim.querySelectorAll<SVGGraphicsElement>(".ap-de").forEach((end) => {
+      draw.fromTo(end, { opacity: 0, scale: 0, svgOrigin: end.dataset.o }, { opacity: 1, scale: 1, duration: 0.05, ease }, t + 0.26);
+    });
+    const val = dim.querySelector<SVGTextElement>(".ap-val")!;
+    const inches = Number(val.dataset.inches);
+    const n = { v: 0 };
+    draw.fromTo(val, { opacity: 0 }, { opacity: 1, duration: 0.04 }, t);
+    draw.fromTo(n, { v: 0 }, { v: inches, duration: 0.32, ease, onUpdate: () => (val.textContent = feet(n.v)) }, t);
+  });
+  cursor += q(".ap-dim").length ? 0.1 * (q(".ap-dim").length - 1) + 0.34 : 0;
+
+  // Labels type on, 25ms a letter: the only letter stagger on the site.
+  q<SVGTextElement>(".ap-lines .ap-lbl").forEach((label, i) => {
+    draw.fromTo(label.querySelectorAll("tspan"), { fillOpacity: 0 }, { fillOpacity: 1, duration: 0.001, stagger: 0.025 }, cursor + i * 0.08);
+  });
+  cursor += 0.08 * (q(".ap-lines .ap-lbl").length - 1) + 0.025 * Math.max(...q(".ap-lines .ap-lbl").map((l) => l.textContent!.length), 1);
+  draw.to([cross, pen], { opacity: 0, duration: 0.15 }, cursor);
+
+  // ── 45 to 60%: the step's beat, fitted to its window.
+  const beat = gsap.timeline({ defaults: { ease: "none" } });
+  let walk: Segment | null = null;
+  if (kind === "plan") {
+    const mk = one<SVGPathElement>(".ap-walk-mk");
+    beat.fromTo(mk, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, ease }, 0);
+    beat.fromTo(lead, { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0).to(lead, { opacity: 0, duration: 0.1 }, 1.05);
+    walk = { el: mk, t0: 0, t1: 1 };
+  }
+  if (kind === "elevation") {
+    q<HTMLElement>(".ap-swatch").forEach((sw, i) => {
+      const t = i * 0.22;
+      beat.fromTo(sw, { opacity: 0, y: -48, scale: 1 }, { opacity: 1, y: 4, duration: 0.2, ease }, t).to(sw, { y: 0, duration: 0.1, ease }, t + 0.2);
+    });
+    const all = q<HTMLElement>(".ap-swatch");
+    beat.to(all, { scale: 0.5, duration: 0.22, ease }, 0.98).to(q(".ap-swatch-img"), { opacity: 0, duration: 0.18 }, 1.04);
+  }
+  if (kind === "ceiling") {
+    q<SVGGElement>(".ap-light").forEach((light, i) => {
+      const t = i * 0.36;
+      const c = light.querySelector<SVGCircleElement>(".ap-throw")!;
+      const origin = `${c.getAttribute("cx")} ${c.getAttribute("cy")}`;
+      beat.fromTo(light.querySelector(".ap-on"), { opacity: 0 }, { opacity: 1, duration: 0.06 }, t);
+      beat.fromTo(c, { scale: 0, opacity: 1, svgOrigin: origin }, { scale: 1, duration: 0.3, ease }, t);
+      beat.fromTo(q(".ap-glow")[i], { scale: 0, opacity: 0, svgOrigin: origin }, { scale: 1, opacity: 1, duration: 0.3, ease }, t);
+      if (veil) beat.fromTo(veil, { opacity: i * 0.03 }, { opacity: (i + 1) * 0.03, duration: 0.3, immediateRender: false }, t);
+    });
+  }
+
+  // ── The scene.
+  const tl = gsap.timeline({ defaults: { ease: "none" }, paused: !pinned });
+  if (pinned) {
+    tl.fromTo(one(".ap-title-in"), { y: 0, yPercent: 110 }, { y: 0, yPercent: 0, duration: at(8), ease }, 0);
+    tl.fromTo(one(".ap-num"), { opacity: 0 }, { opacity: 1, duration: at(6) }, at(1));
+  }
+  tl.add(draw.duration(at(37)), at(8));
+  if (beat.duration()) tl.add(beat.duration(at(15)), at(45));
+
+  // 60 to 80%: the photo rises from the bottom edge behind the lines and settles.
+  const photo = one<HTMLElement>(".ap-photo");
+  const img = one<HTMLImageElement>(".ap-photo img");
+  const clip = (top: number) => `inset(${top}% 0% 0% 0% round ${RADIUS}px)`;
+  tl.fromTo(photo, { clipPath: clip(100) }, { clipPath: clip(0), duration: at(20), ease }, at(60));
+  tl.fromTo(img, { scale: 1.12 }, { scale: 1, duration: at(20), ease }, at(60)).to(img, { scale: 1.03, duration: at(20) }, at(80));
+  tl.fromTo(one(".ap-lines"), { opacity: 1 }, { opacity: 0.9, duration: at(4) }, at(60));
+  tl.fromTo(shadow, { opacity: 0 }, { opacity: 1, duration: at(4) }, at(60));
+
+  // 80 to 90%: lines out in reverse order, walls last; paragraph and caption in.
+  const order = ["special", "labels", "dimensions", "furniture", "fixtures", "openings", "walls"];
+  order.forEach((name, i) => {
+    const shade = svg.querySelector(`[data-sg="${name}"]`);
+    tl.to(shade ? [group(name), shade] : group(name), { opacity: 0, duration: at(3) }, at(80) + i * at(1.15));
+  });
+  const extras = [...q(".ap-glows"), ...q(".ap-swatches")];
+  if (extras.length) tl.to(extras, { opacity: 0, duration: at(3) }, at(80));
+  if (pinned) tl.fromTo(one(".ap-para"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: at(10), ease }, at(80));
+  tl.fromTo(one(".ap-cap"), { opacity: 0 }, { opacity: 1, duration: at(8), ease }, at(82));
+  // Light: the room comes up to full brightness at the end, the one filter on the site.
+  if (kind === "ceiling") tl.fromTo(img, { filter: "brightness(0.85)" }, { filter: "brightness(1)", duration: at(10), ease }, at(86));
+  tl.set({}, {}, T);
+
+  // The pen: crosshair and dot ride the end of whichever line is drawing.
+  const [crossV, crossH] = Array.from(cross.children) as HTMLElement[];
+  const cx = gsap.quickSetter(crossV, "x", "px");
+  const cy = gsap.quickSetter(crossH, "y", "px");
+  const px = gsap.quickSetter(pen, "x", "px");
+  const py = gsap.quickSetter(pen, "y", "px");
+  const lx = lead ? gsap.quickSetter(lead, "x") : null;
+  const ly = lead ? gsap.quickSetter(lead, "y") : null;
+  const lengths = new Map<Element, number>();
+  const pointOn = (s: Segment, t: number) => {
+    const p = Math.min(Math.max((t - s.t0) / (s.t1 - s.t0), 0), 1);
+    let len = lengths.get(s.el);
+    if (len === undefined) lengths.set(s.el, (len = s.el.getTotalLength()));
+    return s.el.getPointAtLength(ease(p) * len);
+  };
+  let last: Segment | null = null;
+  let lastP = -1;
+  const follow = () => {
+    const t = draw.time();
+    let seg: Segment | null = null;
+    for (const s of segments) if (s.t0 <= t) seg = s;
+    if (seg) {
+      const p = Math.min((t - seg.t0) / (seg.t1 - seg.t0), 1);
+      if (seg !== last || p !== lastP) {
+        const pt = pointOn(seg, t);
+        cx(pt.x * k);
+        cy(pt.y * k);
+        px(pt.x * k);
+        py(pt.y * k);
+        last = seg;
+        lastP = p;
+      }
+    }
+    if (walk && lx && ly) {
+      const pt = pointOn(walk, beat.time());
+      lx(pt.x);
+      ly(pt.y);
+    }
+  };
+  // On a timer the scene's own updates drive it; held, the section's ticker does (see below).
+  if (!pinned) tl.eventCallback("onUpdate", follow);
+  follow();
+
+  const remeasure = () => {
+    measure();
+    lastP = -1;
+    follow();
+  };
+  return { tl, remeasure, follow };
+}
 
 /**
- * (04) Approach. With motion the section holds one screen (CSS sticky, so
- * engaging and releasing the hold shifts nothing) while one scrubbed timeline
- * plays through it:
- *   1. the grid lines draw in: verticals from the top, horizontals from the left;
- *   2. the two-line headline scales into a 28px docked line, top left;
- *   3. the cards travel left, drawings at full speed and their text a little
- *      slower; a crosshair rides the scroll position behind them and the ruler
- *      reads the distance under the viewport centre;
- *   4. the cards ease to a stop with the last one centred.
- * Each drawing draws once, on a timer, when its card crosses DRAW_AT.
- * Without motion nothing pins: headline, then the three cards in a column,
- * drawings complete (app/globals.css).
+ * (04) Approach.
  *
- * Performance: transforms and opacity only, will-change on what moves, no
- * filters. ScrollTrigger refreshes itself 200ms after a resize stops, and
- * everything is reverted on unmount (useMotion's context and matchMedia).
+ * 1024px and up, with motion: the section holds one screen (CSS sticky in a
+ * tall wrapper, so engaging and releasing shifts nothing) for 5.5 screens of
+ * scroll, one scrubbed timeline throughout. Beat 0 is the headline alone; it
+ * fades and the one-line version fades in, docked in the 72px top row between
+ * the label and the scene counter. Then the three scenes (Plan, Design,
+ * Light), 1.6 screens each, handing off 24px left to 24px right.
+ *
+ * Under 1024px, with motion: no hold. Title, paragraph, stage, and each stage
+ * plays its scene once, on a 5 second timer, when 30% of it is in view.
+ *
+ * Reduced motion and no JavaScript: no hold, no drawing; each step shows its
+ * photo and caption, and the drawing small and finished beside the paragraph.
+ *
+ * Performance: transforms, opacity, clip-path and stroke-dashoffset only (plus
+ * the Light photo's brightness). Everything is reverted on unmount.
  */
 export default function Approach() {
   const root = useRef<HTMLElement>(null);
 
   useMotion(
-    ({ gsap, ScrollTrigger }) => {
+    (m) => {
+      const { gsap, ScrollTrigger } = m;
       const mm = gsap.matchMedia();
+      const html = document.documentElement;
+      // Keep the CSS flag in step if the reduced-motion setting changes while the page is open.
+      const rm = window.matchMedia("(prefers-reduced-motion: no-preference)");
+      const sync = () => html.classList.toggle("ap-motion", rm.matches);
+      rm.addEventListener("change", sync);
 
-      mm.add(MOTION, () => {
+      mm.add(PINNED, () => {
         const section = root.current!;
-        const q = gsap.utils.selector(section);
-        const one = (sel: string) => q(sel)[0] as HTMLElement;
-        const track = one(".ap-track");
-        const ruler = one(".ap-ruler");
-        const readout = one(".ap-read-val");
-        const headline = one(".ap-headline");
-        const dockAt = one(".ap-dock");
-        const [line1, line2] = q(".ap-headline .rv-line-mask") as HTMLElement[];
-        const cards = q("[data-card]") as HTMLElement[];
-        const last = cards[cards.length - 1];
-        const rulerLabels = q(".ap-ruler span") as HTMLElement[];
+        const one = <E extends Element = HTMLElement>(sel: string) => section.querySelector<E>(sel)!;
+        const scenes = Array.from(section.querySelectorAll<HTMLElement>(".ap-scene"));
+        const veil = one(".ap-veil");
+        const counter = one(".ap-count-n");
+        const built = scenes.map((el, i) => buildScene(m, el, approach.panels[i].drawing, true, veil));
+        const remeasure = () => built.forEach((b) => b.remeasure());
+        ScrollTrigger.addEventListener("refreshInit", remeasure);
 
-        // Measured on every refresh, from layout boxes (offset*), which transforms never change.
-        let width = 0;
-        let startX = 0;
-        let endX = 0;
-        let foot = 1;
-        let centres: number[] = [];
-        let lefts: number[] = [];
-        const measure = () => {
-          width = section.clientWidth;
-          startX = width; // first card just off the right edge
-          endX = width / 2 - (last.offsetLeft + last.offsetWidth / 2); // last card centred
-          foot = (startX - endX) / FEET;
-          lefts = cards.map((c) => c.offsetLeft);
-          centres = cards.map((c) => c.offsetLeft + c.offsetWidth / 2);
-          // Ruler: 0′ under the centre at the start, a tick every inch and every foot.
-          ruler.style.setProperty("--ft", `${foot}px`);
-          rulerLabels.forEach((label, i) => (label.style.left = `${i * foot}px`));
-        };
-        measure();
-        ScrollTrigger.addEventListener("refreshInit", measure);
+        // The hold. CSS sticky does it until this runs, but Safari 27 will not stick
+        // under body's overflow-x: hidden. From here the panel is held by a transform
+        // that follows the scroll inside the same tall wrapper: no layout changes
+        // (a fixed-position pin registered as two full-screen layout shifts), and
+        // Lenis scrolls and updates ScrollTrigger in the same frame, so it never lags.
+        const panel = one(".ap");
+        gsap.set(panel, { position: "relative" });
+        const holdY = gsap.quickSetter(panel, "y", "px");
+        const hold = (self: ScrollTrigger) => holdY(Math.min(Math.max(self.scroll() - self.start, 0), self.end - self.start));
+        ScrollTrigger.create({ trigger: section, start: "top top", end: "bottom bottom", onUpdate: hold, onToggle: hold, onRefresh: hold });
 
-        // The docked headline, from untransformed boxes in .ap's coordinates.
-        const headTop = () => headline.offsetTop - headline.offsetHeight / 2; // .ap-headline is centred with translate -50%
-        const dockScale = () => parseFloat(getComputedStyle(dockAt).fontSize) / parseFloat(getComputedStyle(line1).fontSize);
-
-        // Card text and the crosshair follow the track. Per-frame setters, no tweens.
-        const textSetters = cards.map((card) => (q(`[data-card="${card.dataset.card}"] .ap-text`) as HTMLElement[]).map((el) => gsap.quickSetter(el, "x", "px")));
-        const rulerX = gsap.quickSetter(ruler, "x", "px");
-        const crossX = gsap.quickSetter(one(".ap-cross"), "x", "px");
-        let reading = "";
-        let hidden = -1;
-
-        const follow = () => {
-          const x = gsap.getProperty(track, "x") as number;
-          const travelled = Math.min(Math.max(startX - x, 0), startX - endX);
-          const centre = width / 2;
-          cards.forEach((card, i) => {
-            const offset = (1 - TEXT_SPEED) * Math.max(centre - (centres[i] + x), 0);
-            textSetters[i].forEach((set) => set(offset));
-            if (!card.classList.contains("drawn") && lefts[i] + x < width * DRAW_AT) card.classList.add("drawn");
-          });
-          crossX(width * (0.1 + (0.8 * travelled) / (startX - endX || 1)));
-          rulerX(x - startX);
-          // Readout in feet and inches; the ruler's own number under it steps aside.
-          const inches = Math.round((travelled / foot) * 12);
-          const text = `${Math.floor(inches / 12)}′ ${inches % 12}″`;
-          if (text !== reading) readout.textContent = reading = text;
-          const near = Math.round(travelled / foot);
-          const next = Math.abs(travelled / foot - near) < 0.5 ? near : -1;
-          if (next !== hidden) {
-            rulerLabels[hidden]?.style.removeProperty("opacity");
-            if (rulerLabels[next]) rulerLabels[next].style.opacity = "0";
-            hidden = next;
-          }
-        };
-
-        const span = (range: number[]) => range[1] - range[0];
-        // Cards travel linearly, then ease out over the last 10% with no jump in
-        // speed: power1.out starts at twice its average, so the eased stretch
-        // covers half of what the linear speed would.
-        const linear = EXIT[0] - TRAVEL_FROM;
-        const midX = () => startX - (startX - endX) * (linear / (linear + span(EXIT) / 2));
-
-        const tl = gsap.timeline({
+        const master = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: section, start: "top top", end: "bottom bottom", scrub: SCRUB, invalidateOnRefresh: true },
-          onUpdate: follow,
+          // No invalidateOnRefresh: no value here depends on layout, and the site refreshes on every
+          // late image load (components/SmoothScroll.tsx), which would re-record every tween.
+          scrollTrigger: { trigger: section, start: "top top", end: "bottom bottom", scrub: SCRUB },
         });
-        tl.fromTo(".ap-grid-v", { scaleY: 0 }, { scaleY: 1, duration: span(GRID) }, GRID[0])
-          .fromTo(".ap-grid-h", { scaleX: 0 }, { scaleX: 1, duration: span(GRID) }, GRID[0])
-          .fromTo(
-            line1,
-            { x: 0, y: 0, scale: 1 },
-            { x: () => dockAt.offsetLeft - headline.offsetLeft - line1.offsetLeft, y: () => dockAt.offsetTop - headTop() - line1.offsetTop, scale: dockScale, duration: span(DOCK), ease: "power2.inOut" },
-            DOCK[0],
-          )
-          .fromTo(
-            line2,
-            { x: 0, y: 0, scale: 1 },
-            {
-              // After line 1 at its docked width, one word space along.
-              x: () => dockAt.offsetLeft + line1.offsetWidth * dockScale() + parseFloat(getComputedStyle(dockAt).fontSize) * 0.24 - headline.offsetLeft - line2.offsetLeft,
-              y: () => dockAt.offsetTop - headTop() - line2.offsetTop,
-              scale: dockScale,
-              duration: span(DOCK),
-              ease: "power2.inOut",
-            },
-            DOCK[0],
-          )
-          .fromTo(".ap-label", { opacity: 1 }, { opacity: 0, duration: span(LABEL_OUT), immediateRender: false }, LABEL_OUT[0])
-          .fromTo([".ap-ruler", ".ap-read", ".ap-cross"], { opacity: 0 }, { opacity: 1, duration: span(DOCK) }, DOCK[0])
-          .fromTo(track, { x: () => startX }, { x: midX, duration: linear }, TRAVEL_FROM)
-          .to(track, { x: () => endX, duration: span(EXIT), ease: "power1.out" }, EXIT[0])
-          .fromTo(".ap-exit", { opacity: 0 }, { opacity: 0.04, duration: span(EXIT) }, EXIT[0]);
 
-        // Before the hold: the headline rises into its masks and the label fades
-        // in as the section scrolls up to the top, scrubbed like the rest.
-        gsap
-          .timeline({ scrollTrigger: { trigger: section, start: "top 85%", end: "top top", scrub: SCRUB } })
-          .fromTo(".ap-headline .rv-line", { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.15, ease: "power2.out" }, 0)
-          .fromTo(".ap-label", { opacity: 0 }, { opacity: 1, ease: "none" }, 0);
+        // Scene counter and pens, from the timeline's time on each tick. Not from its
+        // callbacks: ScrollTrigger renders a first jump into the hold (a reload mid-page)
+        // without them, which left both stale until the next scroll.
+        let shown = 0;
+        let last = -1;
+        const tick = () => {
+          const t = master.time();
+          if (t === last) return;
+          last = t;
+          const i = Math.min(2, Math.max(0, Math.floor((t - BEAT0 - SCENE * 0.05) / SCENE)));
+          if (i !== shown) counter.textContent = String((shown = i) + 1).padStart(2, "0");
+          built.forEach((b) => b.follow());
+        };
+        gsap.ticker.add(tick);
 
-        follow();
+        // Beat 0: the headline alone, then out before the docked line comes in.
+        master
+          .fromTo(".ap-headline", { opacity: 1, y: 0 }, { opacity: 0, y: -24, duration: 0.18, ease: EASE }, 0.3)
+          .fromTo([".ap-dock", ".ap-label", ".ap-count"], { opacity: 0 }, { opacity: 1, duration: 0.14, ease: EASE }, 0.5);
+        // The progress line follows the hold.
+        master.fromTo(".ap-progress i", { scaleX: 0 }, { scaleX: 1, duration: TOTAL }, 0);
+
+        scenes.forEach((scene, i) => {
+          const start = BEAT0 + i * SCENE;
+          const handoff = SCENE * 0.1;
+          // In from 24px right: the first as beat 0 ends, the rest over their own first 10%
+          // (while the title rises), as the one before leaves 24px left after its hold.
+          master.fromTo(scene, { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: i ? handoff : 0.12, ease: EASE }, i ? start : start - 0.12);
+          master.add(built[i].tl.duration(SCENE), start);
+          if (i < scenes.length - 1) master.to(scene, { opacity: 0, x: -24, duration: handoff, ease: EASE }, start + SCENE);
+        });
+        master.set({}, {}, TOTAL);
+
         return () => {
-          ScrollTrigger.removeEventListener("refreshInit", measure);
-          cards.forEach((card) => card.classList.remove("drawn"));
-          gsap.set([ruler, readout, ...q(".ap-text"), ...rulerLabels], { clearProps: "all" });
+          gsap.ticker.remove(tick);
+          ScrollTrigger.removeEventListener("refreshInit", remeasure);
+          counter.textContent = "01";
         };
       });
 
-      return () => mm.revert();
+      mm.add(STACKED, () => {
+        const section = root.current!;
+        const scenes = Array.from(section.querySelectorAll<HTMLElement>(".ap-scene"));
+        const built = scenes.map((el, i) => buildScene(m, el, approach.panels[i].drawing, false));
+        const remeasure = () => built.forEach((b) => b.remeasure());
+        ScrollTrigger.addEventListener("refreshInit", remeasure);
+        scenes.forEach((el, i) => {
+          const { tl } = built[i];
+          ScrollTrigger.create({
+            trigger: el.querySelector(".ap-frame"),
+            start: "30% bottom",
+            once: true,
+            onEnter: () => tl.play(),
+          });
+        });
+        return () => ScrollTrigger.removeEventListener("refreshInit", remeasure);
+      });
+
+      return () => {
+        rm.removeEventListener("change", sync);
+        mm.revert();
+      };
     },
     { scope: root },
   );
 
   return (
     <section ref={root} id="approach" aria-label="My approach" className="ap-wrap text-ground">
-      <div className="blueprint ap relative overflow-hidden px-6 py-24 md:px-12">
-        {/* Drawn grid: verticals extend from the top, horizontals from the left. */}
-        <div className="ap-grid ap-grid-v" aria-hidden="true" />
-        <div className="ap-grid ap-grid-h" aria-hidden="true" />
-        {/* Ivory veil for the exit: the navy lightens 4% toward the next section. */}
-        <div className="ap-exit" aria-hidden="true" />
+      <script dangerouslySetInnerHTML={{ __html: FLAG }} />
+      <div className="blueprint ap">
+        <div className="ap-grid" aria-hidden="true" />
+        {/* Lightens the navy 3% per fixture in the Light scene. */}
+        <div className="ap-veil" aria-hidden="true" />
 
-        <hgroup>
+        <div className="ap-top">
           <h2 className="ap-label cap text-on-dark">{approach.eyebrow}</h2>
-          <p className="ap-headline font-cormorant text-[clamp(34px,7vw,112px)] font-medium leading-[.95]">
-            <span className="rv-line-mask">
-              <span className="rv-line">{approach.heading[0]}</span>
-            </span>{" "}
-            <span className="rv-line-mask">
-              <span className="rv-line">
-                <em>{approach.heading[1]}</em>
-              </span>
-            </span>
+          <p className="ap-dock font-cormorant" aria-hidden="true">
+            {approach.heading[0]} <em>{approach.heading[1]}</em>
           </p>
-        </hgroup>
-        {/* Where the headline docks. Its font size is the docked size. */}
-        <span className="ap-dock" aria-hidden="true" />
-
-        <div className="ap-stage">
-          {/* Drafting-table cursor behind the cards (z-index -1), riding the scroll position. */}
-          <div className="ap-cross" aria-hidden="true" />
-          <div className="ap-track">
-            {approach.panels.map((panel, i) => (
-              <article key={panel.title} data-card={i} className="ap-card">
-                <div className="ap-text flex items-baseline gap-4">
-                  <span className="font-cormorant text-[20px] font-medium italic leading-none text-terracotta">{String(i + 1).padStart(2, "0")}</span>
-                  <h3 className="font-cormorant text-[40px] font-medium leading-none">{panel.title}</h3>
-                </div>
-                <div className="ap-photo">
-                  <Photo src={panel.photo.src} alt={panel.photo.alt} sizes="(min-width: 861px) 220px, min(420px, 90vw)" box={4 / 5} style={{ objectPosition: panel.photo.focus }} />
-                </div>
-                <div className="ap-box">
-                  <ApproachDrawing kind={panel.drawing} />
-                </div>
-                <div className="ap-text">
-                  <p className="mt-4 max-w-[34ch] font-outfit text-[15px] font-light leading-[1.6] text-ground/80">{panel.text}</p>
-                  <div className="mt-5 h-px bg-ground/20" />
-                </div>
-              </article>
-            ))}
-          </div>
+          <p className="ap-count cap text-on-dark" aria-hidden="true">
+            <span className="ap-count-n">01</span> / {String(approach.panels.length).padStart(2, "0")}
+          </p>
         </div>
 
-        {/* Measurement ruler: travels with the cards; the readout stays at the centre. 768px and up. */}
-        <div className="ap-ruler" aria-hidden="true">
-          {Array.from({ length: FEET + 1 }, (_, i) => (
-            <span key={i}>{i}′</span>
+        <p className="ap-headline font-cormorant font-medium">
+          <span>{approach.heading[0]}</span> <em>{approach.heading[1]}</em>
+        </p>
+
+        <div className="ap-scenes">
+          {approach.panels.map((panel, i) => (
+            <article key={panel.title} className="ap-scene" data-kind={panel.drawing}>
+              <div className="ap-text">
+                <span className="ap-num font-cormorant italic">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="ap-title font-cormorant font-medium">
+                  <span className="ap-title-in">{panel.title}</span>
+                </h3>
+                <div className="ap-body">
+                  <p className="ap-para font-outfit font-light">{panel.text}</p>
+                  <div className="ap-fig">
+                    <ApproachDrawing kind={panel.drawing} still />
+                  </div>
+                </div>
+              </div>
+              <figure className="ap-stage">
+                <div className="ap-frame">
+                  <div className="ap-photo">
+                    <Photo
+                      src={panel.photo.src}
+                      alt={panel.photo.alt}
+                      sizes="(min-width: 1024px) min(56vw, 108vh), calc(100vw - 48px)"
+                      box={3 / 2}
+                      style={{ objectPosition: panel.photo.focus }}
+                    />
+                  </div>
+                  <ApproachDrawing kind={panel.drawing} />
+                  {panel.drawing === "elevation" && (
+                    <div className="ap-swatches" aria-hidden="true">
+                      {SCENES.elevation.swatches!.map((s) => (
+                        <span
+                          key={s.name}
+                          className="ap-swatch"
+                          style={{ left: `${(s.at[0] / 600) * 100}%`, top: `${(s.at[1] / 400) * 100}%` }}
+                        >
+                          <span
+                            className="ap-swatch-img"
+                            style={{
+                              backgroundImage: `url(${panel.photo.src.replace(/\.jpg$/, "-768.webp")})`,
+                              // Six times the swatch's width, centred on the sampled point.
+                              backgroundPosition: `${((s.from[0] * 6 - 0.5) / 5) * 100}% ${((s.from[1] * 4.5 - 0.5) / 3.5) * 100}%`,
+                            }}
+                          />
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="ap-cross" aria-hidden="true">
+                    <i />
+                    <i />
+                  </div>
+                  <div className="ap-pen" aria-hidden="true" />
+                </div>
+                <figcaption className="ap-cap cap">
+                  {panel.caption.title}
+                  {/* A city still owed shows as its marker in development and drops out, comma and all, in production. */}
+                  {(!isPlaceholder(panel.caption.city) || SHOW_PLACEHOLDERS) && (
+                    <>
+                      , <Copy text={panel.caption.city} />
+                    </>
+                  )}
+                </figcaption>
+              </figure>
+            </article>
           ))}
         </div>
-        <div className="ap-read" aria-hidden="true">
+
+        <div className="ap-progress" aria-hidden="true">
           <i />
-          <span className="ap-read-val">0′ 0″</span>
         </div>
       </div>
     </section>

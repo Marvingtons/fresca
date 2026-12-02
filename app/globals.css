@@ -242,97 +242,120 @@ html:not(.intro) .hero-cycle {
     grid-column: 1;
   }
 }
-/* ───────── (04) approach: navy ground, drawn grid, three cards. Layout and
-   beats are described in components/Approach.tsx. */
+/* ───────── (04) approach: navy ground, static grid, three scenes. Beats and
+   layouts are described in components/Approach.tsx.
+   Default (reduced motion, no JavaScript): stacked steps, each with its photo,
+   caption and the drawing small and finished beside the paragraph.
+   html.ap-motion (set by the section's inline script): the live drawing over
+   the photo; held and scrubbed from 1024px, on a timer below. */
 .blueprint {
   background-color: var(--accent);
 }
-/* Its own stacking context, so the grid, crosshair and exit veil (z-index -1)
-   sit over the navy and under everything else in either layout. */
 .ap {
+  --ap-line: var(--ground);
+  --ap-acc: #b5593a;
+  --ap-radius: 10px;
+  position: relative;
   isolation: isolate;
+  overflow: hidden;
+  padding: 96px 24px;
 }
 .ap-grid,
-.ap-exit {
+.ap-veil {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
 }
-/* Bone at 8% every 120px, 4% every 24px. One layer per direction, so each can
-   draw in along its own axis with a transform. */
-.ap-grid-v {
-  background-image: linear-gradient(90deg, rgba(244, 242, 235, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(244, 242, 235, 0.04) 1px, transparent 1px);
-  background-size: 120px 100%, 24px 100%;
-  background-position: -1px 0;
-  transform-origin: 50% 0;
+/* Bone at 5% every 120px. Static. */
+.ap-grid {
+  background-image: linear-gradient(rgba(244, 242, 235, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 242, 235, 0.05) 1px, transparent 1px);
+  background-size: 120px 120px;
+  background-position: -1px -1px;
 }
-.ap-grid-h {
-  background-image: linear-gradient(rgba(244, 242, 235, 0.08) 1px, transparent 1px),
-    linear-gradient(rgba(244, 242, 235, 0.04) 1px, transparent 1px);
-  background-size: 100% 120px, 100% 24px;
-  background-position: 0 -1px;
-  transform-origin: 0 50%;
-}
-.ap-exit {
+/* Lightens the navy 3% per fixture in the Light scene. */
+.ap-veil {
   background: var(--ground);
   opacity: 0;
 }
-/* A 200px crosshair, 1px lines, bone at 15%. */
-.ap-cross {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  z-index: -1;
-  width: 200px;
-  height: 200px;
-  margin: -100px 0 0 -100px;
-  pointer-events: none;
-  background: linear-gradient(rgba(244, 242, 235, 0.15), rgba(244, 242, 235, 0.15)) center / 1px 100% no-repeat,
-    linear-gradient(rgba(244, 242, 235, 0.15), rgba(244, 242, 235, 0.15)) center / 100% 1px no-repeat;
-}
 
-/* Stacked layout: the default, and all there is under reduced motion. */
-.ap-headline {
-  margin: 28px 0 56px;
-}
-.ap-headline .rv-line-mask {
-  width: fit-content;
-  white-space: nowrap;
-  transform-origin: 0 0;
-}
 .ap-dock,
-.ap-ruler,
-.ap-read,
+.ap-count,
+.ap-progress,
+.ap-live,
+.ap-swatches,
 .ap-cross,
-.ap-exit {
+.ap-pen {
   display: none;
 }
-.ap-track {
+.ap-headline {
+  margin: 28px 0 64px;
+  font-size: clamp(44px, 7vw, 112px);
+  line-height: 0.95;
+}
+.ap-headline > * {
+  display: block;
+}
+.ap-scenes {
   display: flex;
   flex-direction: column;
-  gap: 48px;
+  gap: 80px;
 }
-.ap-card {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 420px;
+.ap-num {
+  display: block;
+  font-size: 22px;
+  line-height: 1;
+  color: rgba(244, 242, 235, 0.7);
 }
-/* The card's photo: 4:5, in its own slot between the title and the drawing. */
-.ap-photo {
-  position: relative;
+/* The title's mask. */
+.ap-title {
   overflow: hidden;
-  aspect-ratio: 4 / 5;
-  width: 100%;
+  margin-top: 6px;
+  padding-bottom: 0.06em;
+  font-size: clamp(72px, 9vw, 168px);
+  line-height: 0.92;
+}
+.ap-title-in {
+  display: block;
+}
+.ap-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px 28px;
   margin-top: 20px;
 }
-/* The drawing's 3:2 box. The drawings are 9:5, centred inside it. */
-.ap-box {
-  aspect-ratio: 3 / 2;
+.ap-para {
+  max-width: 30ch;
+  font-size: clamp(16px, 1.25vw, 21px);
+  line-height: 1.6;
+  color: rgba(244, 242, 235, 0.85);
+}
+.ap-fig {
+  flex: none;
+  width: 132px;
+  margin-top: 6px;
+}
+.ap-stage {
+  position: relative;
+  margin: 32px 0 0;
+}
+/* One 3:2 frame: the photo and the drawing share it exactly. */
+.ap-frame {
+  position: relative;
   width: 100%;
-  margin-top: 16px;
+  aspect-ratio: 3 / 2;
+}
+.ap-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--ap-radius);
+}
+.ap-cap {
+  margin-top: 14px;
+  color: rgba(244, 242, 235, 0.7);
 }
 .ap-draw {
   display: block;
@@ -340,221 +363,314 @@ html:not(.intro) .hero-cycle {
   height: 100%;
   overflow: visible;
 }
-/* Plotted strokes scale with the drawing (about 0.9 to 1.2px at the sizes
-   used): non-scaling strokes would make Chrome measure the dashes in screen
-   space, and a pathLength-1 dash would then stop short of the line's end. */
-.ap-draw .dw,
-.ap-draw .tk {
+.ap-still .ap-ln,
+.ap-still .ap-walk {
   fill: none;
-  stroke: var(--ground);
-  stroke-width: 1;
-}
-.ap-draw .fd {
-  fill: none;
-  stroke: rgba(244, 242, 235, 0.45);
-  stroke-width: 1;
+  stroke: var(--ap-line);
+  stroke-width: 1px;
   vector-effect: non-scaling-stroke;
-  stroke-dasharray: 3 4;
 }
-.ap-draw .dm,
-.ap-draw .tk {
-  stroke: #b5593a;
+.ap-still .ap-dash {
+  stroke-dasharray: 3 3;
 }
-.ap-draw text.lbl {
-  font-family: var(--mono);
-  font-size: 8.5px;
-  letter-spacing: 0.12em;
-  fill: rgba(244, 242, 235, 0.6);
+.ap-still .ap-acc,
+.ap-still .ap-walk {
+  stroke: var(--ap-acc);
+}
+.ap-still .ap-walk {
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+  stroke-width: 1.5px;
+}
+@media (min-width: 1024px) {
+  .ap {
+    padding: 128px 48px;
+  }
+  .ap-scene {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: center;
+  }
+  .ap-text {
+    grid-column: 1 / 5;
+  }
+  .ap-stage {
+    grid-column: 6 / 13;
+    justify-self: end;
+    width: min(100%, 108vh);
+    margin: 0;
+  }
 }
 
-/* Held layout: one screen tall, everything placed inside it. The track starts
-   off the right edge so nothing flashes before the script runs. */
-@media (prefers-reduced-motion: no-preference) {
-  /* The section is the scroll length; .ap sticks inside it for one screen.
-     Length = one screen + --pin x the cards' travel, where the travel is half
-     the viewport + two and a half cards + two gaps, and --pin is
-     1 / (1 - TRAVEL_FROM) in components/Approach.tsx. */
-  .ap-wrap {
-    --card: 320px;
-    --pin: 1.43;
-    height: calc(100svh + var(--pin) * (50vw + 2.5 * var(--card) + 96px));
+/* ───────── the live drawing (html.ap-motion, any width). Strokes and labels
+   are sized in user units from --sw and --fs, which the script sets so they
+   read 1.5px and 13px on screen whatever the stage's size. */
+.ap-motion .ap-fig {
+  display: none;
+}
+.ap-motion .ap-live,
+.ap-motion .ap-swatches,
+.ap-motion .ap-cross,
+.ap-motion .ap-pen {
+  display: block;
+}
+.ap-motion .ap-live,
+.ap-motion .ap-swatches,
+.ap-motion .ap-cross {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ap-motion .ap-photo {
+  clip-path: inset(100% 0% 0% 0% round var(--ap-radius));
+  will-change: clip-path;
+}
+.ap-motion .ap-photo img {
+  transform: scale(1.12);
+  will-change: transform;
+}
+.ap-motion .ap-cap {
+  opacity: 0;
+}
+.ap-live {
+  --sw: 1.5;
+  --fs: 13;
+}
+.ap-live .ap-ln {
+  fill: none;
+  stroke: var(--ap-line);
+  stroke-width: calc(var(--sw) * 1px);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+.ap-live .ap-acc {
+  stroke: var(--ap-acc);
+}
+.ap-live .ap-dash {
+  stroke-dasharray: 5 4;
+  stroke-dashoffset: 0;
+}
+/* Dimension end ticks snap on (scale and opacity), not drawn. */
+.ap-live .ap-de {
+  stroke-dasharray: none;
+  opacity: 0;
+}
+/* Masks that reveal dashed lines and the walking path, drawn like strokes. */
+.ap-live .ap-mk {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 10;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+.ap-live .ap-tk {
+  fill: none;
+  stroke: var(--ap-acc);
+  stroke-width: calc(var(--sw) * 1px);
+  opacity: 0;
+}
+.ap-live .ap-val,
+.ap-live .ap-lbl {
+  font-family: var(--outfit);
+  font-size: calc(var(--fs) * 1px);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+}
+.ap-live .ap-lbl {
+  fill: var(--ap-line);
+}
+.ap-live .ap-lbl tspan {
+  fill-opacity: 0;
+}
+.ap-live .ap-val {
+  fill: var(--ap-acc);
+  letter-spacing: 0.06em;
+  opacity: 0;
+}
+.ap-live .ap-walk {
+  fill: none;
+  stroke: var(--ap-acc);
+  stroke-width: calc(var(--sw) * 2px);
+  stroke-linecap: round;
+  stroke-dasharray: 0 0.022;
+}
+.ap-live .ap-lead {
+  fill: var(--ap-acc);
+  opacity: 0;
+}
+.ap-live .ap-throw {
+  fill: none;
+  stroke: var(--ap-line);
+  stroke-opacity: 0.6;
+  stroke-width: calc(var(--sw) * 1px);
+  stroke-dasharray: 3 4;
+  opacity: 0;
+}
+.ap-live .ap-on {
+  fill: var(--ap-line);
+  opacity: 0;
+}
+.ap-live .ap-glow {
+  opacity: 0;
+}
+/* The shadow copy: every line navy, finished, under the lines and 1px down. */
+.ap-live .ap-shadow {
+  opacity: 0;
+}
+.ap-live .ap-shadow path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: calc(var(--sw) * 1px);
+}
+.ap-live .ap-shadow .ap-dash {
+  stroke-dasharray: 5 4;
+}
+.ap-live .ap-shadow text {
+  fill: var(--accent);
+  opacity: 1;
+}
+/* Material swatches (Design): cropped from the photo, six times their width. */
+.ap-swatch {
+  position: absolute;
+  width: 9%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  overflow: hidden;
+  border: 1.5px solid var(--ap-line);
+  border-radius: 6px;
+  opacity: 0;
+}
+.ap-swatch-img {
+  position: absolute;
+  inset: 0;
+  background-size: 600% auto;
+  background-repeat: no-repeat;
+}
+/* The pen: terracotta hairlines across the whole stage, and a bright dot. */
+.ap-cross {
+  opacity: 0;
+}
+.ap-cross i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: var(--ap-acc);
+  will-change: transform;
+}
+.ap-cross i:first-child {
+  bottom: 0;
+  width: 1px;
+}
+.ap-cross i:last-child {
+  right: 0;
+  height: 1px;
+}
+.ap-pen {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ap-line);
+  box-shadow: 0 0 6px 1px rgba(244, 242, 235, 0.7);
+  opacity: 0;
+  will-change: transform;
+}
+
+/* ───────── held and scrubbed, 1024px and up: one screen held for 5.5 screens
+   of scroll (BEAT0 + 3 x SCENE in components/Approach.tsx). */
+@media (min-width: 1024px) {
+  .ap-motion .ap-wrap {
+    height: 650svh;
   }
-  .ap {
+  /* Sticky until the script holds it with a transform (components/Approach.tsx). */
+  .ap-motion .ap {
     position: sticky;
     top: 0;
     height: 100svh;
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-  .ap-cross,
-  .ap-exit {
-    display: block;
-  }
-  .ap-grid-v,
-  .ap-grid-h,
-  .ap-cross,
-  .ap-track,
-  .ap-text,
-  .ap-headline .rv-line-mask {
+    padding: 0;
     will-change: transform;
   }
-  .ap-exit {
-    will-change: opacity;
+  /* The site header (88px, fixed) stays over the section, so the 72px top row
+     sits under it and the scenes under that. */
+  .ap-motion .ap {
+    --ap-head: 88px;
   }
-  .ap-cross {
+  .ap-motion .ap-top {
+    position: absolute;
+    inset: var(--ap-head) 48px auto;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 72px;
+  }
+  .ap-motion .ap-label,
+  .ap-motion .ap-dock,
+  .ap-motion .ap-count {
     opacity: 0;
   }
-  .ap-label,
-  .ap-headline,
-  .ap-dock {
-    position: absolute;
-    left: 24px;
-  }
-  .ap-label {
-    top: 96px;
-  }
-  .ap-dock {
+  .ap-motion .ap-dock {
     display: block;
-    top: 126px;
-    font-size: min(28px, 5.1vw);
-  }
-  .ap-headline {
-    top: 50%;
-    margin: 0;
-    translate: 0 -50%;
-  }
-  .ap-stage {
-    position: absolute;
-    inset: 176px 0 24px;
-  }
-  .ap-track {
-    flex-direction: row;
-    height: 100%;
-    transform: translateX(100vw);
-  }
-  .ap-card {
-    flex: none;
-    width: var(--card);
-    height: 100%;
-  }
-  /* The photo takes whatever height the title, drawing and text leave, at 4:5. */
-  .ap-photo {
-    flex: 1 1 0;
-    min-height: 0;
-    width: auto;
-    max-width: 100%;
-    align-self: flex-start;
-    margin-top: 16px;
-  }
-  .ap-box {
-    flex: none;
-    max-height: min(216px, 24svh);
-  }
-
-  /* Approach drawings: plotted once when the card gains .drawn. Walls 700ms,
-     fixtures 500ms, dimension lines 400ms out from their ticks, then the labels
-     letter by letter over 300ms (each letter's delay is set inline). */
-  .ap-draw .dw {
-    stroke-dasharray: 1 1;
-    stroke-dashoffset: 1;
-  }
-  .ap-draw .wall {
-    transition: stroke-dashoffset 700ms cubic-bezier(0.6, 0, 0.2, 1);
-  }
-  .ap-draw .fx {
-    transition: stroke-dashoffset 500ms cubic-bezier(0.6, 0, 0.2, 1) 700ms;
-  }
-  .ap-draw .fd {
-    opacity: 0;
-    transition: opacity 500ms ease 700ms;
-  }
-  .ap-draw .tk {
-    opacity: 0;
-    transition: opacity 100ms linear 1200ms;
-  }
-  .ap-draw .dm {
-    transition: stroke-dashoffset 400ms cubic-bezier(0.2, 0.6, 0.2, 1) 1200ms;
-  }
-  .ap-draw .lbl tspan {
-    fill-opacity: 0;
-    transition: fill-opacity 80ms linear var(--d, 1600ms);
-  }
-  .drawn .ap-draw .dw {
-    stroke-dashoffset: 0;
-  }
-  .drawn .ap-draw .fd,
-  .drawn .ap-draw .tk {
-    opacity: 1;
-  }
-  .drawn .ap-draw .lbl tspan {
-    fill-opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
-  /* The ruler: bone at 25%, a tick every inch and a longer one every foot
-     (--ft is set from the travel, so the pin reads 0′ to 16′). It travels with
-     the cards; the readout and its 60% tick stay at the centre. */
-  .ap-ruler,
-  .ap-read {
-    display: block;
-    position: absolute;
-    left: 50%;
-    bottom: 26px;
-    height: 26px;
-    opacity: 0;
-  }
-  .ap-ruler {
-    --ft: 120px;
-    width: calc(var(--ft) * 32);
-    will-change: transform;
-    border-top: 1px solid rgba(244, 242, 235, 0.25);
-    background: repeating-linear-gradient(to right, rgba(244, 242, 235, 0.25) 0 1px, transparent 1px calc(var(--ft) / 12)) left top / 100% 5px no-repeat,
-      repeating-linear-gradient(to right, rgba(244, 242, 235, 0.25) 0 1px, transparent 1px var(--ft)) left top / 100% 10px no-repeat;
-  }
-  .ap-ruler span,
-  .ap-read-val {
-    position: absolute;
-    top: 13px;
-    translate: -50% 0;
-    font-family: var(--mono);
-    font-size: 10px;
+    font-size: clamp(20px, 1.7vw, 28px);
+    font-weight: 500;
     line-height: 1;
     white-space: nowrap;
-    color: rgba(244, 242, 235, 0.25);
   }
-  .ap-read i {
+  .ap-motion .ap-count {
+    display: block;
+    text-align: right;
+  }
+  .ap-motion .ap-headline {
     position: absolute;
+    inset: var(--ap-head) 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    text-align: center;
+    font-size: clamp(64px, 8vw, 150px);
+    will-change: transform, opacity;
+  }
+  .ap-motion .ap-scene {
+    position: absolute;
+    inset: calc(var(--ap-head) + 72px) 48px 56px;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .ap-motion .ap-num,
+  .ap-motion .ap-para {
+    opacity: 0;
+  }
+  .ap-motion .ap-title-in {
+    transform: translateY(110%);
+  }
+  .ap-motion .ap-cap {
+    position: absolute;
+    top: 100%;
     left: 0;
-    top: -1px;
-    width: 1px;
-    height: 12px;
-    background: rgba(244, 242, 235, 0.6);
   }
-  .ap-read-val {
-    left: 0;
-    color: rgba(244, 242, 235, 0.6);
-  }
-  .ap-stage {
-    bottom: 68px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
-  .ap-label,
-  .ap-headline,
-  .ap-dock {
+  .ap-motion .ap-progress {
+    display: block;
+    position: absolute;
     left: 48px;
+    right: 48px;
+    bottom: 28px;
+    height: 1px;
+    background: rgba(244, 242, 235, 0.2);
   }
-  .ap-label {
-    top: 120px;
-  }
-  .ap-dock {
-    top: 152px;
-  }
-  .ap-stage {
-    top: 208px;
-  }
-  .ap-wrap {
-    --card: 420px;
+  .ap-progress i {
+    display: block;
+    height: 100%;
+    background: var(--ground);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    will-change: transform;
   }
 }
 
