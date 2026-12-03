@@ -52,6 +52,22 @@ Medians of three runs. INP needs a real interaction, so Lighthouse navigation ru
 
 Image KB rises after (a) on purpose: the photos in cropped boxes now load files that are sharp after the crop (see Images).
 
+## Preloader "drawn, then gilded" (branch `preloader-gilded`, 2 December 2026)
+
+The photo-tile intro was replaced by the drawn logo preloader (components/Preloader.tsx). Same method as above: OpenNext preview, Lighthouse 13.6.0 mobile defaults, medians of three runs, main and the branch measured on the same machine the same day.
+
+| Mobile | main (`abe70d2`) | preloader-gilded |
+|---|---|---|
+| Score | 92 | 83 |
+| LCP (simulated) | 3389 ms | 4718 ms |
+| FCP | 914 ms | 1216 ms |
+| Speed Index | 1669 | 1730 |
+| TBT | 38 ms | 59 ms |
+| CLS | 0 | 0 |
+| Home First Load JS (gzip, all first-load chunks) | 126,740 B | 126,445 B |
+
+**LCP is now the hero headline, at about 4.1 s in a real (unthrottled) load. Accepted as the cost of the preloader.** The hero poster still loads first (preloaded, `fetchpriority=high`) and paints under the overlay from the first frame, but Chrome does not count an image that fills the whole viewport as an LCP candidate: with the hero at half height the poster becomes the LCP element at about 0.15 s. On main the LCP was the intro's small first frame, then the film. With the preloader the film and poster never register, so the LCP is the headline when it reveals at 4.08 s. Any design that holds the headline until then has an LCP of about 4 s in Chrome.
+
 ## LCP: why mobile stops at 92
 
 On a first visit the intro plays, so the LCP element is the intro's first frame (`walnut-island-kitchen`, preloaded, `fetchpriority=high`, AVIF 38 KB at Lighthouse's size). In the trace it paints at **about 0.1 s**: TTFB 32 ms, load delay 37 ms, load 10 ms, render delay 27 ms.
