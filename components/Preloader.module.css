@@ -5,7 +5,7 @@
      full     steps 1 to 5 draw from the first paint
      short    the finished logo, static (later loads in the session)
      reduced  the finished logo, static, then a plain fade
-   .root[data-stage] (set by PreloaderRun.tsx):
+   .root[data-stage] (set by preloaderController.ts):
      reveal   3.00s: the signature fades, the hero fades in inside the ring
      open     3.60s: the opening and the ring grow to the full screen
      fade     reduced motion: the overlay fades out
@@ -15,7 +15,9 @@
 .root {
   --lw: min(82vmin, 640px); /* logo width */
   --u: calc(var(--lw) / 580); /* px per SVG unit */
-  --r0: calc(var(--lw) * 0.333); /* inside of the ring: 193.1 of 580 units */
+  /* Inside of the ring: 193.1 of 580 units. Set in px from the logo's rendered
+     width by the controller, at start and on resize; this is the fallback. */
+  --r0: calc(var(--lw) * 0.333);
   --e: cubic-bezier(0.22, 0.61, 0.36, 1);
   --io: cubic-bezier(0.65, 0, 0.25, 1);
   --open: cubic-bezier(0.7, 0, 0.2, 1);
@@ -64,7 +66,7 @@
 /* ───────── base states (reference, lines 13 to 18) */
 .root :global(.draft) {
   stroke: #f3efe8;
-  /* 1 unit; 1.5px on screens under 600px wide (--dw, lib/intro.ts) */
+  /* 1 unit; 1.5px on screens under 600px wide (--dw, lib/intro.ts and the controller) */
   stroke-width: var(--dw, 1);
 }
 .root :global(.tip) {
@@ -109,17 +111,9 @@
   stroke-dashoffset: 1;
   opacity: 0.7;
 }
-.root :global(.tk) {
-  opacity: 0;
-}
 .root :global(.arm) {
   transform: rotate(60deg);
   opacity: 0;
-}
-.root :global(.gd) {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  opacity: 0.3;
 }
 .root :global(.ringwrap) {
   transform-box: view-box;
@@ -144,9 +138,6 @@
 :global(html[data-preloader="full"]) .root :global(.dc) {
   animation: global(pl-draw) 0.66s var(--io) 0.3s forwards, global(pl-out) 0.48s ease 2.16s forwards;
 }
-:global(html[data-preloader="full"]) .root :global(.tk) {
-  animation: global(pl-in6) 0.15s linear var(--d) forwards, global(pl-out) 0.36s ease 1.74s forwards;
-}
 /* 3 the brush chases the pencil */
 :global(html[data-preloader="full"]) .root :global(.sweep) {
   animation: global(pl-draw) 0.9s var(--e) 0.75s forwards;
@@ -154,10 +145,7 @@
 :global(html[data-preloader="full"]) .root :global(.sheen) {
   animation: global(pl-glint) 0.66s var(--io) 2.1s forwards;
 }
-/* 4 ruled, then written with a soft ink edge */
-:global(html[data-preloader="full"]) .root :global(.gd) {
-  animation: global(pl-draw) 0.3s var(--e) 1.29s forwards, global(pl-out) 0.42s ease 2.34s forwards;
-}
+/* 4 written with a soft ink edge */
 :global(html[data-preloader="full"]) .root :global(.inkF) {
   animation: global(pl-inkF) 0.36s var(--e) 1.53s forwards;
 }
@@ -169,8 +157,8 @@
 }
 
 /* ───────── short and reduced: the finished logo (the end of step 5) */
-:global(html[data-preloader="short"]) .root :global(:is(.cl, .cm, .dc, .tk, .arm, .gd)),
-:global(html[data-preloader="reduced"]) .root :global(:is(.cl, .cm, .dc, .tk, .arm, .gd)) {
+:global(html[data-preloader="short"]) .root :global(:is(.cl, .cm, .dc, .arm)),
+:global(html[data-preloader="reduced"]) .root :global(:is(.cl, .cm, .dc, .arm)) {
   opacity: 0;
 }
 :global(html[data-preloader="short"]) .root :global(.sweep),
@@ -212,14 +200,12 @@
 }
 
 /* ───────── 7 the opening grows to the full screen, the ring with it (3.60s).
-   Both scale by --sc (PreloaderRun.tsx: the viewport's half-diagonal over the
-   hole's radius) on the same easing and clock, so the hole stays inside the ring. */
-.root[data-stage="open"] .hole {
-  animation: global(pl-iris) calc(0.81s * var(--k, 1)) var(--open) forwards;
-}
-.root[data-stage="open"] :global(.ringwrap) {
-  animation: global(pl-grow) calc(0.81s * var(--k, 1)) var(--open) forwards;
-}
+   Both are scaled by the controller (preloaderController.ts) in one
+   requestAnimationFrame loop, transform only, from 1 to --sc on
+   cubic-bezier(.7,0,.2,1) over 0.81s, the ring fading over the last 40%.
+   One loop rather than two CSS animations: Safari runs the hole's animation (an
+   HTML element) on its compositor and the ring's (an SVG group) on the main
+   thread, about a frame apart, and the room showed outside the ring. */
 
 /* ───────── reduced motion: no drawing and no growing ring, a 300ms fade. */
 .root[data-stage="fade"] {
@@ -288,21 +274,5 @@
   }
   to {
     transform: rotate(420deg);
-  }
-}
-/* cssmodules-pure-ignore */
-@keyframes :global(pl-iris) {
-  to {
-    transform: scale(var(--sc, 8));
-  }
-}
-/* cssmodules-pure-ignore */
-@keyframes :global(pl-grow) {
-  60% {
-    opacity: 1;
-  }
-  to {
-    transform: scale(var(--sc, 8));
-    opacity: 0;
   }
 }

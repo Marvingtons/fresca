@@ -52,21 +52,25 @@ Medians of three runs. INP needs a real interaction, so Lighthouse navigation ru
 
 Image KB rises after (a) on purpose: the photos in cropped boxes now load files that are sharp after the crop (see Images).
 
-## Preloader "drawn, then gilded" (branch `preloader-gilded`, 2 December 2026)
+## Preloader "drawn, then gilded" (branch `release-1-1`, 3 December 2026)
 
-The photo-tile intro was replaced by the drawn logo preloader (components/Preloader.tsx). Same method as above: OpenNext preview, Lighthouse 13.6.0 mobile defaults, medians of three runs, main and the branch measured on the same machine the same day.
+The photo-tile intro was replaced by the drawn logo preloader (components/Preloader.tsx). Method as above: OpenNext preview (`wrangler dev`), Lighthouse 13.6.0 mobile defaults, three runs each, main and the branch measured on the same machine the same day.
 
-| Mobile | main (`abe70d2`) | preloader-gilded |
+| Mobile, runs 1 / 2 / 3 | main (`abe70d2`) | release-1-1 |
 |---|---|---|
-| Score | 92 | 83 |
-| LCP (simulated) | 3389 ms | 4718 ms |
-| FCP | 914 ms | 1216 ms |
-| Speed Index | 1669 | 1730 |
-| TBT | 38 ms | 59 ms |
+| Score | 92 / 92 / 92 | 80 / 83 / 85 |
+| LCP (simulated) | 3386 / 3385 / 3387 ms | 4673 / 4643 / 4356 ms |
+| FCP | 911 / 910 / 912 ms | 1212 / 1210 / 1215 ms |
+| Speed Index | 1801 / 1492 / 1495 | 2210 / 1651 / 1430 |
+| TBT | 20 / 11 / 11 ms | 187 / 12 / 19 ms |
 | CLS | 0 | 0 |
-| Home First Load JS (gzip, all first-load chunks) | 126,740 B | 126,445 B |
+| Home First Load JS (gzip, all first-load chunks) | 128,462 B | 128,273 B |
 
-**LCP is now the hero headline, at about 4.1 s in a real (unthrottled) load. Accepted as the cost of the preloader.** The hero poster still loads first (preloaded, `fetchpriority=high`) and paints under the overlay from the first frame, but Chrome does not count an image that fills the whole viewport as an LCP candidate: with the hero at half height the poster becomes the LCP element at about 0.15 s. On main the LCP was the intro's small first frame, then the film. With the preloader the film and poster never register, so the LCP is the headline when it reveals at 4.08 s. Any design that holds the headline until then has an LCP of about 4 s in Chrome.
+**LCP element.** On main it is the intro's first frame (`walnut-island-kitchen`, about 0.06 s), then the film. On the branch Chrome never counts the full-screen poster or film as an LCP candidate, so the LCP is the hero text when it reveals: Chrome's own LCP entries (PerformanceObserver, 412x823, unthrottled, three runs) are the headline at 4.17 s, then the tagline at **4.41 s**. Accepted on 2 December as the cost of the preloader (about 4.1 s then; the tagline now edges out the headline, which is still mid-reveal). Lighthouse cannot name the element: its trace ends at network quiet, about 1 to 2 s in, before the text reveals, so its LCP is simulated from an earlier event and is not the real paint time.
+
+**Film start and LCP.** The film is held on its first frame during the preloader. Seeking it back to 0 after the first frame invalidated Chrome's LCP for the whole load (no LCP entry at all), so it is paused where it is, which is 0.000 to 0.001 s in practice.
+
+**Workers build.** OpenNext bundles the server with esbuild's keepNames, which puts `__name(...)` calls into the preloader controller's source. Preloader.tsx defines a no-op `__name` in the inline script; without it the script throws on Cloudflare (not under `next start`) and the overlay waits for the 8 s fallback.
 
 ## LCP: why mobile stops at 92
 

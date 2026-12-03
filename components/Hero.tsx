@@ -47,7 +47,8 @@ export default function Hero() {
         const html = document.documentElement;
 
         // Hero parallax: the photo sinks while the text rises and fades. With the
-        // preloader it starts when the hero appears in the ring (3.00s).
+        // preloader it starts when the preloader completes (4.41s), after the
+        // ring focus has eased back.
         const parallax = ctx.add("parallax", () => {
           gsap.to(".hero-final", {
             yPercent: 14,
@@ -84,30 +85,27 @@ export default function Hero() {
             .to(header, { opacity: 1, duration: 0.8, ease: "power1.out" }, 0);
         });
         // Follows the preloader's signals on <html> (components/preloaderController.ts).
-        // GSAP loads after hydration, so it may already be past 3.00 or 3.60 here.
+        // GSAP loads after hydration, so it may already be past 3.60 here.
         let stage = 0;
         const step = ctx.add("step", (now?: boolean) => {
           const done = !introIsPlaying();
-          // 3.00s, the hero appears in the ring: the parallax may start.
-          if (stage < 1 && (done || html.hasAttribute("data-hero-settle"))) {
-            stage = 1;
-            parallax();
-          }
           // 3.60s, the opening grows: the reveals start 0.48s later (scaled for the short version).
-          if (stage < 2 && (done || html.getAttribute("data-preloader-stage") === "open")) {
-            stage = 2;
+          if (stage < 1 && (done || html.getAttribute("data-preloader-stage") === "open")) {
+            stage = 1;
             reveal(now ? 0 : 0.48 * (html.getAttribute("data-preloader") === "short" ? 0.8 : 1));
           }
-          // Complete (html.intro removed): unlock scrolling (SmoothScroll stops Lenis
-          // while html.intro is set) and recalculate triggers now everything has settled.
+          // Complete (html.intro removed): the parallax starts, scrolling unlocks
+          // (SmoothScroll stops Lenis while html.intro is set) and triggers are
+          // recalculated now everything has settled.
           if (done) {
             watch.disconnect();
+            parallax();
             start();
             ScrollTrigger.refresh();
           }
         });
         const watch = new MutationObserver(() => step());
-        watch.observe(html, { attributes: true, attributeFilter: ["class", "data-hero-settle", "data-preloader-stage"] });
+        watch.observe(html, { attributes: true, attributeFilter: ["class", "data-preloader-stage"] });
         step(true);
         return () => watch.disconnect();
       });
@@ -119,9 +117,11 @@ export default function Hero() {
   return (
     <section ref={root} id="top" className="relative h-svh min-h-[560px] overflow-hidden bg-ground">
       <div className="hero-media absolute inset-0 overflow-hidden">
-        {/* Poster (the film's first frame, and the LCP image) with the film over it. The
-            wrapper carries the slow settle after the preloader and the parallax, so both
-            layers move as one. The poster paints under the preloader from the first frame. */}
+        {/* Poster (the film's first frame, and the LCP image) with the film over it.
+            .hero-focus carries the ring focus during the preloader (globals.css) and
+            .hero-final the parallax, so both layers move as one. The poster paints
+            under the preloader from the first frame. */}
+        <div className="hero-focus absolute inset-0">
         <div className="hero-final absolute inset-0 scale-[1.06]">
           <picture>
             <source srcSet={heroFilm.poster.avif} type="image/avif" />
@@ -139,6 +139,7 @@ export default function Hero() {
             />
           </picture>
           <HeroFilm ready={posterLoaded} />
+        </div>
         </div>
         {/* Clear over the top 45% so the upper photo stays bright; darkens toward the type. */}
         <div className="hero-shade absolute inset-0 bg-[linear-gradient(to_bottom,rgba(20,18,16,0)_45%,rgba(20,18,16,.72)_100%)]" />

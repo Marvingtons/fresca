@@ -3,6 +3,7 @@
 // components/preloaderLogo.ts. Paths are copied as they are; nothing is redrawn.
 // Changes made on the way:
 //  - dark version only: the light ring (.rL) and its gradient are dropped
+//  - no quarter marks (.tk) and no guide lines (.gd)
 //  - ids get a "pl-" prefix so they can't clash with the rest of the page
 //  - ring strokes get vector-effect: non-scaling-stroke, with their widths
 //    given in CSS pixels (width x the logo's px per SVG unit, --u), so the line
@@ -27,6 +28,12 @@ for (let m; (m = tag.exec(svg)); ) {
   }
 }
 svg = svg.slice(0, i) + svg.slice(end);
+
+// Left out on purpose, to keep the first second calm: the four quarter marks
+// on the circle (.tk) and the two ruled guide lines under the signature (.gd).
+const before = svg.length;
+svg = svg.replace(/<path class="(tk|gd)"[^>]*\/>/g, "");
+if (svg.length === before) throw new Error("no .tk / .gd paths found");
 
 // Prefix ids.
 for (const id of ["rm", "pm", "sm", "soft", "mF", "mR", "bd"]) {

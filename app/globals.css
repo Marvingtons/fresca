@@ -97,7 +97,7 @@ html.lenis body {
 
 /* ───────── preloader: html.intro and data-preloader are set before first paint
    by the <head> script (lib/intro.ts) on the home page, and removed when the
-   preloader completes (components/PreloaderRun.tsx). Without them everything
+   preloader completes (components/preloaderController.ts). Without them everything
    renders final. Scrolling is locked while it runs. */
 html.intro {
   overflow: hidden;
@@ -200,6 +200,13 @@ html.intro:not([data-preloader-stage="open"]) .site-header,
 html.intro:not([data-preloader-stage="open"]) .hero-content {
   visibility: hidden;
 }
+/* After 3.60s the hero text stays hidden until its reveal starts (Hero.tsx sets
+   visibility inline at 4.08s), so on a slow connection, where GSAP has not
+   loaded yet, no part of the masked headline shows. Without the reveal it
+   appears when the preloader completes. */
+html.intro:not([data-preloader="reduced"]) .hero-content {
+  visibility: hidden;
+}
 /* Start states for their reveals (components/Hero.tsx, from 4.08s). Reduced
    motion has no reveals: they appear as the preloader fades. */
 html.intro:not([data-preloader="reduced"]) .site-header {
@@ -212,20 +219,29 @@ html.intro:not([data-preloader="reduced"]) .hero-fade {
   opacity: 0;
   transform: translateY(14px);
 }
+/* The scrim (the gradient that keeps the headline readable) waits for the
+   opening: inside the ring the room is at full brightness. It fades in as the
+   opening grows (3.60s) and is finished before the headline reveal (4.08s). */
 html.intro:not([data-preloader="reduced"]) .hero-shade {
   opacity: 0;
 }
 html.intro[data-preloader-stage="open"]:not([data-preloader="reduced"]) .hero-shade {
-  animation: hero-in calc(0.6s * var(--k, 1)) ease calc(0.18s * var(--k, 1)) both;
+  animation: hero-in calc(0.45s * var(--k, 1)) cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
-/* The hero photo's slow settle, from 3.00s (data-hero-settle). The `scale`
-   property, so it composes with the parallax's transform instead of fighting it.
-   The poster itself is never hidden: it is the LCP image. */
-html.intro:not([data-preloader="reduced"]) .hero-final {
-  scale: 1.14;
+/* Ring focus (hero.ringFocus in content/site.ts). From 3.00s the hero media
+   (poster and film together) is moved so the focus point sits at the centre
+   of the ring, at 1.2x; --hx and --hy are set by the preloader's controller.
+   From 3.60s it eases back to no transform on the opening's curve. The poster
+   itself is never hidden: it is the LCP image. */
+.hero-focus {
+  transform-origin: 50% 50%;
 }
-html[data-hero-settle] .hero-final {
-  animation: hero-settle calc(1.92s * var(--k, 1)) cubic-bezier(0.22, 0.61, 0.36, 1) both;
+html[data-hero-focus] .hero-focus {
+  transform: translate(var(--hx, 0px), var(--hy, 0px)) scale(1.2);
+}
+html[data-hero-focus][data-preloader-stage="open"] .hero-focus {
+  transform: none;
+  transition: transform calc(0.81s * var(--k, 1)) cubic-bezier(0.7, 0, 0.2, 1);
 }
 @keyframes hero-in {
   from {
@@ -233,14 +249,6 @@ html[data-hero-settle] .hero-final {
   }
   to {
     opacity: 1;
-  }
-}
-@keyframes hero-settle {
-  from {
-    scale: 1.14;
-  }
-  to {
-    scale: 1;
   }
 }
 

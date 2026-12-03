@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { heroFilm, type FilmSource } from "@/content/media";
+import { introIsPlaying } from "@/lib/intro";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type Connection = { saveData?: boolean; effectiveType?: string };
@@ -10,7 +11,15 @@ type Connection = { saveData?: boolean; effectiveType?: string };
  * The hero film, layered over the poster. It has no sources until `ready` (the
  * poster, the LCP image, has loaded), so it never competes with it for bandwidth.
  * The preloader uses no network, so the film loads while it plays.
- * It stays invisible until its first "playing" event, so the poster is never
+ *
+ * While the preloader runs (html.intro) the film is held on its first frame:
+ * once it can play it is started, paused at once and sought to 0, then faded in
+ * over the poster (the two frames match). It plays from 0 when the preloader
+ * completes (4.41s, or the end of the short version's opening), so its first
+ * cut (1.04s in) lands after the headline reveal. If it is not ready by then,
+ * the poster stays and the film fades in and plays whenever it is ready.
+ *
+ * It stays invisible until it has a frame to show, so the poster is never
  * replaced by a black frame. Reduced motion or Save-Data: never requested.
  */
 export default function HeroFilm({ ready }: { ready: boolean }) {
@@ -31,16 +40,38 @@ export default function HeroFilm({ ready }: { ready: boolean }) {
       video.append(source);
     }
 
+    const html = document.documentElement;
+    let held = introIsPlaying(); // until the preloader completes
+    let primed = false; // the first frame is decoded and shown
     let onScreen = true;
     let blocked = false; // autoplay refused (Low Power Mode etc.): keep the poster
     const play = () => {
-      if (blocked) return;
+      if (blocked || (held && primed)) return;
       video.play().catch((error: DOMException) => {
         if (error.name === "NotAllowedError") blocked = true;
       });
     };
     const sync = () => (onScreen && !document.hidden ? play() : video.pause());
     const reveal = () => video.classList.remove("opacity-0");
+
+    // The first "playing" event: a frame is decoded. Held: pause, back to 0,
+    // and fade in once the seek has landed. Otherwise fade in and keep playing.
+    const onPlaying = () => {
+      video.removeEventListener("playing", onPlaying);
+      primed = true;
+      if (!held) return reveal();
+      video.pause();
+      reveal();
+    };
+    // The preloader's complete signal (html.intro removed): play from 0.
+    const watch = new MutationObserver(() => {
+      if (!held || introIsPlaying()) return;
+      held = false;
+      watch.disconnect();
+      if (primed && !video.paused) return;
+      sync();
+    });
+    if (held) watch.observe(html, { attributes: true, attributeFilter: ["class"] });
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -50,7 +81,7 @@ export default function HeroFilm({ ready }: { ready: boolean }) {
       { threshold: 0 },
     );
     observer.observe(video.closest("section") ?? video);
-    video.addEventListener("playing", reveal, { once: true });
+    video.addEventListener("playing", onPlaying);
     document.addEventListener("visibilitychange", sync);
 
     video.muted = true; // the property, not just the attribute, is what allows autoplay
@@ -59,7 +90,9 @@ export default function HeroFilm({ ready }: { ready: boolean }) {
 
     return () => {
       observer.disconnect();
-      video.removeEventListener("playing", reveal);
+      watch.disconnect();
+      video.removeEventListener("playing", onPlaying);
+      video.removeEventListener("seeked", reveal);
       document.removeEventListener("visibilitychange", sync);
       video.pause();
     };
