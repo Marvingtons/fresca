@@ -120,3 +120,7 @@ Also for Karen:
 - Worker version `2a83f6f4-7e35-466f-be09-8f2ffb7544ce`, from merge commit `5abc391`.
 - Live checks: `/` and `/privacy` 200, `/nope` 404, `www` 301 to the apex (path kept). About screenshotted live at 1440 and 390. Contact form not re-tested.
 - Just after the deploy a few requests still got the old page, which links a stylesheet the new deploy had removed (404, so the page loaded unstyled). It cleared by itself; 60 of 60 later requests were current.
+
+## Unreleased (not deployed)
+
+**Known Next 15.5 behaviour: the favicon link appears twice.** On `/` and `/privacy` the built HTML has `<link rel="icon" href="/favicon.ico">` twice (manifest, `icon.svg` and `apple-icon.png` once each). Next 15.5.29 resolves the root `app/` icon files again for the `@ld` parallel route's page and only removes `favicon.ico` from the first two metadata entries, so the third keeps it. The 404, which renders no `@ld` slot, has it once. Accepted: both tags point to the same file. Next also labels it `sizes="16x16"`, read from the first image in the .ico (it holds 16, 32 and 48). Kept as `app/favicon.ico` on purpose; renaming it to `app/icon.ico` would remove the duplicate but leave `/favicon.ico` a 404.
