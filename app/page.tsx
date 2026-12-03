@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import FAQ from "@/components/FAQ";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
+import NavLockup from "@/components/NavLockup";
 import Navigation from "@/components/Navigation";
 import Preloader from "@/components/Preloader";
 import ProjectShowcase from "@/components/ProjectShowcase";
@@ -18,7 +19,7 @@ export default function Home() {
   return (
     <>
       <Preloader />
-      <Navigation />
+      <Navigation logo={<NavLockup />} />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
         <StudioWall />

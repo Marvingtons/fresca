@@ -79,8 +79,6 @@ export const site = {
   email: "frescainteriordesign@gmail.com",
   instagram: { handle: "fresca.interior.design", href: "https://www.instagram.com/fresca.interior.design/" },
   legalName: "Fresca Interior Design, LLC",
-  /** The typeset wordmark in the header (components/Lockup.tsx). */
-  lockup: ["Fresca", "Interior Design"] as const,
 };
 
 /** Karen's service list, as in the page description. */
@@ -119,7 +117,8 @@ export const footerLinks = [
   { href: "#faq", label: "FAQ" },
 ];
 
-// `short` replaces the label in the header under 640px.
+// `short` replaces the label in the header under 768px (from 600px the one-line
+// logo would otherwise meet the full label).
 export const cta = { href: "#contact", label: "Book a consultation", short: "Enquire" };
 
 // ───────── hero

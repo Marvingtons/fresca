@@ -72,6 +72,8 @@ The photo-tile intro was replaced by the drawn logo preloader (components/Preloa
 
 **Poster matched to the film (3 December 2026).** The poster is now `fresca-hero-poster-v3.*`: the same grade, then one tone curve per channel that brings it to the film's first frame (scripts/match-poster-to-film.mjs, applied by scripts/grade-images.mjs). In Chrome the mean difference per channel, poster minus film, went from about R -17, G -11, B -7 to under 2.2 levels on every channel, for every poster format against every film file (webm 1080, mp4 1080, mp4 720), full frame and inside the ring. Sizes: AVIF 78,403 to 73,870 B, WebP 89,990 to 84,594 B, JPEG 146,344 to 141,949 B. The v2 files further down this page are historical.
 
+**Header lockup (Part B).** The two inline SVG lockups (one line and stacked, about 42 KB of paths each) add about 19 KB to the home page HTML with brotli at Cloudflare's default level (the page goes from about 36 KB to 55 KB; main is 25 KB). Brotli absorbs the App Router payload's second copy and the script paths the two share; gzip cannot (132 KB). The paths are kept exactly as supplied.
+
 **Workers build.** OpenNext bundles the server with esbuild's keepNames, which puts `__name(...)` calls into the preloader controller's source. Preloader.tsx defines a no-op `__name` in the inline script; without it the script throws on Cloudflare (not under `next start`) and the overlay waits for the 8 s fallback.
 
 ## LCP: why mobile stops at 92
