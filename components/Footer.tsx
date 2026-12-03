@@ -2,6 +2,7 @@ import Link from "next/link";
 import { contact, footerLinks, privacy, site } from "@/content/site";
 import ContactForm from "./ContactForm";
 import Copy from "./Copy";
+import { ModalorCredit } from "./ModalorCredit";
 import Reveal from "./Reveal";
 import { FooterMotion } from "./SectionMotion";
 
@@ -36,7 +37,7 @@ export default function Footer() {
         <ContactForm />
       </div>
 
-      <div className="mt-24 flex flex-wrap justify-between gap-6 border-t border-ground/[.16] py-6 text-sm text-on-dark">
+      <div className="mt-24 flex flex-wrap items-baseline justify-between gap-6 border-t border-ground/[.16] py-6 text-sm text-on-dark">
         <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-1">
           {footerLinks.map((l) => (
             <a key={l.href} href={l.href} className={link}>
@@ -60,9 +61,14 @@ export default function Footer() {
           </a>
         </span>
         {/* Year at render time; suppress the warning if the build year differs. */}
-        <span suppressHydrationWarning>
-          © {new Date().getFullYear()} {site.legalName} · <span className="whitespace-nowrap">{site.location}</span>
+        {/* inline-flex and 44px, like the links beside it. */}
+        <span className="inline-flex min-h-[44px] items-center">
+          <span suppressHydrationWarning>
+            © {new Date().getFullYear()} {site.legalName} · <span className="whitespace-nowrap">{site.location}</span>
+          </span>
         </span>
+        {/* Agency credit: text only (the footer is typographic; the wordmark below is the client's mark). */}
+        <ModalorCredit mark={false} className="whitespace-nowrap" />
       </div>
 
       <p aria-hidden="true" className="f-word mt-5 translate-y-[12%] text-center font-serif text-[27vw] italic leading-[.78] tracking-[-.02em]">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, site } from "@/content/site";
+import PageFooter from "@/components/PageFooter";
 import { pageMetadata } from "@/lib/metadata";
 
 // No canonical or og:url (this page has no address of its own). Next adds the
@@ -23,6 +24,7 @@ export default function NotFound() {
           {notFound.home}
         </Link>
       </main>
+      <PageFooter />
     </>
   );
 }

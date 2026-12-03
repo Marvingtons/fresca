@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { privacy, site } from "@/content/site";
+import PageFooter from "@/components/PageFooter";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({ title: privacy.title, description: privacy.description, path: privacy.link.href });
@@ -31,14 +32,9 @@ export default function PrivacyPage() {
               ))}
             </section>
           ))}
-          <p className="mt-12 border-t border-line pt-6 text-sm text-muted">
-            {site.legalName} · {site.location} ·{" "}
-            <a href={`mailto:${site.email}`} className="underline">
-              {site.email}
-            </a>
-          </p>
         </div>
       </main>
+      <PageFooter />
     </>
   );
 }
