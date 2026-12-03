@@ -281,6 +281,30 @@ html[data-hero-focus][data-preloader-stage="open"] .hero-focus {
   transform: none;
   transition: transform calc(0.81s * var(--k, 1)) cubic-bezier(0.7, 0, 0.2, 1);
 }
+/* Brush underline under the headline's last word (Hero.tsx, HERO_UNDERLINE).
+   The word's width plus 4% each side, 0.11em tall. Its top is measured from
+   the word's baseline, which in this inline-block (Cormorant Garamond,
+   line-height .95) sits 0.7909em from the top. "fresh" has a descender (the
+   italic f, to 0.275em), so the stroke sits 0.2em below the baseline rather
+   than 0.14em. It stays inside the line's mask (which ends at 1.17em). Absolute,
+   so it reserves no space. During the preloader it is clipped until the
+   headline has revealed; then Hero.tsx opens the clip from the left. */
+.hero-lastword {
+  position: relative;
+  display: inline-block;
+}
+.hero-underline {
+  position: absolute;
+  left: -4%;
+  width: 108%;
+  top: calc(0.7909em + 0.2em);
+  height: 0.11em;
+  overflow: visible;
+  pointer-events: none;
+}
+html.intro:not([data-preloader="reduced"]) .hero-underline {
+  clip-path: inset(0 100% 0 0);
+}
 @keyframes hero-in {
   from {
     opacity: 0;

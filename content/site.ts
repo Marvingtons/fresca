@@ -123,6 +123,11 @@ export const cta = { href: "#contact", label: "Book a consultation", short: "Enq
 
 // ───────── hero
 
+/** The gold brush stroke that draws under the last word of the hero headline
+ *  as the preloader's ring fades (components/Hero.tsx). false: no underline,
+ *  and the headline's markup is as it was without it. */
+export const HERO_UNDERLINE = true;
+
 export const hero = {
   // No longer shown in the hero (which shows site.location under the tagline);
   // still used by the OG image (scripts/make-og-image.mjs) and llms.txt.
