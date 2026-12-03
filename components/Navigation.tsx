@@ -78,8 +78,18 @@ export default function Navigation() {
     setCurrent(currentSection());
     setPointed(null);
     setOpen(true);
+    // Locking scroll removes a classic scrollbar (Safari, Firefox and Chrome with a
+    // mouse on macOS, and Windows), which would widen the page and the fixed header
+    // and move their centred content. --sbw holds its width while locked: the page
+    // gets it as padding, the header and the menu add it to their right padding.
+    // 0 with overlay scrollbars. Measured before stop(): Lenis's stopped state
+    // already hides the scrollbar.
+    const html = document.documentElement;
+    const sbw = window.innerWidth - html.clientWidth;
+    html.style.setProperty("--sbw", `${sbw}px`);
+    html.style.paddingRight = sbw ? `${sbw}px` : "";
     stop();
-    document.documentElement.style.overflow = "hidden";
+    html.style.overflow = "hidden";
   };
 
   // Runs synchronously from a link click, so scrolling is unlocked before the
@@ -87,7 +97,10 @@ export default function Navigation() {
   const closeMenu = useCallback(
     (returnFocus: boolean) => {
       setOpen(false);
-      document.documentElement.style.overflow = "";
+      const html = document.documentElement;
+      html.style.overflow = "";
+      html.style.paddingRight = "";
+      html.style.removeProperty("--sbw");
       start();
       if (returnFocus) headerRef.current?.querySelector<HTMLElement>(".menu")?.focus();
     },
@@ -132,7 +145,7 @@ export default function Navigation() {
     <>
       <header
         ref={headerRef}
-        className={`site-header fixed inset-x-0 top-0 z-[var(--z-header)] grid h-[72px] grid-cols-[1fr_auto_1fr] items-center px-6 transition-colors duration-200 motion-reduce:transition-none md:h-[88px] md:px-12 ${
+        className={`site-header fixed inset-x-0 top-0 z-[var(--z-header)] grid h-[72px] grid-cols-[1fr_auto_1fr] items-center pl-6 pr-[calc(1.5rem+var(--sbw,0px))] transition-colors duration-200 motion-reduce:transition-none md:h-[88px] md:pl-12 md:pr-[calc(3rem+var(--sbw,0px))] ${
           ink ? "text-[#2A2521]" : "text-white"
         }`}
       >
@@ -214,7 +227,7 @@ export default function Navigation() {
         aria-label="Menu"
         inert={!open}
         data-open={open}
-        className="menu-panel fixed inset-0 z-[var(--z-menu)] grid grid-rows-[72px_minmax(0,1fr)_72px] bg-[#F3EFE8] font-outfit text-[#2A2521] md:grid-rows-[88px_minmax(0,1fr)_72px]"
+        className="menu-panel fixed inset-0 z-[var(--z-menu)] grid pr-[var(--sbw,0px)] grid-rows-[72px_minmax(0,1fr)_72px] bg-[#F3EFE8] font-outfit text-[#2A2521] md:grid-rows-[88px_minmax(0,1fr)_72px]"
       >
         <div aria-hidden="true" className="border-b border-[rgba(42,37,33,.14)]" />
 

@@ -138,12 +138,25 @@ html.intro {
    support, the name as text. */
 .nav-logo-mask {
   display: block;
+  width: calc(var(--h) * var(--ratio));
+  height: var(--h);
   background-color: currentColor;
   -webkit-mask: var(--logo) center / contain no-repeat;
   mask: var(--logo) center / contain no-repeat;
 }
+/* Heights: stacked 48px under 600px (12px above and below in the 72px bar),
+   46px at 374px and under (more room beside "Enquire"); one line 40px from 600px. */
+.nav-logo-stacked {
+  --h: 48px;
+}
 .nav-logo-line {
+  --h: 40px;
   display: none;
+}
+@media (max-width: 374.98px) {
+  .nav-logo-stacked {
+    --h: 46px;
+  }
 }
 @media (min-width: 600px) {
   .nav-logo-line {
@@ -282,25 +295,38 @@ html[data-hero-focus][data-preloader-stage="open"] .hero-focus {
   transition: transform calc(0.81s * var(--k, 1)) cubic-bezier(0.7, 0, 0.2, 1);
 }
 /* Brush underline under the headline's last word (Hero.tsx, HERO_UNDERLINE).
-   The word's width plus 4% each side, 0.11em tall. Its top is measured from
-   the word's baseline, which in this inline-block (Cormorant Garamond,
-   line-height .95) sits 0.7909em from the top. "fresh" has a descender (the
-   italic f, to 0.275em), so the stroke sits 0.2em below the baseline rather
-   than 0.14em. It stays inside the line's mask (which ends at 1.17em). Absolute,
-   so it reserves no space. During the preloader it is clipped until the
-   headline has revealed; then Hero.tsx opens the clip from the left. */
+   It lives in .hero-ul-ghost, a hidden copy of the line laid over the real one
+   outside its mask, so it can draw before the word has risen into place.
+   The word's width plus 4% each side. Its top is measured from the word's
+   baseline, which in this inline-block (Cormorant Garamond, line-height .95)
+   sits 0.7909em from the top; at 0.3em below it the stroke clears the italic
+   f's descender (to 0.275em). 0.11em tall, 0.13em under 600px. Absolute, so it
+   reserves no space. During the preloader it is clipped until 4.20s, when
+   Hero.tsx opens the clip from the left. */
 .hero-lastword {
   position: relative;
   display: inline-block;
+}
+.hero-ul-ghost {
+  position: absolute;
+  inset: 0 0 auto 0;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
 }
 .hero-underline {
   position: absolute;
   left: -4%;
   width: 108%;
-  top: calc(0.7909em + 0.2em);
-  height: 0.11em;
+  top: calc(0.7909em + 0.3em);
+  height: 0.13em;
   overflow: visible;
-  pointer-events: none;
+  visibility: visible;
+}
+@media (min-width: 600px) {
+  .hero-underline {
+    height: 0.11em;
+  }
 }
 html.intro:not([data-preloader="reduced"]) .hero-underline {
   clip-path: inset(0 100% 0 0);

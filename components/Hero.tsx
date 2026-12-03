@@ -75,38 +75,42 @@ export default function Hero() {
         // Held hidden until its reveal starts: at translateY(110%) the tops of the
         // tall capitals still reach into their line masks.
         gsap.set(".hero-content", { visibility: "hidden" });
-        // The brush underline (HERO_UNDERLINE) waits, clipped, for the headline.
+        // The brush underline (HERO_UNDERLINE) waits, clipped, for the ring to fade.
         // Inline, so it stays clipped after html.intro (and its CSS) is gone.
         const underline = root.current?.querySelector<SVGSVGElement>(".hero-underline");
         if (underline) underline.style.clipPath = "inset(0 100% 0 0)";
         const k = html.getAttribute("data-preloader") === "short" ? 0.8 : 1;
 
         // 4.08s, 0.48s after the opening starts growing (scaled for the short version).
-        const reveal = ctx.add("reveal", (delay: number) => {
+        // `drawAt`: when the underline starts, on the same timeline.
+        const reveal = ctx.add("reveal", (delay: number, drawAt: number) => {
           gsap
             .timeline({ delay })
             .set(".hero-content", { visibility: "visible" }, 0)
             .to(".hero-ln > span", { yPercent: 0, duration: 1.2, stagger: 0.1, ease: "power4.out" }, 0)
             .to(".hero-fade", { opacity: 1, y: 0, duration: 0.9, stagger: 0.08, ease: "power2.out" }, 0.25)
             .to(header, { opacity: 1, duration: 0.8, ease: "power1.out" }, 0)
-            // When the last line has finished its reveal (stagger 0.1 + 1.2), the
-            // underline draws left to right: a clip-path inset opening from the left,
-            // 900ms (0.8x in the short version) on the site's default easing.
+            // The underline draws left to right as the ring fades: a clip-path inset
+            // opening from the left, 900ms (0.8x in the short version) on the
+            // site's default easing, done before the film's first cut (5.47s).
             .add(() => {
               if (!underline) return;
               underline.style.transition = `clip-path ${0.9 * k}s cubic-bezier(0.22, 0.61, 0.36, 1)`;
               underline.style.clipPath = "inset(0 0% 0 0)";
-            }, 1.3);
+            }, drawAt);
         });
         // Follows the preloader's signals on <html> (components/preloaderController.ts).
         // GSAP loads after hydration, so it may already be past 3.60 here.
         let stage = 0;
         const step = ctx.add("step", (now?: boolean) => {
           const done = !introIsPlaying();
-          // 3.60s, the opening grows: the reveals start 0.48s later (scaled for the short version).
+          // 3.60s, the opening grows: the reveals start 0.48s later and the
+          // underline 0.6s later, at 4.20s as the ring fades (both scaled for the
+          // short version).
           if (stage < 1 && (done || html.getAttribute("data-preloader-stage") === "open")) {
             stage = 1;
-            reveal(now ? 0 : 0.48 * k);
+            if (now) reveal(0, 0);
+            else reveal(0.48 * k, 0.12 * k);
           }
           // Complete (html.intro removed): the parallax starts, scrolling unlocks
           // (SmoothScroll stops Lenis while html.intro is set) and triggers are
@@ -169,9 +173,13 @@ export default function Hero() {
           <Line reveal={false} className="hero-ln -mb-[.22em] pb-[.22em]">
             {hero.lines[0]}
           </Line>{" "}
-          <Line reveal={false} className="hero-ln -mb-[.22em] pb-[.22em]">
-            <em className="font-medium">{HERO_UNDERLINE ? <LastWordUnderlined text={hero.lines[1]} /> : hero.lines[1]}</em>
-          </Line>
+          {HERO_UNDERLINE ? (
+            <UnderlinedLine text={hero.lines[1]} />
+          ) : (
+            <Line reveal={false} className="hero-ln -mb-[.22em] pb-[.22em]">
+              <em className="font-medium">{hero.lines[1]}</em>
+            </Line>
+          )}
         </h1>
         <p className="hero-fade mt-5 max-w-[34ch] font-outfit text-base font-light text-white/[.86] sm:text-[17px]">{hero.text}</p>
         <p className="hero-fade mt-4 font-outfit text-[12px] font-normal uppercase tracking-[.18em] text-white/70">{site.location}</p>
@@ -182,28 +190,42 @@ export default function Hero() {
 
 /**
  * The headline's last line with a gold brush stroke under its last word
- * (punctuation after the word stays outside it). The stroke is absolutely
- * positioned on the word, so it takes no space and shifts nothing. Styles and
- * position: .hero-underline in globals.css. Without the preloader (no
- * JavaScript, reduced motion) it is simply there.
+ * (punctuation after the word stays outside it).
+ *
+ * The stroke draws while the line is still rising, so it can't be inside the
+ * line's mask. It sits in a copy of the line laid over it outside the mask
+ * (.hero-ul-ghost: hidden text, same font and alignment, never moved), so it is
+ * positioned from the word's final resting box by layout alone. Absolute, so it
+ * takes no space and shifts nothing. Styles: globals.css. Without the preloader
+ * (no JavaScript, reduced motion) it is simply there.
  */
-function LastWordUnderlined({ text }: { text: string }) {
+function UnderlinedLine({ text }: { text: string }) {
   const [, before = "", word = text, after = ""] = text.match(/^(.*\s)?(\S+?)([.,;:!?\u2026]*)$/) ?? [];
   return (
-    <>
-      {before}
-      <span className="hero-lastword">
-        {word}
-        <svg
-          className="hero-underline"
-          viewBox={BRUSH_UNDERLINE.viewBox}
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          focusable="false"
-          dangerouslySetInnerHTML={{ __html: BRUSH_UNDERLINE.inner }}
-        />
+    <span className="relative block">
+      <Line reveal={false} className="hero-ln -mb-[.22em] pb-[.22em]">
+        <em className="font-medium">
+          {before}
+          <span className="hero-lastword">{word}</span>
+          {after}
+        </em>
+      </Line>
+      <span className="hero-ul-ghost" aria-hidden="true">
+        <em className="font-medium">
+          {before}
+          <span className="hero-lastword">
+            {word}
+            <svg
+              className="hero-underline"
+              viewBox={BRUSH_UNDERLINE.viewBox}
+              preserveAspectRatio="none"
+              focusable="false"
+              dangerouslySetInnerHTML={{ __html: BRUSH_UNDERLINE.inner }}
+            />
+          </span>
+          {after}
+        </em>
       </span>
-      {after}
-    </>
+    </span>
   );
 }
