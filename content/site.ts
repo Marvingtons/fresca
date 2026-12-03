@@ -106,6 +106,7 @@ export const founder = {
 export const navLinks = [
   { href: "#work", label: "Work" },
   { href: "#approach", label: "Approach" },
+  { href: "#clients", label: "Clients" },
   { href: "#about-us", label: "About" },
   { href: "#contact", label: "Contact" },
 ];
@@ -380,10 +381,42 @@ export const approach = {
   ],
 };
 
+// ───────── testimonials
+
+/**
+ * (05) Clients: Karen's three client testimonials, word for word, with two
+ * edits for her to confirm (docs/COPY-FOR-KAREN.md): "vison" corrected to
+ * "vision" in Shannon's, and the third pull starts with a capital T (mid-sentence
+ * in the source). `pull` is one sentence from `body`, shown large; it appears
+ * again inside the body on purpose. No Review or AggregateRating structured
+ * data: there are no ratings, and self-published reviews are not eligible.
+ */
+export const testimonials = {
+  eyebrow: "(05) Clients",
+  heading: "Kind words.",
+  items: [
+    {
+      name: "Grant and Sep R.",
+      pull: "We never start a design project without a call to Karen.",
+      body: "Karen is without question the most talented designer we’ve ever worked with in North County. Her expert sense of design has touched every aspect of our home both inside and out. Karen is reliable, trustworthy and always works within our budget. Above all, she is truly a joy to work with and always brings a smile. We never start a design project without a call to Karen.",
+    },
+    {
+      name: "Shannon K.",
+      pull: "Karen can take a mere bookshelf and make it look like a piece of art.",
+      body: "What sets Karen Onofrey apart from other designers is that no project is too big or too small. Karen can take a mere bookshelf and make it look like a piece of art. She can transform a kitchen into a beautiful yet functional focal point of a house. Karen takes the stress away from any decorating or renovation project because she listens to your vision and then creates a design that is better than what you imagined… and within budget! And she accomplishes all this with an unflappable and unfailingly kind demeanor. With Karen, you know you will get the best project possible.",
+    },
+    {
+      name: "Michelle and Brad S.",
+      pull: "The end results look as though we spent much more than we did.",
+      body: "We had the pleasure of working with Karen for a project to redecorate our entire downstairs. The thought of this project was very overwhelming as it included two living rooms, the kitchen, the dining room, a powder room, and a guest room. Karen made the process a breeze. She was patient with us as we made decisions, but also kept the project moving along as we had a timeframe that we wanted to be finished by. She adhered to our budget, but the end results look as though we spent much more than we did. We are now thrilled to walk into our home and see a beautifully decorated space that reflects our family so well.",
+    },
+  ],
+};
+
 // ───────── about stack
 
 export const about = {
-  eyebrow: "(05) About",
+  eyebrow: "(06) About",
   heading: ["About", "Fresca."],
   /**
    * The quotable answer: what Fresca is, who runs it, where, and what it does.
@@ -450,7 +483,7 @@ export const quote = {
 // ───────── FAQ
 
 export const faq = {
-  eyebrow: "(06) FAQ",
+  eyebrow: "(07) FAQ",
   heading: "Before you call",
   items: [
     {
@@ -475,7 +508,7 @@ export const faq = {
 // ───────── footer / contact
 
 export const contact = {
-  eyebrow: "(07) Get in touch",
+  eyebrow: "(08) Get in touch",
   heading: ["Let's talk about", "your home."], // second line is italic
   text: "Please tell me about your project. I reply personally within two business days.",
   serviceArea: { label: "Service area", text: `${serviceArea.cities.join(", ")} and ${serviceArea.region}.` },

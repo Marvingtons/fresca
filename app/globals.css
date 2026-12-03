@@ -992,7 +992,7 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   }
 }
 
-/* ───────── (05) about: the quote's opening mark hangs in the margin. Once
+/* ───────── (06) about: the quote's opening mark hangs in the margin. Once
    Reveal has split the quote, the first line carries the hang instead. */
 .about-quote {
   text-indent: -0.42em;
@@ -1004,4 +1004,38 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
 }
 .about-quote .rv-line-mask:first-child > .rv-line {
   margin-left: -0.42em;
+}
+
+/* ───────── (05) clients (components/Testimonials.tsx). The pull's opening mark
+   hangs in the margin, as in the About quote, so the text edge stays straight.
+   Gold: #9A7226, the darkest stop of the preloader ring's gradient, 3.9:1 on
+   ivory (the site's lighter gold, #C9A86A, is 2.0:1, under AA for large text). */
+.tm-pull {
+  text-indent: -0.42em;
+}
+.tm-pull .rv-line-mask {
+  padding-left: 0.42em;
+  margin-left: -0.42em;
+}
+.tm-pull .rv-line-mask:first-child > .rv-line {
+  margin-left: -0.42em;
+}
+.tm-mark {
+  color: #9a7226;
+}
+/* Within a row, in order: the hairline (800ms), then the pull by line, then the
+   index, body and name. Each still waits for its own entry into view. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .tm-row .tm-pull .rv-line {
+    transition-delay: calc(250ms + var(--i, 0) * 80ms);
+  }
+  .tm-row .tm-index {
+    transition-delay: 250ms;
+  }
+  .tm-row .tm-body {
+    transition-delay: 550ms;
+  }
+  .tm-row .tm-name {
+    transition-delay: 650ms;
+  }
 }

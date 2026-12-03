@@ -7,7 +7,7 @@ import Photo from "./Photo";
 import Reveal from "./Reveal";
 
 /**
- * (05) About, on a 12-column grid from 1024px:
+ * (06) About, on a 12-column grid from 1024px:
  *
  *   rows 1-5  label and heading in columns 1 to 6; paragraph and facts strip in
  *             7 to 12, their top on the heading. With about.portrait.enabled the

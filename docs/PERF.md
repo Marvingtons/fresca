@@ -74,6 +74,8 @@ The photo-tile intro was replaced by the drawn logo preloader (components/Preloa
 
 **Header lockup (Part B).** The lockups are static files (`public/brand/`, named by content hash, cached for a year) drawn as CSS masks, not inline SVG. Home page HTML: 45.4 KB brotli (288 KB raw), as served by the preview 43.2 KB; with the lockups inline it was 55 KB; main is 25 KB. (An earlier note here put the inline cost at 19 KB and the page without them at 36 KB; that was wrong: on the page they compressed against the preloader's identical script paths and cost about 9 KB.) Each visitor loads one lockup file, about 6 KB with brotli, preloaded for the current breakpoint and in place before the header reveals (2.48 s against 2.58 s at the tightest, reduced motion on Fast 3G).
 
+**(05) Clients added (Part D).** Lighthouse mobile on the preview, three runs: score 83 / 83 / 83, LCP 4770 / 4661 / 4662 ms, FCP 1217 / 1214 / 1213 ms, Speed Index 1351 / 1454 / 1576, TBT 35 / 14 / 21 ms, CLS 0. Against the table above: same median score, median LCP 19 ms higher (within run-to-run noise).
+
 **Workers build.** OpenNext bundles the server with esbuild's keepNames, which puts `__name(...)` calls into the preloader controller's source. Preloader.tsx defines a no-op `__name` in the inline script; without it the script throws on Cloudflare (not under `next start`) and the overlay waits for the 8 s fallback.
 
 ## LCP: why mobile stops at 92

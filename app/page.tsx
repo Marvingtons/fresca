@@ -10,6 +10,7 @@ import Preloader from "@/components/Preloader";
 import ProjectShowcase from "@/components/ProjectShowcase";
 import Promises from "@/components/Promises";
 import StudioWall from "@/components/StudioWall";
+import Testimonials from "@/components/Testimonials";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -27,6 +28,7 @@ export default function Home() {
         <ProjectShowcase />
         <Promises />
         <Approach />
+        <Testimonials />
         <AboutStack />
         <FAQ />
       </main>

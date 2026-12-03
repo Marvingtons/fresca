@@ -168,3 +168,21 @@ Solana Beach). Pl. 03 was showing that same photo, so it needs one of its own.
 Could you send a photo of the Coastal Secondary Bath, and confirm its city?
 
 Answer: ______________________________
+
+## Client testimonials (two small edits to your text)
+
+These are your clients' words, used as you sent them, with two small edits. Please confirm both.
+
+**27. Shannon K., spelling**
+> "...because she listens to your **vision** and then creates a design..."
+
+Your text has "vison"; the site says "vision".
+
+Confirm / Change to: ______________________________
+
+**28. Michelle and Brad S., the large quoted line**
+> The end results look as though we spent much more than we did.
+
+This sentence is shown large above their full text. In their text it starts mid-sentence ("...but the end results look..."), so the large line starts with a capital T. Their full text below it is unchanged.
+
+Confirm / Change to: ______________________________
