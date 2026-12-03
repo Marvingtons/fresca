@@ -2,6 +2,7 @@
 //
 //   node scripts/grade-images.mjs            grade, export, write the manifest
 //   node scripts/grade-images.mjs --sheet    also write docs/screens/contact-sheet.png
+//   node scripts/grade-images.mjs --poster-only   only the hero poster
 //
 // Reads the prepared masters in assets/prepared/ (the ungraded JPEGs written by
 // the prepare-*.mjs scripts; they never go into public/) and writes
@@ -9,9 +10,12 @@
 //   public/images/<GRADE>/<name>-<width>.webp   WebP quality 82
 //   public/images/<GRADE>/<name>.jpg            JPEG fallback (and JSON-LD contentUrl)
 //   content/images.json                         sizes, read by components/Photo.tsx
-//   public/media/fresca-hero-poster-v2.*        the hero poster, same grade, 1920x1080, served
+//   public/media/fresca-hero-poster-v3.*        the hero poster, same grade, 1920x1080, served
 //                                               from the site as the LCP image (a copy also
-//                                               goes to assets/export/ for the media bucket)
+//                                               goes to assets/export/ for the media bucket),
+//                                               then matched to the film's first frame
+//                                               (assets/prepared/hero-poster-film-match.json,
+//                                               written by scripts/match-poster-to-film.mjs)
 //
 // Only photos named in content/site.ts are exported. Files are cached for a year
 // (public/_headers), so bump GRADE whenever the grade or a master changes.
@@ -35,6 +39,9 @@ const OUT = path.resolve("public/images", GRADE);
 const EXPORT = path.resolve("assets/export");
 const POSTER = path.join(SRC, "fresca-hero-poster.jpg");
 const POSTER_OUT = path.resolve("public/media");
+// Bump with any change to the poster (content/media.ts too): /media/* is cached for a year.
+const POSTER_NAME = "fresca-hero-poster-v3";
+const POSTER_MATCH = path.resolve("assets/prepared/hero-poster-film-match.json");
 const WIDTHS = [480, 768, 1200, 1600, 2000];
 const FALLBACK_WIDTH = 1600;
 const BOARDS = new Set(["color-floor-plan", "kitchen-material-board", "lighting-ceiling-plan"]);
@@ -92,9 +99,11 @@ async function grade(input, wb) {
 const site = await readFile("content/site.ts", "utf8");
 const used = [...new Set([...site.matchAll(/img\("([a-z0-9-]+)"\)/g)].map((m) => m[1]))].sort();
 const sheet = process.argv.includes("--sheet");
+const posterOnly = process.argv.includes("--poster-only");
 const pairs = []; // contact sheet: [label, before, after]
 const manifest = {};
 
+if (!posterOnly) {
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 await mkdir(EXPORT, { recursive: true });
@@ -130,21 +139,29 @@ for (const name of used) {
 }
 
 await writeFile("content/images.json", `${JSON.stringify({ grade: GRADE, images: manifest }, null, 2)}\n`);
+}
 
-// Hero poster: same grade, 1920x1080. If it changes, rename it (v3) and update
+// Hero poster: same grade, 1920x1080, then the film match: one tone curve per
+// channel that brings its colour and brightness to the film's first frame, so
+// the film fades in over it without a colour change. Colour only; sharpness and
+// crop are the poster's own. If it changes, rename it (POSTER_NAME) and update
 // content/media.ts: /media/* is cached for a year.
 {
   const wb = await whiteBalance(POSTER);
   const master = await raw((await grade(POSTER, wb)).resize(1920, 1080, { fit: "cover" }));
+  const graded = sheet ? await from(master).resize(400).png().toBuffer() : null;
+  const match = JSON.parse(await readFile(POSTER_MATCH, "utf8")).curves;
+  const lut = [match.r, match.g, match.b];
+  for (let i = 0; i < master.data.length; i++) master.data[i] = lut[i % 3][master.data[i]];
   for (const dir of [POSTER_OUT, EXPORT]) {
-    const base = path.join(dir, "fresca-hero-poster-v2");
+    const base = path.join(dir, POSTER_NAME);
     await from(master).webp({ quality: 82, effort: 6 }).toFile(`${base}.webp`);
     await from(master).avif({ quality: 60, effort: 6 }).toFile(`${base}.avif`);
     await from(master).jpeg({ quality: 82, mozjpeg: true }).toFile(`${base}.jpg`);
   }
-  const note = wb ? `white balance R x${wb[0].toFixed(3)} B x${wb[2].toFixed(3)}` : "";
-  console.log(`hero poster → public/media/ and assets/export/fresca-hero-poster-v2.{webp,avif,jpg}  ${note}`);
-  if (sheet) pairs.push([`hero poster${note ? `  (${note})` : ""}`, await sharp(POSTER).resize(400).png().toBuffer(), await from(master).resize(400).png().toBuffer()]);
+  const note = `${wb ? `white balance R x${wb[0].toFixed(3)} B x${wb[2].toFixed(3)}, ` : ""}matched to the film`;
+  console.log(`hero poster → public/media/ and assets/export/${POSTER_NAME}.{webp,avif,jpg}  ${note}`);
+  if (sheet) pairs.push([`hero poster  (${note})`, graded, await from(master).resize(400).png().toBuffer()]);
 }
 
 // Contact sheet: before and after, 400px wide each, two photos per row.
