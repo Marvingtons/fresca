@@ -20,7 +20,7 @@ import styles from "./Preloader.module.css";
  *
  * The black is the box-shadow of one centred circle (the hole), sized to the
  * inside of the ring; scaling it opens the hole (transform only). The disc
- * inside it covers the hero until 3.00s, then fades. (The hole stays at
+ * inside it covers the hero until 2.95s, then fades. (The hole stays at
  * scale(1) under the disc rather than scale(0): a box-shadow scales with its
  * element, so at scale(0) the black would vanish too.)
  */

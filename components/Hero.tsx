@@ -48,7 +48,7 @@ export default function Hero() {
         const html = document.documentElement;
 
         // Hero parallax: the photo sinks while the text rises and fades. With the
-        // preloader it starts when the preloader completes (4.41s), after the
+        // preloader it starts when the preloader completes (4.35s), after the
         // ring focus has eased back.
         const parallax = ctx.add("parallax", () => {
           gsap.to(".hero-final", {
@@ -81,7 +81,7 @@ export default function Hero() {
         if (underline) underline.style.clipPath = "inset(0 100% 0 0)";
         const k = html.getAttribute("data-preloader") === "short" ? 0.8 : 1;
 
-        // 4.08s, 0.48s after the opening starts growing (scaled for the short version).
+        // 3.85s, 0.60s after the opening starts growing (scaled for the short version).
         // `drawAt`: when the underline starts, on the same timeline.
         const reveal = ctx.add("reveal", (delay: number, drawAt: number) => {
           gsap
@@ -92,7 +92,7 @@ export default function Hero() {
             .to(header, { opacity: 1, duration: 0.8, ease: "power1.out" }, 0)
             // The underline draws left to right as the ring fades: a clip-path inset
             // opening from the left, 900ms (0.8x in the short version) on the
-            // site's default easing, done before the film's first cut (5.47s).
+            // site's default easing, done before the film's first cut (5.39s).
             .add(() => {
               if (!underline) return;
               underline.style.transition = `clip-path ${0.9 * k}s cubic-bezier(0.22, 0.61, 0.36, 1)`;
@@ -100,17 +100,17 @@ export default function Hero() {
             }, drawAt);
         });
         // Follows the preloader's signals on <html> (components/preloaderController.ts).
-        // GSAP loads after hydration, so it may already be past 3.60 here.
+        // GSAP loads after hydration, so it may already be past 3.25 here.
         let stage = 0;
         const step = ctx.add("step", (now?: boolean) => {
           const done = !introIsPlaying();
-          // 3.60s, the opening grows: the reveals start 0.48s later and the
-          // underline 0.6s later, at 4.20s as the ring fades (both scaled for the
-          // short version).
+          // 3.25s, the opening grows: the reveals start 0.60s later (3.85s) and
+          // the underline 0.70s later (3.95s), as the ring fades (both scaled for
+          // the short version).
           if (stage < 1 && (done || html.getAttribute("data-preloader-stage") === "open")) {
             stage = 1;
             if (now) reveal(0, 0);
-            else reveal(0.48 * k, 0.12 * k);
+            else reveal(0.6 * k, 0.1 * k);
           }
           // Complete (html.intro removed): the parallax starts, scrolling unlocks
           // (SmoothScroll stops Lenis while html.intro is set) and triggers are

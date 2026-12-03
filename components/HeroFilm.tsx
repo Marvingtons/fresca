@@ -15,8 +15,8 @@ type Connection = { saveData?: boolean; effectiveType?: string };
  * While the preloader runs (html.intro) the film is held on its first frame:
  * once it can play it is started, paused at once and sought to 0, then faded in
  * over the poster (the two frames match). It plays from 0 when the preloader
- * completes (4.41s, or the end of the short version's opening), so its first
- * cut (1.04s in) lands after the headline reveal. If it is not ready by then,
+ * completes (4.35s, or the end of the short version's opening), so its first
+ * cut (1.04s in, about 5.39s) lands after the headline reveal. If it is not ready by then,
  * the poster stays and the film fades in and plays whenever it is ready.
  *
  * It stays invisible until it has a frame to show, so the poster is never

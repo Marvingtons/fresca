@@ -245,20 +245,20 @@ html.intro {
 }
 
 /* The header and the hero text are not painted until the opening starts growing
-   (3.60s, data-preloader-stage="open"). visibility, not opacity: nothing of them
+   (3.25s, data-preloader-stage="open"). visibility, not opacity: nothing of them
    shows through the preloader, whatever the transform. */
 html.intro:not([data-preloader-stage="open"]) .site-header,
 html.intro:not([data-preloader-stage="open"]) .hero-content {
   visibility: hidden;
 }
-/* After 3.60s the hero text stays hidden until its reveal starts (Hero.tsx sets
-   visibility inline at 4.08s), so on a slow connection, where GSAP has not
+/* After 3.25s the hero text stays hidden until its reveal starts (Hero.tsx sets
+   visibility inline at 3.85s), so on a slow connection, where GSAP has not
    loaded yet, no part of the masked headline shows. Without the reveal it
    appears when the preloader completes. */
 html.intro:not([data-preloader="reduced"]) .hero-content {
   visibility: hidden;
 }
-/* Start states for their reveals (components/Hero.tsx, from 4.08s). Reduced
+/* Start states for their reveals (components/Hero.tsx, from 3.85s). Reduced
    motion has no reveals: they appear as the preloader fades. */
 html.intro:not([data-preloader="reduced"]) .site-header {
   opacity: 0;
@@ -272,27 +272,33 @@ html.intro:not([data-preloader="reduced"]) .hero-fade {
 }
 /* The scrim (the gradient that keeps the headline readable) waits for the
    opening: inside the ring the room is at full brightness. It fades in as the
-   opening grows (3.60s) and is finished before the headline reveal (4.08s). */
+   opening grows, 3.25s to 3.80s, and is finished before the headline reveal
+   (3.85s). */
 html.intro:not([data-preloader="reduced"]) .hero-shade {
   opacity: 0;
 }
 html.intro[data-preloader-stage="open"]:not([data-preloader="reduced"]) .hero-shade {
-  animation: hero-in calc(0.45s * var(--k, 1)) cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: hero-in calc(0.55s * var(--k, 1)) cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
-/* Ring focus (hero.ringFocus in content/site.ts). From 3.00s the hero media
-   (poster and film together) is moved so the focus point sits at the centre
-   of the ring, at 1.2x; --hx and --hy are set by the preloader's controller.
-   From 3.60s it eases back to no transform on the opening's curve. The poster
-   itself is never hidden: it is the LCP image. */
+/* Ring focus (hero.ringFocus in content/site.ts). From 2.95s, as it fades in
+   inside the ring, the hero media (poster and film together) drifts in one
+   continuous animation from the focus point at the centre of the ring, at 1.2x,
+   to no transform at 4.35s, when the opening finishes. No hold at the start.
+   --hx and --hy are set by the preloader's controller. The poster itself is
+   never hidden: it is the LCP image. */
 .hero-focus {
   transform-origin: 50% 50%;
 }
 html[data-hero-focus] .hero-focus {
-  transform: translate(var(--hx, 0px), var(--hy, 0px)) scale(1.2);
+  animation: hero-focus calc(1.4s * var(--k, 1)) cubic-bezier(0.4, 0, 0.1, 1) both;
 }
-html[data-hero-focus][data-preloader-stage="open"] .hero-focus {
-  transform: none;
-  transition: transform calc(0.81s * var(--k, 1)) cubic-bezier(0.7, 0, 0.2, 1);
+@keyframes hero-focus {
+  from {
+    transform: translate(var(--hx, 0px), var(--hy, 0px)) scale(1.2);
+  }
+  to {
+    transform: none;
+  }
 }
 /* Brush underline under the headline's last word (Hero.tsx, HERO_UNDERLINE).
    It lives in .hero-ul-ghost, a hidden copy of the line laid over the real one
@@ -301,7 +307,7 @@ html[data-hero-focus][data-preloader-stage="open"] .hero-focus {
    baseline, which in this inline-block (Cormorant Garamond, line-height .95)
    sits 0.7909em from the top; at 0.3em below it the stroke clears the italic
    f's descender (to 0.275em). 0.11em tall, 0.13em under 600px. Absolute, so it
-   reserves no space. During the preloader it is clipped until 4.20s, when
+   reserves no space. During the preloader it is clipped until 3.95s, when
    Hero.tsx opens the clip from the left. */
 .hero-lastword {
   position: relative;

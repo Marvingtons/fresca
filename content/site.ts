@@ -137,7 +137,7 @@ export const hero = {
   srPrefix: "Interior design in Solana Beach:",
   lines: ["Interiors that", "feel fresh."], // second line is italic
   text: "Beautiful spaces begin with thoughtful planning.",
-  /** The point the preloader's ring frames at 3.00s, as percentages of the hero
+  /** The point the preloader's ring frames at 2.95s, as percentages of the hero
    *  frame (the poster, and the film's first second, which match). The media moves
    *  to put it at the centre at 1.2x, clamped so it always covers the screen
    *  (components/preloaderController.ts). Candidates: docs/screens/release-1-1/. */

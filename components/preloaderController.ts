@@ -8,13 +8,20 @@
  * since the first paint; this decides when the hero appears, starts the opening
  * and removes the overlay.
  *
+ * The handoff (full version; the short version runs the same steps from 0.35s
+ * at 0.8x). The steps overlap, so something is always moving:
+ * - 2.85s: the signature and the capitals fade (0.30s)
+ * - 2.95s: the room fades in inside the ring (the disc, 0.40s) and the hero
+ *   media starts one continuous drift from hero.ringFocus at 1.2x back to no
+ *   transform, to 4.35s
+ * - 3.25s: the opening grows (1.1s, to 4.35s)
+ *
  * Signals to the rest of the page, all on <html>:
- * - data-hero-focus (3.00s): the hero media moves so hero.ringFocus sits in the
- *   ring, at 1.2x (globals.css, --hx and --hy set here)
- * - data-preloader-stage="open" (3.60s): the header and hero text become
- *   visible, the scrim fades in and the media eases back; Hero.tsx runs the
- *   text reveals 0.48s later
- * - html.intro removed (4.41s): the preloader is complete. This is the event
+ * - data-hero-focus (2.95s): the hero media's drift (globals.css, --hx and
+ *   --hy set here)
+ * - data-preloader-stage="open" (3.25s): the header and hero text become
+ *   visible and the scrim fades in; Hero.tsx runs the text reveals 0.60s later
+ * - html.intro removed (4.35s): the preloader is complete. This is the event
  *   the rest of the site listens for: Hero.tsx (scroll unlock, parallax,
  *   ScrollTrigger refresh, text accessibility), SmoothScroll.tsx (Lenis is
  *   stopped while html.intro is set) and Reveal.tsx (elements in view on load).
@@ -27,8 +34,8 @@ export function runPreloader(
   const html = document.documentElement;
   const root = wrap && (wrap.firstElementChild as HTMLElement | null);
   const mode = html.getAttribute("data-preloader");
-  // [hero in the ring, gate] in seconds from the start of the drawing.
-  const times: Record<string, [number, number]> = { full: [3, 2.9], short: [0.35, 0.35], reduced: [0.6, 0.6] };
+  // [the handoff starts, gate] in seconds from the start of the drawing.
+  const times: Record<string, [number, number]> = { full: [2.85, 2.8], short: [0.35, 0.35], reduced: [0.6, 0.6] };
   if (!root || !html.classList.contains("intro") || !mode || !times[mode]) {
     if (wrap) wrap.textContent = "";
     return;
@@ -111,20 +118,28 @@ export function runPreloader(
       later(0.3, complete);
       return;
     }
-    aim();
-    html.setAttribute("data-hero-focus", "");
-    root.dataset.stage = "reveal";
-    later(0.6 * k, () => {
+    // 2.85s: the signature and the capitals fade.
+    root.dataset.stage = "sign";
+    // 2.95s: the room fades in inside the ring, already drifting.
+    later(0.1 * k, () => {
+      aim();
+      html.setAttribute("data-hero-focus", "");
+      root.dataset.stage = "reveal";
+    });
+    // 3.25s: the opening grows.
+    later(0.4 * k, () => {
       root.dataset.stage = "open";
       open();
       grow();
     });
-    later(1.41 * k, complete);
+    // 4.35s: the opening and the drift finish together.
+    later(1.5 * k, complete);
   };
 
   // 7: the hole and the ring scale together, set in the same frame (see
-  // Preloader.module.css). cubic-bezier(.7,0,.2,1) over 0.81s; the ring's
-  // opacity holds to 60% of the time, then eases to 0 on the same curve.
+  // Preloader.module.css). cubic-bezier(.45,0,.1,1) over 1.1s, so it moves from
+  // its first frame and settles long; the ring's opacity holds to 60% of the
+  // time, then eases to 0 on the same curve.
   const bezier = (x1: number, y1: number, x2: number, y2: number) => {
     const at = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
     return (x: number) => {
@@ -137,11 +152,11 @@ export function runPreloader(
       return at(y1, y2, (lo + hi) / 2);
     };
   };
-  const ease = bezier(0.7, 0, 0.2, 1);
+  const ease = bezier(0.45, 0, 0.1, 1);
   const grow = () => {
     const hole = root.firstElementChild as HTMLElement | null;
     const ring = root.querySelector<SVGGElement>(".ringwrap");
-    const ms = 810 * k;
+    const ms = 1100 * k;
     let start = 0;
     const frame = (now: number) => {
       if (finished || !hole || !ring) return;
@@ -156,7 +171,8 @@ export function runPreloader(
   };
 
   // Gate: the poster (the LCP image) is decoded before it shows in the ring.
-  // If it isn't by gateAt, hold on the finished logo until it is, up to 2.5s more.
+  // If it isn't by gateAt (2.8s), hold on the finished logo until it is, up to
+  // 2.5s more; the whole handoff then starts that much later.
   requestAnimationFrame((now) => {
     t0 = now;
     size(); // the stylesheet has applied by the first frame
