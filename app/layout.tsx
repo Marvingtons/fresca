@@ -32,15 +32,8 @@ export const metadata: Metadata = {
   // with pageMetadata (lib/metadata.ts).
   title: site.title,
   description: site.description,
-  // Temporary set from public/icon.svg (scripts/make-favicons.mjs) until the logo is final.
-  icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/icon-32.png", sizes: "32x32", type: "image/png" },
-    ],
-    apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
-  },
+  // Icons: app/favicon.ico, app/icon.svg and app/apple-icon.png (Next adds the
+  // link tags), from assets/brand/favicon/. Manifest icons: app/manifest.ts.
   ...sharing,
 };
 
