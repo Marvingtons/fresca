@@ -1012,7 +1012,7 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   margin-left: -0.42em;
 }
 
-/* ───────── (05) clients (components/Testimonials.tsx). The pull's opening mark
+/* ───────── (05) testimonials (components/Testimonials.tsx). The pull's opening mark
    hangs in the margin, as in the About quote, so the text edge stays straight.
    Gold: #9A7226, the darkest stop of the preloader ring's gradient, 3.9:1 on
    ivory (the site's lighter gold, #C9A86A, is 2.0:1, under AA for large text). */

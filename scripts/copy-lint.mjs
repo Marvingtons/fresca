@@ -26,7 +26,7 @@ const BUILD_DIR = path.join(ROOT, ".next/server/app");
 const ALLOWED = [
   /working with us/i, // section heading
   /budgets upfront, we create a clear path forward/i, // Karen's own sentence
-  // (05) Clients: the clients' own words (content/site.ts testimonials).
+  // (05) Testimonials: the clients' own words (content/site.ts testimonials).
   /never start a design project without a call to Karen/i,
   /look as though we spent much more than we did/i,
   /pleasure of working with Karen for a project to redecorate/i,

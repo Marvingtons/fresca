@@ -106,7 +106,7 @@ export const founder = {
 export const navLinks = [
   { href: "#work", label: "Work" },
   { href: "#approach", label: "Approach" },
-  { href: "#clients", label: "Clients" },
+  { href: "#testimonials", label: "Testimonials" },
   { href: "#about-us", label: "About" },
   { href: "#contact", label: "Contact" },
 ];
@@ -384,7 +384,7 @@ export const approach = {
 // ───────── testimonials
 
 /**
- * (05) Clients: Karen's three client testimonials, word for word, with two
+ * (05) Testimonials: Karen's three client testimonials, word for word, with two
  * edits for her to confirm (docs/COPY-FOR-KAREN.md): "vison" corrected to
  * "vision" in Shannon's, and the third pull starts with a capital T (mid-sentence
  * in the source). `pull` is one sentence from `body`, shown large; it appears
@@ -392,7 +392,7 @@ export const approach = {
  * data: there are no ratings, and self-published reviews are not eligible.
  */
 export const testimonials = {
-  eyebrow: "(05) Clients",
+  eyebrow: "(05) Testimonials",
   heading: "Kind words.",
   items: [
     {

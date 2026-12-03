@@ -2,7 +2,7 @@ import { testimonials } from "@/content/site";
 import Reveal from "./Reveal";
 
 /**
- * (05) Clients: three testimonials as editorial rows on hairlines, all on the
+ * (05) Testimonials: three testimonials as editorial rows on hairlines, all on the
  * page at once. No photos, cards, ratings or carousel.
  *
  * Each row is a figure. From 1024px, on the 12-column grid: the index (01) and
@@ -21,7 +21,7 @@ import Reveal from "./Reveal";
  */
 export default function Testimonials() {
   return (
-    <section id="clients" className="px-6 py-[clamp(96px,14vh,150px)] md:px-12">
+    <section id="testimonials" className="px-6 py-[clamp(96px,14vh,150px)] md:px-12">
       <hgroup>
         <Reveal as="h2" variant="fade" className="cap mb-5 text-muted">
           {testimonials.eyebrow}
