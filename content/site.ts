@@ -117,8 +117,8 @@ export const footerLinks = [
   { href: "#faq", label: "FAQ" },
 ];
 
-// `short` replaces the label in the header under 768px (from 600px the one-line
-// logo would otherwise meet the full label).
+// `short` replaces the label in the header under 701px: below that the full label
+// comes within 16px of the one-line logo (which starts at 600px).
 export const cta = { href: "#contact", label: "Book a consultation", short: "Enquire" };
 
 // ───────── hero

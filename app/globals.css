@@ -133,6 +133,44 @@ html.intro {
     transition: none;
   }
 }
+/* Header logo (components/NavLockup.tsx): the lockup SVG as a mask over the
+   header's text colour. One line from 600px, stacked under it. Without mask
+   support, the name as text. */
+.nav-logo-mask {
+  display: block;
+  background-color: currentColor;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+}
+.nav-logo-line {
+  display: none;
+}
+@media (min-width: 600px) {
+  .nav-logo-line {
+    display: block;
+  }
+  .nav-logo-stacked {
+    display: none;
+  }
+}
+.nav-logo-text {
+  display: none;
+}
+@supports not ((mask-image: none) or (-webkit-mask-image: none)) {
+  .nav-logo-mask,
+  .nav-logo-line {
+    display: none;
+  }
+  .nav-logo-text {
+    display: block;
+    font-family: var(--font-cormorant), Georgia, serif;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+}
 /* Header call to action: a 1px line under the text that fades to 50% on hover. */
 .cta-link > span::after {
   content: "";

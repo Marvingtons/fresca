@@ -1,7 +1,8 @@
 "use client";
 
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { cta, founder, navLinks, site } from "@/content/site";
+import NavLockup from "./NavLockup";
 import { useSmoothScroll } from "./SmoothScroll";
 
 // Header and menu colors from the proposed brand palette (CLAUDE.md), used here only.
@@ -61,8 +62,7 @@ const contactRows = [
   { label: "Instagram", value: `@${site.instagram.handle}`, href: site.instagram.href },
 ];
 
-/** `logo`: the header lockup (NavLockup), rendered on the server by the page. */
-export default function Navigation({ logo }: { logo: ReactNode }) {
+export default function Navigation() {
   const [open, setOpen] = useState(false);
   // The link shown at full strength: the hovered or focused one, else the current section's.
   // Faded text is ink at 55% for the large link words (3.4:1) and 68% for 11px type (5:1),
@@ -188,16 +188,20 @@ export default function Navigation({ logo }: { logo: ReactNode }) {
           </span>
         </div>
 
-        {/* The logo lockup (NavLockup.tsx). Its accessible name, "Fresca Interior Design",
-            comes from the visible SVG's title. */}
-        <a href="#top" onClick={closeIfOpen} className="inline-flex min-h-[44px] items-center justify-center no-underline">
-          {logo}
+        {/* The logo lockup (NavLockup.tsx), decorative: the name is the link's aria-label. */}
+        <a
+          href="#top"
+          aria-label="Fresca Interior Design"
+          onClick={closeIfOpen}
+          className="inline-flex min-h-[44px] items-center justify-center no-underline"
+        >
+          <NavLockup />
         </a>
 
         <a href={cta.href} onClick={closeIfOpen} className="cta-link justify-self-end inline-flex min-h-[44px] items-center no-underline">
           <span className="relative pb-[3px] font-outfit text-[12px] font-normal uppercase leading-none tracking-[.2em]">
-            <span className="max-[767.98px]:hidden">{cta.label}</span>
-            <span className="min-[768px]:hidden">{cta.short}</span>
+            <span className="max-[700.98px]:hidden">{cta.label}</span>
+            <span className="min-[701px]:hidden">{cta.short}</span>
           </span>
         </a>
       </header>

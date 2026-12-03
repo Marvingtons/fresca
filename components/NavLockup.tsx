@@ -1,46 +1,41 @@
-import { NAV_LOCKUP, NAV_LOCKUP_STACKED } from "./navLockupSvg";
+import { NAV_LOCKUP, NAV_LOCKUP_STACKED } from "./navLockupFiles";
 
-/** Rendered size of each lockup: height in px, width from its viewBox. */
-const size = (svg: { viewBox: string }, height: number) => {
-  const [, , w, h] = svg.viewBox.split(" ").map(Number);
-  return { width: +((w / h) * height).toFixed(2), height };
-};
+/** Logo heights in px. Widths follow each file's viewBox. */
+export const LINE_HEIGHT = 40; // 600px and wider
+export const STACKED_HEIGHT = 48; // under 600px: 12px above and below in the 72px bar
+const box = (svg: { ratio: number }, height: number) => ({ width: `${+(svg.ratio * height).toFixed(2)}px`, height: `${height}px` });
 
 /**
  * The header logo: Karen's script "Fresca" with INTERIOR DESIGN in serif
- * capitals (assets/brand/, inlined so fill="currentColor" takes the header's
- * text colour: light over the hero, ink on the ivory bar and the open menu).
+ * capitals (assets/brand/). Each lockup is a static SVG (public/brand/, cached
+ * for a year) used as a CSS mask over currentColor, so it takes the header's
+ * text colour (light over the hero, ink on the ivory bar and the open menu)
+ * without its paths being in the page. app/page.tsx preloads the file for the
+ * current breakpoint. Styles: .nav-logo in globals.css.
  *
- * - 600px and wider: one line, 40px tall (capitals 7.9px).
- * - Under 600px: capitals under the script, 68px tall. At the 46px first asked
- *   for, the capitals were 4.8px; 68px is the smallest height that gives 7px.
- *
- * A server component: the path data stays in the HTML, out of the client
- * bundle. Navigation.tsx takes it as a prop. Each SVG carries its own title
- * ("Fresca Interior Design"); the hidden one is display:none, so the link has
- * one accessible name.
+ * Decorative: the home link carries the name ("Fresca Interior Design") with
+ * aria-label. Where masks are unsupported, the name shows as text instead.
  */
 export default function NavLockup() {
-  const line = size(NAV_LOCKUP, 40);
-  const stacked = size(NAV_LOCKUP_STACKED, 68);
+  return (
+    <span className="nav-logo" aria-hidden="true">
+      <span className="nav-logo-mask nav-logo-line" style={{ ...box(NAV_LOCKUP, LINE_HEIGHT), "--logo": `url(${NAV_LOCKUP.src})` } as React.CSSProperties} />
+      <span
+        className="nav-logo-mask nav-logo-stacked"
+        style={{ ...box(NAV_LOCKUP_STACKED, STACKED_HEIGHT), "--logo": `url(${NAV_LOCKUP_STACKED.src})` } as React.CSSProperties}
+      />
+      <span className="nav-logo-text">Fresca Interior Design</span>
+    </span>
+  );
+}
+
+/** Preload for the lockup the current breakpoint shows. crossOrigin matches the
+ *  CORS-mode request a CSS mask image makes, so the preload is used. */
+export function NavLockupPreload() {
   return (
     <>
-      <svg
-        viewBox={NAV_LOCKUP.viewBox}
-        role="img"
-        focusable="false"
-        className="hidden min-[600px]:block"
-        style={line}
-        dangerouslySetInnerHTML={{ __html: NAV_LOCKUP.inner }}
-      />
-      <svg
-        viewBox={NAV_LOCKUP_STACKED.viewBox}
-        role="img"
-        focusable="false"
-        className="block min-[600px]:hidden"
-        style={stacked}
-        dangerouslySetInnerHTML={{ __html: NAV_LOCKUP_STACKED.inner }}
-      />
+      <link rel="preload" as="image" href={NAV_LOCKUP.src} media="(min-width: 600px)" crossOrigin="anonymous" />
+      <link rel="preload" as="image" href={NAV_LOCKUP_STACKED.src} media="(max-width: 599.98px)" crossOrigin="anonymous" />
     </>
   );
 }
