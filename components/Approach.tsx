@@ -72,15 +72,90 @@ function buildScene({ gsap }: Motion, scene: HTMLElement, kind: Kind, pinned: bo
   const at = (pct: number) => (pct / 100) * T;
   const ease = EASE;
 
+  // The pen's path. Every stroke it follows is sampled once, about every 3 user
+  // units, in idle time one stroke at a time (and again for the wall when it
+  // changes shape): following it per frame then reads no layout, where
+  // getPointAtLength forces a style recalc on every call. A stroke needed before
+  // its turn is sampled on the spot.
+  const samples = new Map<Element, Float32Array>();
+  type Job = { el: SVGGeometryElement; len: number; n: number; a: Float32Array; i: number };
+  const begin = (el: SVGGeometryElement): Job => {
+    const len = el.getTotalLength();
+    const n = Math.max(8, Math.ceil(len / 3));
+    return { el, len, n, a: new Float32Array((n + 1) * 2), i: 0 };
+  };
+  // Runs a job until it is done (true) or `stop` says to yield (false), checked every 16 points.
+  const run = (j: Job, stop: () => boolean) => {
+    for (; j.i <= j.n; j.i++) {
+      if ((j.i & 15) === 0 && stop()) return false;
+      const pt = j.el.getPointAtLength((j.i / j.n) * j.len);
+      j.a[j.i * 2] = pt.x;
+      j.a[j.i * 2 + 1] = pt.y;
+    }
+    samples.set(j.el, j.a);
+    return true;
+  };
+  const sample = (el: SVGGeometryElement) => {
+    const j = begin(el);
+    run(j, () => false);
+    return j.a;
+  };
+  const pending = new Set<SVGGeometryElement>();
+  let job: Job | null = null;
+  // requestIdleCallback where there is one (not in every Safari), else a short timer.
+  const ric = typeof requestIdleCallback === "function";
+  const idle = (fn: (d: { timeRemaining: () => number }) => void) =>
+    ric ? requestIdleCallback(fn) : (setTimeout(() => fn({ timeRemaining: () => 8 }), 50) as unknown as number);
+  const cancelIdle = (id: number) => (ric ? cancelIdleCallback(id) : clearTimeout(id));
+  let idleId = 0;
+  const work = (d: { timeRemaining: () => number }) => {
+    idleId = 0;
+    const stop = () => d.timeRemaining() < 1;
+    while (!stop()) {
+      if (!job) {
+        const next = pending.values().next();
+        if (next.done) break;
+        pending.delete(next.value);
+        job = begin(next.value);
+      }
+      if (!run(job, stop)) break;
+      job = null;
+    }
+    if (job || pending.size) idleId = idle(work);
+  };
+  const queue = (el: SVGGeometryElement) => {
+    samples.delete(el);
+    if (job?.el === el) job = null;
+    pending.add(el);
+    if (!idleId) idleId = idle(work);
+  };
+  /** A stroke's points, sampled now if its idle turn has not come yet. */
+  const points = (el: SVGGeometryElement) => {
+    let a = samples.get(el);
+    if (!a) {
+      pending.delete(el);
+      if (job?.el === el) job = null;
+      a = sample(el);
+    }
+    return a;
+  };
+
   // Sizes follow the stage: strokes and labels stay the same on screen, the wall keeps the photo's radius.
-  let k = 1;
+  // Only what changed is written: the site refreshes ScrollTrigger on every late image
+  // load, and rewriting these would restyle and repaint all three drawings each time.
+  let k = 0;
   const measure = () => {
-    k = frame.clientWidth / VIEW_W || 1;
+    const next = frame.clientWidth / VIEW_W || 1;
+    if (next === k) return;
+    k = next;
     svg.style.setProperty("--sw", String(STROKE_PX / k));
     svg.style.setProperty("--fs", String(LABEL_PX / k));
     const d = wallPath(RADIUS / k, STROKE_PX / k / 2);
-    wall.setAttribute("d", d);
-    one(".ap-wall-sh").setAttribute("d", d);
+    if (wall.getAttribute("d") !== d) {
+      wall.setAttribute("d", d);
+      one(".ap-wall-sh").setAttribute("d", d);
+      queue(wall);
+    }
     shadow.setAttribute("transform", `translate(0 ${1 / k})`);
   };
   measure();
@@ -130,7 +205,12 @@ function buildScene({ gsap }: Motion, scene: HTMLElement, kind: Kind, pinned: bo
     const inches = Number(val.dataset.inches);
     const n = { v: 0 };
     draw.fromTo(val, { opacity: 0 }, { opacity: 1, duration: 0.04 }, t);
-    draw.fromTo(n, { v: 0 }, { v: inches, duration: 0.32, ease, onUpdate: () => (val.textContent = feet(n.v)) }, t);
+    let shown = "";
+    const show = () => {
+      const text = feet(n.v);
+      if (text !== shown) val.textContent = shown = text;
+    };
+    draw.fromTo(n, { v: 0 }, { v: inches, duration: 0.32, ease, onUpdate: show }, t);
   });
   cursor += q(".ap-dim").length ? 0.1 * (q(".ap-dim").length - 1) + 0.34 : 0;
 
@@ -180,10 +260,12 @@ function buildScene({ gsap }: Motion, scene: HTMLElement, kind: Kind, pinned: bo
   if (beat.duration()) tl.add(beat.duration(at(15)), at(45));
 
   // 60 to 80%: the photo rises from the bottom edge behind the lines and settles.
-  const photo = one<HTMLElement>(".ap-photo");
+  // Two opposite transforms, not a clip-path: the rounded window (.ap-rise) slides up
+  // into the frame while its content slides down by the same amount, so the photo
+  // stays put and is uncovered from the bottom. Nothing is repainted.
   const img = one<HTMLImageElement>(".ap-photo img");
-  const clip = (top: number) => `inset(${top}% 0% 0% 0% round ${RADIUS}px)`;
-  tl.fromTo(photo, { clipPath: clip(100) }, { clipPath: clip(0), duration: at(20), ease }, at(60));
+  tl.fromTo(one(".ap-rise"), { y: 0, yPercent: 100 }, { y: 0, yPercent: 0, duration: at(20), ease }, at(60));
+  tl.fromTo(one(".ap-rise-in"), { y: 0, yPercent: -100 }, { y: 0, yPercent: 0, duration: at(20), ease }, at(60));
   tl.fromTo(img, { scale: 1.12 }, { scale: 1, duration: at(20), ease }, at(60)).to(img, { scale: 1.03, duration: at(20) }, at(80));
   tl.fromTo(one(".ap-lines"), { opacity: 1 }, { opacity: 0.9, duration: at(4) }, at(60));
   tl.fromTo(shadow, { opacity: 0 }, { opacity: 1, duration: at(4) }, at(60));
@@ -198,8 +280,9 @@ function buildScene({ gsap }: Motion, scene: HTMLElement, kind: Kind, pinned: bo
   if (extras.length) tl.to(extras, { opacity: 0, duration: at(3) }, at(80));
   if (pinned) tl.fromTo(one(".ap-para"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: at(10), ease }, at(80));
   tl.fromTo(one(".ap-cap"), { opacity: 0 }, { opacity: 1, duration: at(8), ease }, at(82));
-  // Light: the room comes up to full brightness at the end, the one filter on the site.
-  if (kind === "ceiling") tl.fromTo(img, { filter: "brightness(0.85)" }, { filter: "brightness(1)", duration: at(10), ease }, at(86));
+  // Light: the room comes up to full brightness at the end: black over the photo at
+  // 15% (the same as brightness(0.85)) fading to nothing, opacity only.
+  if (kind === "ceiling") tl.fromTo(one(".ap-photo-dim"), { opacity: 0.15 }, { opacity: 0, duration: at(10), ease }, at(86));
   tl.set({}, {}, T);
 
   // The pen: crosshair and dot ride the end of whichever line is drawing.
@@ -210,15 +293,23 @@ function buildScene({ gsap }: Motion, scene: HTMLElement, kind: Kind, pinned: bo
   const py = gsap.quickSetter(pen, "y", "px");
   const lx = lead ? gsap.quickSetter(lead, "x") : null;
   const ly = lead ? gsap.quickSetter(lead, "y") : null;
-  const lengths = new Map<Element, number>();
+  for (const s of segments) queue(s.el);
+  if (walk) queue(walk.el);
+  const pt = { x: 0, y: 0 };
   const pointOn = (s: Segment, t: number) => {
     const p = Math.min(Math.max((t - s.t0) / (s.t1 - s.t0), 0), 1);
-    let len = lengths.get(s.el);
-    if (len === undefined) lengths.set(s.el, (len = s.el.getTotalLength()));
-    return s.el.getPointAtLength(ease(p) * len);
+    const a = points(s.el);
+    const n = a.length / 2 - 1;
+    const f = ease(p) * n;
+    const i = Math.min(Math.floor(f), n - 1);
+    const r = f - i;
+    pt.x = a[i * 2] + (a[i * 2 + 2] - a[i * 2]) * r;
+    pt.y = a[i * 2 + 1] + (a[i * 2 + 3] - a[i * 2 + 1]) * r;
+    return pt;
   };
   let last: Segment | null = null;
   let lastP = -1;
+  let lastBeat = -1;
   const follow = () => {
     const t = draw.time();
     let seg: Segment | null = null;
@@ -235,10 +326,11 @@ function buildScene({ gsap }: Motion, scene: HTMLElement, kind: Kind, pinned: bo
         lastP = p;
       }
     }
-    if (walk && lx && ly) {
-      const pt = pointOn(walk, beat.time());
-      lx(pt.x);
-      ly(pt.y);
+    if (walk && lx && ly && beat.time() !== lastBeat) {
+      lastBeat = beat.time();
+      const p = pointOn(walk, lastBeat);
+      lx(p.x);
+      ly(p.y);
     }
   };
   // On a timer the scene's own updates drive it; held, the section's ticker does (see below).
@@ -248,9 +340,16 @@ function buildScene({ gsap }: Motion, scene: HTMLElement, kind: Kind, pinned: bo
   const remeasure = () => {
     measure();
     lastP = -1;
+    lastBeat = -1;
     follow();
   };
-  return { tl, remeasure, follow };
+  const kill = () => {
+    if (idleId) cancelIdle(idleId);
+    idleId = 0;
+    job = null;
+    pending.clear();
+  };
+  return { tl, remeasure, follow, kill };
 }
 
 /**
@@ -269,8 +368,10 @@ function buildScene({ gsap }: Motion, scene: HTMLElement, kind: Kind, pinned: bo
  * Reduced motion and no JavaScript: no hold, no drawing; each step shows its
  * photo and caption, and the drawing small and finished beside the paragraph.
  *
- * Performance: transforms, opacity, clip-path and stroke-dashoffset only (plus
- * the Light photo's brightness). Everything is reverted on unmount.
+ * Performance: the scrub moves transform, opacity and stroke-dashoffset only
+ * (the label letters step their fill-opacity on, the measurements count up as
+ * text). The pen follows precomputed points, so no frame reads layout.
+ * Everything is reverted on unmount.
  */
 export default function Approach() {
   const root = useRef<HTMLElement>(null);
@@ -295,22 +396,29 @@ export default function Approach() {
         const remeasure = () => built.forEach((b) => b.remeasure());
         ScrollTrigger.addEventListener("refreshInit", remeasure);
 
-        // The hold. CSS sticky does it until this runs, but Safari 27 will not stick
-        // under body's overflow-x: hidden. From here the panel is held by a transform
-        // that follows the scroll inside the same tall wrapper: no layout changes
-        // (a fixed-position pin registered as two full-screen layout shifts), and
-        // Lenis scrolls and updates ScrollTrigger in the same frame, so it never lags.
+        // One ScrollTrigger holds the panel and drives everything in it. The hold is
+        // its pin, applied as a transform (pinType "transform") inside the same tall
+        // wrapper, which already reserves the scroll (so pinSpacing: false): CSS
+        // sticky holds the panel until this runs, but Safari 27 will not stick under
+        // body's overflow-x: hidden, and a fixed-position pin registered as two
+        // full-screen layout shifts. Lenis scrolls and updates ScrollTrigger on the
+        // same ticker, so the pin moves in the frame the page scrolls.
         const panel = one(".ap");
         gsap.set(panel, { position: "relative" });
-        const holdY = gsap.quickSetter(panel, "y", "px");
-        const hold = (self: ScrollTrigger) => holdY(Math.min(Math.max(self.scroll() - self.start, 0), self.end - self.start));
-        ScrollTrigger.create({ trigger: section, start: "top top", end: "bottom bottom", onUpdate: hold, onToggle: hold, onRefresh: hold });
-
         const master = gsap.timeline({
           defaults: { ease: "none" },
           // No invalidateOnRefresh: no value here depends on layout, and the site refreshes on every
           // late image load (components/SmoothScroll.tsx), which would re-record every tween.
-          scrollTrigger: { trigger: section, start: "top top", end: "bottom bottom", scrub: SCRUB },
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: SCRUB,
+            pin: panel,
+            pinType: "transform",
+            pinSpacing: false,
+            anticipatePin: 1,
+          },
         });
 
         // Scene counter and pens, from the timeline's time on each tick. Not from its
@@ -348,6 +456,7 @@ export default function Approach() {
 
         return () => {
           gsap.ticker.remove(tick);
+          built.forEach((b) => b.kill());
           ScrollTrigger.removeEventListener("refreshInit", remeasure);
           counter.textContent = "01";
         };
@@ -368,7 +477,10 @@ export default function Approach() {
             onEnter: () => tl.play(),
           });
         });
-        return () => ScrollTrigger.removeEventListener("refreshInit", remeasure);
+        return () => {
+          built.forEach((b) => b.kill());
+          ScrollTrigger.removeEventListener("refreshInit", remeasure);
+        };
       });
 
       return () => {
@@ -419,13 +531,18 @@ export default function Approach() {
               <figure className="ap-stage">
                 <div className="ap-frame">
                   <div className="ap-photo">
-                    <Photo
-                      src={panel.photo.src}
-                      alt={panel.photo.alt}
-                      sizes="(min-width: 1024px) min(56vw, 108vh), calc(100vw - 48px)"
-                      box={3 / 2}
-                      style={{ objectPosition: panel.photo.focus }}
-                    />
+                    <div className="ap-rise">
+                      <div className="ap-rise-in">
+                        <Photo
+                          src={panel.photo.src}
+                          alt={panel.photo.alt}
+                          sizes="(min-width: 1024px) min(56vw, 108vh), calc(100vw - 48px)"
+                          box={3 / 2}
+                          style={{ objectPosition: panel.photo.focus }}
+                        />
+                        <div className="ap-photo-dim" aria-hidden="true" />
+                      </div>
+                    </div>
                   </div>
                   <ApproachDrawing kind={panel.drawing} />
                   {panel.drawing === "elevation" && (

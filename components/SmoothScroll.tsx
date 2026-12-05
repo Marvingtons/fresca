@@ -37,8 +37,12 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     let offScroll = () => {};
     let timer: number | undefined;
     let refresh = () => {};
+    // The page's height at the last refresh. Images carry their width and height, so
+    // a late load normally moves nothing; refreshing anyway re-measures every trigger
+    // (and re-seats the Approach pin) for no change, a long task each time.
+    let height = -1;
     const onLoadCapture = (e: Event) => {
-      if (e.target instanceof HTMLImageElement) refresh();
+      if (e.target instanceof HTMLImageElement && document.documentElement.scrollHeight !== height) refresh();
     };
 
     // GSAP and Lenis load after hydration (lib/gsap.ts). No Lenis under reduced motion.
@@ -59,11 +63,15 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
         lenisRef.current = lenis;
       }
 
-      // Recalculate trigger positions once fonts and images have settled.
+      // Recalculate trigger positions once fonts and images have settled, and after a
+      // late image load only if it changed the page's height.
       refresh = () => {
         if (cancelled) return;
         window.clearTimeout(timer);
-        timer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+        timer = window.setTimeout(() => {
+          ScrollTrigger.refresh();
+          height = document.documentElement.scrollHeight;
+        }, 150);
       };
       document.fonts?.ready.then(() => refresh());
       if (document.readyState === "complete") refresh();

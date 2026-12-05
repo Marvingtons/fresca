@@ -429,6 +429,7 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
 .ap-veil {
   background: var(--ground);
   opacity: 0;
+  will-change: opacity;
 }
 
 .ap-dock,
@@ -504,6 +505,25 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   overflow: hidden;
   border-radius: var(--ap-radius);
 }
+/* The photo's rise (components/Approach.tsx): a rounded window and its content,
+   moved in opposite directions. At rest both sit at 0 and show the photo. */
+.ap-rise,
+.ap-rise-in {
+  position: absolute;
+  inset: 0;
+}
+.ap-rise {
+  overflow: hidden;
+  border-radius: var(--ap-radius);
+}
+/* Black at 15% dims the Light photo like brightness(0.85), then fades. */
+.ap-photo-dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
 .ap-cap {
   margin-top: 14px;
   color: rgba(244, 242, 235, 0.7);
@@ -573,9 +593,17 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   inset: 0;
   pointer-events: none;
 }
-.ap-motion .ap-photo {
-  clip-path: inset(100% 0% 0% 0% round var(--ap-radius));
-  will-change: clip-path;
+.ap-motion .ap-rise {
+  transform: translateY(100%);
+  will-change: transform;
+}
+.ap-motion .ap-rise-in {
+  transform: translateY(-100%);
+  will-change: transform;
+}
+/* The drawing on its own layer: its strokes repaint as they draw, nothing else does. */
+.ap-motion .ap-live {
+  will-change: transform;
 }
 .ap-motion .ap-photo img {
   transform: scale(1.12);
