@@ -163,12 +163,13 @@ export default function Hero() {
         <div className="hero-shade absolute inset-0 bg-[linear-gradient(to_bottom,rgba(20,18,16,0)_45%,rgba(20,18,16,.72)_100%)]" />
       </div>
 
-      {/* The block's bottom edge sits 12% of the hero height above the bottom. */}
+      {/* The headline stays where it was (its block once ended 12% above the
+          bottom); the spacing below it is in globals.css (.hero-content). */}
       <div
         aria-hidden={textHidden || undefined}
-        className="hero-content absolute inset-x-0 bottom-[12%] flex flex-col items-center px-pad text-center text-white"
+        className="hero-content absolute inset-x-0 flex flex-col items-center px-pad text-center text-white"
       >
-        <h1 className="font-cormorant text-[clamp(44px,7.2vw,112px)] font-medium leading-[.95] tracking-[-.01em]">
+        <h1 className="font-cormorant text-[length:var(--hero-f)] font-medium leading-[.95] tracking-[-.01em]">
           <span className="sr-only">{hero.srPrefix} </span>
           <Line reveal={false} className="hero-ln -mb-[.22em] pb-[.22em]">
             {hero.lines[0]}
@@ -181,8 +182,8 @@ export default function Hero() {
             </Line>
           )}
         </h1>
-        <p className="hero-fade mt-5 max-w-[34ch] font-outfit text-base font-light text-white/[.86] sm:text-[17px]">{hero.text}</p>
-        <p className="hero-fade mt-4 font-outfit text-[12px] font-normal uppercase tracking-[.18em] text-white/70">{site.location}</p>
+        <p className="hero-fade hero-tagline max-w-[34ch] font-outfit font-light text-white/[.86]">{hero.text}</p>
+        <p className="hero-fade hero-location font-outfit text-[12px] font-normal uppercase tracking-[.18em] text-white/70">{site.location}</p>
       </div>
     </section>
   );
