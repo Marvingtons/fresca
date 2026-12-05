@@ -302,27 +302,25 @@ html[data-hero-focus] .hero-focus {
 }
 /* Hero type spacing (Hero.tsx). Every gap is measured between the letters, not
    the line boxes:
-   - headline baseline to tagline cap top: 0.9 x the headline size (--hero-f),
+   - headline baseline to tagline cap top: 0.58 x the headline size (--hero-f),
      which leaves the brush underline (0.30em to 0.41em or 0.43em under the
-     baseline) more than its own height of clear space before the tagline;
-   - tagline baseline to location cap top: 0.5729 x --hero-f, the same 0.6365
+     baseline) at least its own height of clear space before the tagline;
+   - tagline baseline to location cap top: 0.3692 x --hero-f, the same 0.6365
      ratio to the first gap the two had at 1440 before (27.4px to 43.1px).
    Converted to margins with the line metrics: the headline line (line-height
    .95) ends 0.1591em under its baseline. Outfit has ascent 1, descent 0.26 and
    cap height 0.688, so in a 24px line the tagline's cap top sits
    12px - 0.318em under the line top and its line ends 12px - 0.37em under its
    baseline; the location's cap top sits 5.71px into its 19.2px line.
-   The block grows downward only: its bottom offset (12% before) drops by the
-   margins added over the old ones (20px and 16px), so the headline stays put.
-   The 24px floor only applies on short wide windows (under about 720px tall
-   at 1440), where the location line would otherwise reach the bottom edge;
-   there the headline rises instead. */
+   Only the lines below the headline move: its bottom offset (12% before)
+   changes by the margins' difference from the old ones (20px and 16px), so
+   the headline stays put. */
 .hero-content {
   --hero-f: clamp(44px, 7.2vw, 112px);
   --hero-t: 16px;
-  --hero-mt1: calc(0.7409 * var(--hero-f) - 12px + 0.318 * var(--hero-t));
-  --hero-mt2: calc(0.5729 * var(--hero-f) - 17.71px + 0.37 * var(--hero-t));
-  bottom: max(24px, calc(12% - (var(--hero-mt1) - 20px) - (var(--hero-mt2) - 16px)));
+  --hero-mt1: calc(0.4209 * var(--hero-f) - 12px + 0.318 * var(--hero-t));
+  --hero-mt2: calc(0.3692 * var(--hero-f) - 17.71px + 0.37 * var(--hero-t));
+  bottom: calc(12% - (var(--hero-mt1) - 20px) - (var(--hero-mt2) - 16px));
 }
 @media (min-width: 640px) {
   .hero-content {
