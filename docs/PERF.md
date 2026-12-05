@@ -379,3 +379,19 @@ False positives, left as is:
 ## Screenshots
 
 Production preview, after all fixes: `docs/screens/perf/`. Hero, plate wall, slider, plan panel and Approach at 1440 and 390.
+
+## (01) studio wall, bigger plates (5 December 2026)
+
+Plates now span columns of the 12-column grid: landscape 7 and portrait 5 from 1024px, 10 and 7 from 600px, full width under 600px. They have their own srcset ladder (`<name>-p<width>`, scripts/grade-images.mjs): landscape 480 / 800 / 1100 / 1394, portrait 480 / 600 / 800 / 986. The largest file is 1.3x the plate's width at 1920. AVIF is quality 50 with 4:2:0 chroma and WebP is quality 72, lower than the rest of the site, so that the wall costs about what the small plates did. `sizes` is the column width at each breakpoint, with no crop factor.
+
+Wall image bytes, cold load, then scrolled through the section (Chrome, `next start`). The files chosen by Safari 27 at 1440 1x were the same as Chrome's.
+
+| Viewport | Before | After | |
+|---|---|---|---|
+| 1440x900, 1x | 166,087 B | 178,401 B | +7.4% |
+| 1440x900, 2x | 397,448 B | 405,690 B | +2.1% |
+| 1920x1080, 1x | 225,642 B | 287,557 B | +27.4% |
+| 1920x1080, 2x | 474,427 B | 405,690 B | -14.5% |
+| 1440x900 1x, at load before any scroll | 98,274 B | 43,446 B | |
+
+Lighthouse mobile on the OpenNext preview, three runs: score 83 / 83 / 83, LCP 4640 / 4579 / 4591 ms, CLS 0 / 0 / 0, FCP 1377 / 1364 / 1363 ms, TBT 19 / 13 / 20 ms.

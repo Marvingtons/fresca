@@ -381,6 +381,35 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   }
 }
 
+/* (01) studio wall. Tops are in cqw (hundredths of the wall's width), so the
+   wall is a container. Plates span columns of the site's 12-column grid (24px
+   gutters inside --pad); the srcset sizes in components/StudioWall.tsx match. */
+.wall {
+  container-type: inline-size;
+  --col: calc((100% - 264px) / 12);
+}
+.pl {
+  width: 100%;
+}
+@media (min-width: 600px) {
+  .pl[data-shape="landscape"] {
+    width: calc(10 * var(--col) + 216px);
+  }
+  .pl[data-shape="portrait"] {
+    width: calc(7 * var(--col) + 144px);
+  }
+}
+@media (min-width: 1024px) {
+  .pl {
+    left: calc((var(--c) - 1) * (var(--col) + 24px));
+  }
+  .pl[data-shape="landscape"] {
+    width: calc(7 * var(--col) + 144px);
+  }
+  .pl[data-shape="portrait"] {
+    width: calc(5 * var(--col) + 96px);
+  }
+}
 /* Plate labels: on the narrowest plates everything stacks in one column. */
 .pl {
   container-type: inline-size;

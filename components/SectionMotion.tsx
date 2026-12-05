@@ -8,7 +8,7 @@
  */
 import { useEffect } from "react";
 import { useMotion } from "@/lib/gsap";
-import { DESKTOP_MOTION, MOTION, revealLines } from "@/lib/motion";
+import { MOTION, revealLines } from "@/lib/motion";
 
 const byId = (id: string) => document.getElementById(id)!;
 
@@ -76,6 +76,8 @@ export function FooterMotion() {
 /** Karen round 3: plates travel a third less than before, with heavier scrub smoothing. */
 const PLATE_TRAVEL = 2 / 3;
 const PLATE_SCRUB = 1.2;
+/** The wall is laid out (StudioWall.tsx) from 1024px, a single column under it. */
+const WALL_MOTION = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
 
 export function StudioWallMotion({ drift }: { drift: number }) {
   useMotion(
@@ -118,8 +120,9 @@ export function StudioWallMotion({ drift }: { drift: number }) {
       });
 
       // Desktop: every word, plate and paragraph drifts up at its own speed.
-      // Plates travel less and smooth more (PLATE_TRAVEL, PLATE_SCRUB).
-      mm.add(DESKTOP_MOTION, () => {
+      // Plates travel less and smooth more (PLATE_TRAVEL, PLATE_SCRUB). From
+      // 1024px only: under it the wall is one column, where drift would overlap.
+      mm.add(WALL_MOTION, () => {
         gsap.utils.toArray<HTMLElement>("[data-speed]").forEach((el) => {
           const plate = el.classList.contains("pl");
           const speed = parseFloat(el.dataset.speed ?? "1") * (plate ? PLATE_TRAVEL : 1);

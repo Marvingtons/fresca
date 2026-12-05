@@ -31,6 +31,7 @@ export default function Photo({
   alt,
   sizes,
   box,
+  set = "site",
   eager = false,
   className = "",
   style,
@@ -42,6 +43,8 @@ export default function Photo({
   sizes: string;
   /** Width / height of the box the photo covers, when it is fixed. */
   box?: number;
+  /** "plate": the studio wall's own, smaller ladder (scripts/grade-images.mjs). */
+  set?: "site" | "plate";
   eager?: boolean;
   className?: string;
   style?: CSSProperties;
@@ -51,8 +54,8 @@ export default function Photo({
   const fit = coverSizes(sizes, entry, box);
   return (
     <picture>
-      <source type="image/avif" srcSet={photoSrcSet(src, "avif")} sizes={fit} />
-      <source type="image/webp" srcSet={photoSrcSet(src, "webp")} sizes={fit} />
+      <source type="image/avif" srcSet={photoSrcSet(src, "avif", set)} sizes={fit} />
+      <source type="image/webp" srcSet={photoSrcSet(src, "webp", set)} sizes={fit} />
       {/* eslint-disable-next-line @next/next/no-img-element -- pre-built srcsets above; next/image would re-encode them */}
       <img
         ref={ref}

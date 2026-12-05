@@ -9,6 +9,8 @@
 //   public/images/<GRADE>/<name>-<width>.avif   AVIF quality 60
 //   public/images/<GRADE>/<name>-<width>.webp   WebP quality 82
 //   public/images/<GRADE>/<name>.jpg            JPEG fallback (and JSON-LD contentUrl)
+//   public/images/<GRADE>/<name>-p<width>.*      studio wall plates only: their own ladder
+//                                               (PLATE_LADDER), AVIF and WebP, smaller files
 //   content/images.json                         sizes, read by components/Photo.tsx
 //   public/media/fresca-hero-poster-v3.*        the hero poster, same grade, 1920x1080, served
 //                                               from the site as the LCP image (a copy also
@@ -44,6 +46,18 @@ const POSTER_NAME = "fresca-hero-poster-v3";
 const POSTER_MATCH = path.resolve("assets/prepared/hero-poster-film-match.json");
 const WIDTHS = [480, 768, 1200, 1600, 2000];
 const FALLBACK_WIDTH = 1600;
+/**
+ * (01) studio wall plates have their own ladder, sized to the plate's column span
+ * (components/StudioWall.tsx): landscape plates take 7 of 12 columns, portrait 5.
+ * The largest file is 1.3x the plate's width at 1920 (7 columns 1073px, 5 columns
+ * 759px), so a 2x screen at 1440 or 1920 gets that file, not a 1600 or 2000 one.
+ * The steps are what 1x screens pick: 800/600 at 1440, 1100/800 at 1920.
+ * Quality is lower than the rest of the site (AVIF 50 with 4:2:0 chroma, WebP 72)
+ * so the bigger plates cost about what the small ones did (docs/PERF.md).
+ */
+const PLATE_LADDER = { landscape: [480, 800, 1100, 1394], portrait: [480, 600, 800, 986] };
+const PLATE_AVIF = { quality: 50, effort: 6, chromaSubsampling: "4:2:0" };
+const PLATE_WEBP = { quality: 72, effort: 5 };
 const BOARDS = new Set(["color-floor-plan", "kitchen-material-board", "lighting-ceiling-plan"]);
 
 /** Whites further than this from the set's typical red/blue balance get corrected. */
@@ -98,6 +112,9 @@ async function grade(input, wb) {
 
 const site = await readFile("content/site.ts", "utf8");
 const used = [...new Set([...site.matchAll(/img\("([a-z0-9-]+)"\)/g)].map((m) => m[1]))].sort();
+// Plates on the studio wall: every img("...") inside `export const studio`.
+const studioBlock = site.slice(site.indexOf("export const studio"), site.indexOf("\n};", site.indexOf("export const studio")));
+const plates = new Set([...studioBlock.matchAll(/kind: "plate"[^}]*?img\("([a-z0-9-]+)"\)/g)].map((m) => m[1]));
 const sheet = process.argv.includes("--sheet");
 const posterOnly = process.argv.includes("--poster-only");
 const pairs = []; // contact sheet: [label, before, after]
@@ -133,6 +150,23 @@ for (const name of used) {
     .jpeg({ quality: 82, mozjpeg: true })
     .toFile(path.join(OUT, `${name}.jpg`));
   manifest[name] = { width, height, widths };
+  if (plates.has(name)) {
+    // Never above the master: a smaller master ends the ladder at its own width.
+    const ladder = PLATE_LADDER[width >= height ? "landscape" : "portrait"];
+    const pw = ladder.filter((w) => w <= width);
+    if (width < ladder.at(-1) && !pw.includes(width)) pw.push(width);
+    const sizes = [];
+    for (const w of pw) {
+      const sized = () => from(master).resize({ width: w });
+      const avif = await sized().avif(PLATE_AVIF).toBuffer();
+      const webp = await sized().webp(PLATE_WEBP).toBuffer();
+      await writeFile(path.join(OUT, `${name}-p${w}.avif`), avif);
+      await writeFile(path.join(OUT, `${name}-p${w}.webp`), webp);
+      sizes.push(`${w}: ${(avif.length / 1024).toFixed(0)}/${(webp.length / 1024).toFixed(0)}`);
+    }
+    manifest[name].plate = pw;
+    console.log(`  plate ladder (KB avif/webp) ${sizes.join(", ")}`);
+  }
   const note = board ? "board, not graded" : wb ? `white balance R x${wb[0].toFixed(3)} B x${wb[2].toFixed(3)}` : "";
   console.log(`${name.padEnd(34)} ${width}x${height}  ${widths.join(",").padEnd(24)} ${(bytes / 1024).toFixed(0).padStart(5)} KB  ${note}`);
   if (sheet) pairs.push([`${name}${note ? `  (${note})` : ""}`, await sharp(file).resize(400).png().toBuffer(), await from(master).resize(400).png().toBuffer()]);

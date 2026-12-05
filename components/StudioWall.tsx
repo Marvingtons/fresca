@@ -4,11 +4,32 @@ import Line from "./LineReveal";
 import Photo from "./Photo";
 import { StudioWallMotion } from "./SectionMotion";
 
-const at = (x: string, y: string, w?: string) => ({ "--x": x, "--y": y, "--w": w }) as CSSProperties;
+const at = (x: string, y: number) => ({ "--x": x, "--y": `${y}cqw` }) as CSSProperties;
 
-// Every piece is absolutely placed on desktop; on mobile the wall becomes a
-// staggered single column in source order.
+// From 1024px every piece is absolutely placed (y in cqw, hundredths of the
+// wall's width); under 1024px the wall becomes a staggered single column in
+// source order.
 const placed = "absolute left-[var(--x)] top-[var(--y)]";
+
+/**
+ * Plate widths, as in app/globals.css (.pl): the 12-column grid's columns are
+ * (W - 11 x 24px) / 12, where W is the viewport less the side padding
+ * (--pad: clamp(16px, 2.2vw, 32px), so 32px from 1455px, 2.2vw from 728px).
+ * From 1024px a landscape plate spans 7 columns and a portrait one 5; from
+ * 600px, 10 and 7; under 600px the full width. `sizes` says exactly that.
+ */
+function plateSizes(span: { wide: number; mid: number }) {
+  const cols = (n: number, w: string) => `calc(${n} * (${w} - 264px) / 12 + ${(n - 1) * 24}px)`;
+  return [
+    `(min-width: 1455px) ${cols(span.wide, "100vw - 64px")}`,
+    `(min-width: 1024px) ${cols(span.wide, "95.6vw")}`,
+    `(min-width: 728px) ${cols(span.mid, "95.6vw")}`,
+    `(min-width: 600px) ${cols(span.mid, "100vw - 32px")}`,
+    "calc(100vw - 32px)",
+  ].join(", ");
+}
+const LANDSCAPE = plateSizes({ wide: 7, mid: 10 });
+const PORTRAIT = plateSizes({ wide: 5, mid: 7 });
 
 function WallPiece({ item }: { item: WallItem }) {
   if (item.kind === "word") {
@@ -17,7 +38,7 @@ function WallPiece({ item }: { item: WallItem }) {
         aria-hidden="true"
         data-speed={item.speed}
         style={at(item.x, item.y)}
-        className={`${placed} z-[1] whitespace-nowrap font-serif text-[clamp(64px,9.2vw,152px)] font-normal leading-[.9] tracking-[-.02em] max-md:text-[19vw] ${item.right ? "max-md:self-end" : ""}`}
+        className={`${placed} z-[1] whitespace-nowrap font-serif text-[clamp(64px,9.2vw,152px)] font-normal leading-[.9] tracking-[-.02em] max-md:text-[19vw] ${item.right ? "max-[1023.98px]:self-end" : ""}`}
       >
         <Line>{item.italic ? <em>{item.text}</em> : item.text}</Line>
       </span>
@@ -29,7 +50,7 @@ function WallPiece({ item }: { item: WallItem }) {
       <p
         data-speed={item.speed}
         style={{ ...at(item.x, item.y), "--mw": item.maxWidth } as CSSProperties}
-        className={`art-p ${placed} z-[2] m-0 max-w-[330px] text-[15px] text-body md:max-w-[var(--mw)]`}
+        className={`art-p ${placed} z-[2] m-0 max-w-[330px] text-[15px] text-body min-[1024px]:max-w-[var(--mw)]`}
       >
         {item.text}
         {item.link && (
@@ -47,17 +68,15 @@ function WallPiece({ item }: { item: WallItem }) {
     );
   }
 
-  const mobileWidth = item.right ? 50 : 64;
-  const ratio = (r: string) => {
-    const [w, h] = r.split("/").map(Number);
-    return w / h;
-  };
+  const [rw, rh] = item.ratio.split("/").map(Number);
+  const landscape = rw > rh;
   return (
     // A plain figure until project pages exist: plates link nowhere.
     <figure
       data-speed={item.speed}
-      style={at(item.x, item.y, item.w)}
-      className={`pl ${placed} z-[2] w-[var(--w)] text-ink ${item.right ? "max-md:!w-1/2 max-md:self-end" : "max-md:!w-[64%]"}`}
+      data-shape={landscape ? "landscape" : "portrait"}
+      style={{ "--c": item.col, "--y": `${item.y}cqw` } as CSSProperties}
+      className={`pl absolute top-[var(--y)] z-[2] text-ink ${item.right ? "max-[1023.98px]:self-end" : ""}`}
     >
       <div className="pl-frame relative overflow-hidden bg-ground-2" style={{ aspectRatio: item.ratio }}>
         <div
@@ -65,12 +84,9 @@ function WallPiece({ item }: { item: WallItem }) {
           className={`pl-img absolute left-0 ${item.focus === "top" ? "top-0" : "top-[-10%]"} h-[120%] w-full`}
         >
           {/* The photo layer is 120% of the frame's height (parallax room). */}
-          <Photo
-            src={item.src}
-            alt={item.alt}
-            sizes={`(min-width: 861px) ${parseFloat(item.w)}vw, ${mobileWidth}vw`}
-            box={ratio(item.ratio) / 1.2}
-          />
+          {/* The plate's own ladder; sizes are the plate's column widths, so the
+              largest file (1.3x the plate at 1920) is what a 2x screen gets. */}
+          <Photo src={item.src} alt={item.alt} set="plate" sizes={landscape ? LANDSCAPE : PORTRAIT} />
         </div>
       </div>
       {/* Plate number, title, location, then a hairline. */}
@@ -89,23 +105,21 @@ function WallPiece({ item }: { item: WallItem }) {
 }
 
 export default function StudioWall() {
-
-
   return (
     <section
-     
       id="about"
       aria-label="The studio"
-      style={{ "--wall-h": studio.height } as CSSProperties}
-      className="relative mx-pad h-[var(--wall-h)] max-md:flex max-md:h-auto max-md:flex-col max-md:gap-7 max-md:pb-[72px] max-md:pt-24 max-md:[&>*]:!relative max-md:[&>*]:!left-auto max-md:[&>*]:!top-auto"
+      className="wall relative mx-pad max-[1023.98px]:flex max-[1023.98px]:flex-col max-[1023.98px]:gap-7 max-[1023.98px]:pb-[72px] max-[1023.98px]:pt-24 max-[1023.98px]:[&>*]:!relative max-[1023.98px]:[&>*]:!left-auto max-[1023.98px]:[&>*]:!top-auto"
     >
+      {/* The wall's height on desktop, in cqw like every top on it. */}
+      <div aria-hidden="true" className="max-[1023.98px]:hidden" style={{ height: `${studio.height}cqw` }} />
       {/* The big words are aria-hidden, so their line is read here. Keeps its margins
           (they space the mobile column). */}
       <p className="sr-only mx-0 my-5">{studio.srHeading}</p>
-      <div className="wall-caption cap absolute inset-x-0 top-[3%] flex justify-between text-muted max-md:-order-1">
+      {/* 6.75vh: where it sat when the wall was 225vh tall (3% down). */}
+      <div className="wall-caption cap absolute inset-x-0 top-[6.75vh] flex justify-between text-muted max-[1023.98px]:-order-1">
         <h2 className="whitespace-nowrap">{studio.caption[0]}</h2>
-        <span className="text-right">
-{studio.caption[1]}</span>
+        <span className="text-right">{studio.caption[1]}</span>
       </div>
       {studio.items.map((item, i) => (
         <WallPiece key={i} item={item} />
