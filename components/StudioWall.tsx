@@ -85,8 +85,16 @@ function WallPiece({ item }: { item: WallItem }) {
         >
           {/* The photo layer is 120% of the frame's height (parallax room). */}
           {/* The plate's own ladder; sizes are the plate's column widths, so the
-              largest file (1.3x the plate at 1920) is what a 2x screen gets. */}
-          <Photo src={item.src} alt={item.alt} set="plate" sizes={landscape ? LANDSCAPE : PORTRAIT} />
+              largest file (1.3x the plate at 1920) is what a 2x screen gets.
+              With cropSizes, Photo widens them by the crop (Pl. 01 only). */}
+          <Photo
+            src={item.src}
+            alt={item.alt}
+            set="plate"
+            sizes={landscape ? LANDSCAPE : PORTRAIT}
+            // The photo layer is 120% of the frame's height, so the box is ratio / 1.2.
+            box={item.cropSizes ? rw / rh / 1.2 : undefined}
+          />
         </div>
       </div>
       {/* Plate number, title, location, then a hairline. */}

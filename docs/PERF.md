@@ -382,7 +382,7 @@ Production preview, after all fixes: `docs/screens/perf/`. Hero, plate wall, sli
 
 ## (01) studio wall, bigger plates (5 December 2026)
 
-Plates now span columns of the 12-column grid: landscape 7 and portrait 5 from 1024px, 10 and 7 from 600px, full width under 600px. They have their own srcset ladder (`<name>-p<width>`, scripts/grade-images.mjs): landscape 480 / 800 / 1100 / 1394, portrait 480 / 600 / 800 / 986. The largest file is 1.3x the plate's width at 1920. AVIF is quality 50 with 4:2:0 chroma and WebP is quality 72, lower than the rest of the site, so that the wall costs about what the small plates did. `sizes` is the column width at each breakpoint, with no crop factor.
+Plates now span columns of the 12-column grid: landscape 7 and portrait 5 from 1024px, 10 and 7 from 600px, full width under 600px. They have their own srcset ladder (`<name>-p<width>`, scripts/grade-images.mjs): landscape 480 / 800 / 1100 / 1394, portrait 480 / 600 / 800 / 986. The largest file is 1.3x the plate's width at 1920. AVIF is quality 50 with 4:2:0 chroma and WebP is quality 72, lower than the rest of the site, so that the wall costs about what the small plates did. `sizes` is the column width at each breakpoint. The one exception is Pl. 01 (`cropSizes`, 7 December): the wide kitchen photo is shown about 1.34x the plate's width, so its `sizes` is widened by that factor and 1x screens get a file that is sharp after the crop.
 
 Wall image bytes, cold load, then scrolled through the section (Chrome, `next start`). The files chosen by Safari 27 at 1440 1x were the same as Chrome's.
 
@@ -395,3 +395,5 @@ Wall image bytes, cold load, then scrolled through the section (Chrome, `next st
 | 1440x900 1x, at load before any scroll | 98,274 B | 43,446 B | |
 
 Lighthouse mobile on the OpenNext preview, three runs: score 83 / 83 / 83, LCP 4640 / 4579 / 4591 ms, CLS 0 / 0 / 0, FCP 1377 / 1364 / 1363 ms, TBT 19 / 13 / 20 ms.
+
+After `cropSizes` on Pl. 01 (7 December): at 1440 1x it loads the 1100 file (31,312 B) in place of the 800 (19,692 B). The wall at 1440 1x is 190,021 B, +14.4% on before; at 1440 2x it is unchanged (405,690 B, already the largest file); at 1920 1x 300,331 B (+33.1%). At 390 3x Pl. 01 now takes the 1394 file.

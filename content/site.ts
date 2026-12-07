@@ -181,6 +181,10 @@ type WallPlate = {
   /** "top": the photo's top edge stays in the frame as it drifts (for a ceiling
    *  that is the point of the photo). Default drift can hide up to 16% of the top. */
   focus?: "top";
+  /** `sizes` includes how much wider the crop shows the photo than the plate, so
+   *  1x screens get a file that is sharp after the crop. Only Pl. 01: the wide
+   *  kitchen photo is shown about 1.34x the plate's width (docs/PERF.md). */
+  cropSizes?: true;
 };
 /** maxWidth keeps a paragraph clear of the photo to its right at narrow widths. */
 type WallText = { kind: "text"; text: string; link?: { href: string; label: string }; x: string; y: number; speed: number; maxWidth: string };
@@ -198,7 +202,7 @@ export const studio = {
     {
       kind: "plate", no: "Pl. 01", title: "Modern Coastal Kitchen", city: "Solana Beach",
       alt: "Kitchen in Solana Beach with white shaker cabinets, a black range hood, a marble island and three glass pendants",
-      src: img("black-hood-kitchen-island"), ratio: "4/3", col: 1, y: 22, speed: 1.25,
+      src: img("black-hood-kitchen-island"), ratio: "4/3", col: 1, y: 22, speed: 1.25, cropSizes: true,
       caption: "Glass pendants ×3",
     },
     {
