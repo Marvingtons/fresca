@@ -41,8 +41,6 @@ export default function Approach() {
     <section id="approach" aria-label="My approach" className="ap-wrap">
       <script dangerouslySetInnerHTML={{ __html: FLAG }} />
       <div className="ap">
-        <div className="ap-grain" aria-hidden="true" />
-
         <div className="ap-top">
           <h2 className="ap-label cap">{approach.eyebrow}</h2>
           <p className="ap-dock font-cormorant" aria-hidden="true">

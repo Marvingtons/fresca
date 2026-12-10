@@ -1,5 +1,5 @@
 import type { Motion } from "@/lib/gsap";
-import { LIGHTS, PIECES, VIEW, feet } from "./approachPlan";
+import { CIRCLE_FROM, LIGHTS, PIECES, VIEW, feet } from "./approachPlan";
 
 /**
  * (04) Approach motion. Loaded after hydration with GSAP (components/ApproachMotion.tsx).
@@ -9,13 +9,16 @@ import { LIGHTS, PIECES, VIEW, feet } from "./approachPlan";
  * them onto a timeline: onto the scroll when pinned (1.5 screens a step), onto
  * about 5 seconds when stacked.
  *
- * Pinned: one ScrollTrigger pins the panel and scrubs one master timeline.
+ * Pinned: one ScrollTrigger pins the panel, and its progress sets one master timeline.
  * Nothing else scrubs and nothing else pins. Text (title, hairline,
  * paragraph, list rows, figures) is not scrubbed: timed reveals fire when the
  * master timeline's time reaches their step or row.
  *
- * Only transform, opacity, clip-path and stroke-dashoffset change, plus the
- * counting values as text. Shadows are their own layers, crossfaded.
+ * Only transform, opacity and stroke-dashoffset change, plus the counting
+ * values as text. No clip-path: every reveal is a window and its contents
+ * moving in opposite directions (or, for the lamps photo, a circle scaling up
+ * with the photo counter-scaled inside it). Shadows are their own layers,
+ * crossfaded.
  */
 
 /** The mock's step lengths, in its seconds. */
@@ -24,7 +27,14 @@ const D = [8, 8.5, 11.5, 11.5, 12];
 const BEAT0 = 1;
 const STEP = 1.5;
 const TOTAL = BEAT0 + D.length * STEP;
-const SCRUB = 1.2;
+/**
+ * No scrub smoothing: the timeline is set from the scroll's progress in the
+ * same update that moves the pin, and Lenis's own smoothing (components/
+ * SmoothScroll.tsx) is the only easing of the scroll. Measured at 2x with
+ * trackpad-style scrolling, any lag between the timeline and the scroll
+ * (ScrollTrigger's scrub: 1.2, or easing the timeline in a tick) left Chrome
+ * dropping 260 to 370 frames through the pin; locked, it dropped none.
+ */
 /** Stacked: where each step's sequence ends, in mock seconds, played in about 5 seconds. */
 const ENDS = [4, 6.8, 10.4, 10, 6.8];
 const STACKED_SECONDS = 5;
@@ -71,9 +81,16 @@ class Writes {
     props.add(prop);
     el.style.setProperty(prop, value);
   }
+  private undo: (() => void)[] = [];
+  /** Also run this on revert. */
+  onRevert(fn: () => void) {
+    this.undo.push(fn);
+  }
   revert() {
     this.set.forEach((props, el) => props.forEach((p) => el.style.removeProperty(p)));
     this.set.clear();
+    for (const fn of this.undo) fn();
+    this.undo = [];
   }
 }
 
@@ -92,7 +109,8 @@ type Sync = () => void;
 function concept(c: Clock, root: ParentNode) {
   $$(root, ".tile").forEach((tile, i) => {
     const dl = i * 0.15;
-    ft(c, tile, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)" }, dl, 1.5, X);
+    ft(c, $(tile, ".tile-win"), { y: 0, yPercent: 100 }, { y: 0, yPercent: 0 }, dl, 1.5, X);
+    ft(c, $(tile, ".tile-face"), { y: 0, yPercent: -100 }, { y: 0, yPercent: 0 }, dl, 1.5, X);
     ft(c, $(tile, ".tile-in"), { scale: 1.16 }, { scale: 1 }, dl, 2.6, E);
     ft(c, $(tile, ".tile-tab"), { opacity: 0 }, { opacity: 1 }, dl + 1.2, 0.8, E);
   });
@@ -130,18 +148,30 @@ function layout(c: Clock, plan: HTMLElement, w: Writes): Sync {
   const dts = $$(plan, ".pl-dt").map((el) => ({ el, to: Number(el.dataset.in), shown: el.textContent }));
   let lastP = -1;
   let lastK = -1;
+  // The pen's hairlines are 1px lines moved in pixels, so each is a small layer. The plan's
+  // size comes from a ResizeObserver: nothing reads layout per frame.
+  let pw = plan.clientWidth;
+  let ph = plan.clientHeight;
+  const ro = new ResizeObserver(([e]) => {
+    pw = e.contentRect.width;
+    ph = e.contentRect.height;
+    lastP = -1;
+  });
+  ro.observe(plan);
+  w.onRevert(() => ro.disconnect());
   return () => {
     if (draw.p !== lastP) {
       lastP = draw.p;
-      w.style(wall, "stroke-dashoffset", String(1 - draw.p));
+      // 1.02 hides the dash and its round cap entirely before the pen starts.
+      w.style(wall, "stroke-dashoffset", String(draw.p > 0 ? 1 - draw.p : 1.02));
       const f = draw.p * N;
       const i = Math.min(Math.floor(f), N - 1);
       const r = f - i;
-      const x = pts[i * 2] + (pts[i * 2 + 2] - pts[i * 2]) * r;
-      const y = pts[i * 2 + 1] + (pts[i * 2 + 3] - pts[i * 2 + 1]) * r;
-      w.style(cx, "transform", `translate3d(${x}%,0,0)`);
-      w.style(cy, "transform", `translate3d(0,${y}%,0)`);
-      w.style(pen, "transform", `translate3d(${x}%,${y}%,0)`);
+      const x = ((pts[i * 2] + (pts[i * 2 + 2] - pts[i * 2]) * r) / 100) * pw;
+      const y = ((pts[i * 2 + 1] + (pts[i * 2 + 3] - pts[i * 2 + 1]) * r) / 100) * ph;
+      w.style(cx, "transform", `translate3d(${x.toFixed(2)}px,0,0)`);
+      w.style(cy, "transform", `translate3d(0,${y.toFixed(2)}px,0)`);
+      w.style(pen, "transform", `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`);
     }
     if (count.k !== lastK) {
       lastK = count.k;
@@ -175,7 +205,7 @@ function furniture(c: Clock, plan: HTMLElement) {
 }
 
 // ───────── 04 Lighting: night, three fixtures, then the photo opens from the left bedside lamp.
-function lighting(c: Clock, plan: HTMLElement) {
+function lighting(c: Clock, plan: HTMLElement, w: Writes) {
   const lit = 0.9;
   ft(c, $(plan, ".pl-night"), { opacity: 0 }, { opacity: 1 }, lit, 1.8, E);
   ft(c, [$(plan, ".pl-ink")!, ...$$(plan, ".pl-day")], { opacity: 1 }, { opacity: 0 }, lit, 1.8, E);
@@ -193,13 +223,25 @@ function lighting(c: Clock, plan: HTMLElement) {
     moments.push(c.at(a));
   });
 
+  // The circle scales up from the lamp; the photo inside is counter-scaled (1 / s) so it stays still.
   const photo = $(plan, ".pl-photo")!;
-  const o = `${photo.style.getPropertyValue("--ox")} ${photo.style.getPropertyValue("--oy")}`;
-  ft(c, $(photo, ".pl-photo-clip"), { clipPath: `circle(0% at ${o})` }, { clipPath: `circle(124% at ${o})` }, 7.6, 2, X);
+  const circ = $(photo, ".pl-photo-circ")!;
+  const counter = $(photo, ".pl-photo-counter")!;
+  const open = { s: CIRCLE_FROM };
+  ft(c, circ, { opacity: 0 }, { opacity: 1 }, 7.6, 0.15, "none");
+  ft(c, open, { s: CIRCLE_FROM }, { s: 1 }, 7.6, 2, X);
   ft(c, $(photo, ".pl-photo-in"), { scale: 1.1 }, { scale: 1 }, 7.6, 3.4, E);
-  ft(c, $(plan, ".pl-body"), { opacity: 1 }, { opacity: 0.14 }, 7.6, 1.6, E);
+  // The plan goes fully out under the photo.
+  ft(c, $(plan, ".pl-body"), { opacity: 1 }, { opacity: 0 }, 7.6, 1.6, E);
   ft(c, $(photo, ".pl-cap"), { opacity: 0 }, { opacity: 0.8 }, 8.8, 0.9, E);
-  return moments;
+  let last = -1;
+  const sync = () => {
+    if (open.s === last) return;
+    last = open.s;
+    w.style(circ, "transform", `scale(${open.s})`);
+    w.style(counter, "transform", `scale(${1 / open.s})`);
+  };
+  return { moments, sync };
 }
 
 // ───────── 05 The room: the comparison rises, then the after photo wipes across.
@@ -209,6 +251,7 @@ function makeCompare(fig: HTMLElement, w: Writes, enabled: () => boolean) {
   const label = fig.dataset.label ?? "";
   const box = $(fig, ".cmp-box")!;
   const after = $(fig, ".cmp-after")!;
+  const afterIn = $(fig, ".cmp-after-in")!;
   const bar = $(fig, ".cmp-bar")!;
   let auto = 0;
   let user: number | null = null;
@@ -216,7 +259,8 @@ function makeCompare(fig: HTMLElement, w: Writes, enabled: () => boolean) {
   const apply = (v: number) => {
     if (v === shown) return;
     shown = v;
-    w.style(after, "clip-path", `inset(0% ${100 - v}% 0% 0%)`);
+    w.style(after, "transform", `translate3d(${v - 100}%,0,0)`);
+    w.style(afterIn, "transform", `translate3d(${100 - v}%,0,0)`);
     w.style(bar, "transform", `translate3d(${v}%,0,0)`);
     fig.classList.toggle("cmp-no-before", v > 80);
     fig.classList.toggle("cmp-no-after", v < 20);
@@ -290,7 +334,9 @@ function makeCompare(fig: HTMLElement, w: Writes, enabled: () => boolean) {
 }
 
 function room(c: Clock, fig: HTMLElement, cmp: ReturnType<typeof makeCompare>): Sync {
-  ft(c, $(fig, ".cmp-box"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)" }, 0.2, 1.6, X);
+  ft(c, $(fig, ".cmp-rise"), { opacity: 0 }, { opacity: 1 }, 0.2, 0.01, "none");
+  ft(c, $(fig, ".cmp-rise"), { y: 0, yPercent: 100 }, { y: 0, yPercent: 0 }, 0.2, 1.6, X);
+  ft(c, $(fig, ".cmp-rise-in"), { y: 0, yPercent: -100 }, { y: 0, yPercent: 0 }, 0.2, 1.6, X);
   ft(c, $$(fig, ".cmp-img"), { scale: 1.1 }, { scale: 1 }, 0.2, 3.2, E);
   ft(c, $(fig, ".cmp-cap"), { opacity: 0 }, { opacity: 1 }, 1.4, 0.9, E);
   const wipe = { p: 0 };
@@ -305,6 +351,29 @@ function room(c: Clock, fig: HTMLElement, cmp: ReturnType<typeof makeCompare>): 
 
 // ───────── setup
 
+/**
+ * Decode the stage's photos before they are needed: once the section is one
+ * screen away, each photo loads eagerly and is decoded (img.decode()), so none
+ * decodes mid-animation. They wait in the DOM at opacity 0 until their reveal.
+ */
+function decodeAhead(section: HTMLElement, root: string) {
+  let done = false;
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (done || !entries.some((e) => e.isIntersecting)) return;
+      done = true;
+      io.disconnect();
+      for (const img of $$<HTMLImageElement>(section, `${root} .pl-photo img, ${root} .cmp img`)) {
+        img.loading = "eager";
+        img.decode().catch(() => {});
+      }
+    },
+    { rootMargin: "100% 0px" },
+  );
+  io.observe(section);
+  return () => io.disconnect();
+}
+
 export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElement) {
   const mm = gsap.matchMedia(section);
   const html = document.documentElement;
@@ -315,6 +384,7 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
 
   mm.add(PINNED, () => {
     const w = new Writes();
+    const stopDecode = decodeAhead(section, ".ap-shared");
     const panel = $(section, ".ap")!;
     const stage = $(section, ".ap-shared .ap-stage")!;
     const plan = $(stage, ".pl")!;
@@ -329,21 +399,36 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
     // so no pin spacing). Safari will not stick under body's overflow-x: hidden, and a
     // fixed-position pin registered as two full-screen layout shifts.
     gsap.set(panel, { position: "relative" });
-    const master = gsap.timeline({
-      defaults: { ease: "none" },
-      // No invalidateOnRefresh: no value here depends on layout, and the site refreshes on late image loads.
-      scrollTrigger: {
-        trigger: section,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: SCRUB,
-        pin: panel,
-        pinType: "transform",
-        pinSpacing: false,
-        anticipatePin: 1,
-        onToggle: (self) => section.classList.toggle("ap-pinned", self.isActive),
-      },
+    let ready = false; // the tick below exists once setup is done
+    let panelInView = false;
+    const panelIO = new IntersectionObserver(([e]) => {
+      panelInView = e.isIntersecting;
+      if (!panelInView && !st.isActive) section.classList.remove("ap-pinned");
     });
+    panelIO.observe(panel);
+    // The one ScrollTrigger: it pins the panel and gives the scroll's progress. No
+    // invalidateOnRefresh: no value here depends on layout, and the site refreshes on late
+    // image loads.
+    const st = ScrollTrigger.create({
+      trigger: section,
+      start: "top top",
+      end: "bottom bottom",
+      pin: panel,
+      pinType: "transform",
+      pinSpacing: false,
+      anticipatePin: 1,
+      // The layers (app/globals.css, .ap-pinned) go on as the pin starts. They come off once
+      // the released panel has left the screen, not at the release itself: removing them
+      // while it is still in view cost WebKit a 23 ms frame.
+      onToggle: (self) => {
+        if (self.isActive) section.classList.add("ap-pinned");
+        else if (!panelInView) section.classList.remove("ap-pinned");
+      },
+      // The timeline moves in the same update that moves the pin.
+      onUpdate: () => ready && tick(),
+    });
+    // The one timeline, paused: tick() sets it from the scroll.
+    const master = gsap.timeline({ paused: true, defaults: { ease: "none" } });
     const clock = (b: number): Clock => ({ tl: master, at: (u) => BEAT0 + b * STEP + u * (STEP / D[b]), d: (s) => s * (STEP / D[b]) });
 
     // The headline alone, then it docks as one line in the top row.
@@ -357,7 +442,9 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
     ft(clock(1), $(stage, ".ap-tray-wrap"), { opacity: 1 }, { opacity: 0 }, 0, 0.7, E);
     ft(clock(1), $(stage, ".ap-plan-wrap"), { opacity: 0 }, { opacity: 1 }, 0, 0.9, E);
     const syncs: Sync[] = [layout(clock(1), plan, w)];
-    const rowMoments = [...furniture(clock(2), plan), ...lighting(clock(3), plan)];
+    const lit = lighting(clock(3), plan, w);
+    syncs.push(lit.sync);
+    const rowMoments = [...furniture(clock(2), plan), ...lit.moments];
     ft(clock(4), $(stage, ".ap-plan-wrap"), { opacity: 1 }, { opacity: 0 }, 0, 0.9, E);
     syncs.push(room(clock(4), fig, cmp));
     master.set({}, {}, TOTAL);
@@ -433,7 +520,14 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
     // From the timeline's time, not its callbacks: ScrollTrigger renders a jump into the
     // pin (a reload mid-page) without them.
     let last = -1;
-    const tick = () => {
+    // Runs on GSAP's ticker, the same requestAnimationFrame loop as Lenis (components/
+    // SmoothScroll.tsx), so the scroll, the pin and the timeline move in the same frame.
+    // Called from the pin's update as the page scrolls, and on GSAP's ticker (the same
+    // requestAnimationFrame loop as Lenis) for anything that moved without a scroll event:
+    // the first render, a jump into the pin on reload.
+    function tick() {
+      const target = st.progress * TOTAL;
+      if (target !== master.time()) master.time(target);
       const t = master.time();
       if (t === last) return;
       last = t;
@@ -448,11 +542,11 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
       for (const s of syncs) s();
     };
     gsap.ticker.add(tick);
+    ready = true;
     tick();
 
     // Keyboard: the link and the slider live in step 05. Focusing either while another
     // step shows moves the page to the end of the pin, where they are.
-    const st = master.scrollTrigger!;
     const onFocus = (e: FocusEvent) => {
       if (shown === 4 || !(e.target instanceof Element) || !e.target.closest(".ap-cta, .cmp-box")) return;
       window.scrollTo({ top: st.end, behavior: "instant" });
@@ -460,6 +554,8 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
     section.addEventListener("focusin", onFocus);
 
     return () => {
+      stopDecode();
+      panelIO.disconnect();
       gsap.ticker.remove(tick);
       pending?.kill();
       section.removeEventListener("focusin", onFocus);
@@ -474,7 +570,7 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
 
   mm.add(STACKED, () => {
     const w = new Writes();
-    const cleanups: (() => void)[] = [];
+    const cleanups: (() => void)[] = [decodeAhead(section, ".ap-own")];
     $$(section, ".ap-own .ap-stage").forEach((stage, b) => {
       const tl = gsap.timeline({ paused: true });
       const k = STACKED_SECONDS / ENDS[b];
@@ -484,7 +580,7 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
       if (b === 0) concept(c, stage);
       if (b === 1) syncs.push(layout(c, plan!, w));
       if (b === 2) furniture(c, plan!);
-      if (b === 3) lighting(c, plan!);
+      if (b === 3) syncs.push(lighting(c, plan!, w).sync);
       if (b === 4) {
         const cmp = makeCompare($(stage, ".cmp")!, w, () => true);
         syncs.push(room(c, $(stage, ".cmp")!, cmp));

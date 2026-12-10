@@ -97,11 +97,29 @@ export const TILES = [
 /** The brief's top edge, under the tray. */
 export const QUOTE_Y = 474;
 
-/** 04 Lighting: the photo's box and caption, in stage units. */
-export const LAMPS_PHOTO = { x: 90, y: 150, w: 620, h: 320 } as const;
-export const LAMPS_CAPTION = { x: 90, y: 492 } as const;
+/**
+ * 04 Lighting: the photo's box and caption, in stage units. The photo and its
+ * caption (14 below it) are centred as one group in the dark panel.
+ */
+export const LAMPS_PHOTO = { x: 90, y: 151, w: 620, h: 320 } as const;
+export const LAMPS_CAPTION = { x: 90, y: 151 + 320 + 14 } as const;
 /** The left bedside lamp (LIGHTS[1]), where the photo opens from. */
 export const LAMP_ORIGIN = [109, 47] as const;
+
+/**
+ * The circle the lamps photo opens in: centred on the left bedside lamp, big
+ * enough to cover the photo's farthest corner, in the photo box's own pixels
+ * (stage units). It scales from CIRCLE_FROM to 1; the photo inside is
+ * counter-scaled so it stays still.
+ */
+export const LAMP_CIRCLE = (() => {
+  const ox = (LAMP_ORIGIN[0] - VIEW.x) * (STAGE.w / VIEW.w) - LAMPS_PHOTO.x;
+  const oy = (LAMP_ORIGIN[1] - VIEW.y) * (STAGE.h / VIEW.h) - LAMPS_PHOTO.y;
+  const { w, h } = LAMPS_PHOTO;
+  const r = Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => Math.hypot(x - ox, y - oy))) * 1.02;
+  return { ox, oy, r, w, h };
+})();
+export const CIRCLE_FROM = 0.02;
 
 /**
  * 05 The room: the comparison, in stage units. The mock's 490 by 652 box,

@@ -442,16 +442,10 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   position: relative;
   isolation: isolate;
   padding: 96px 24px;
-}
-/* Paper grain over the whole section, as in the mock: one fixed layer. */
-.ap-grain {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  opacity: 0.5;
-  mix-blend-mode: multiply;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .36 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* The mock's paper grain baked onto the ivory as one 220px tile (16 KB, written by
+     scripts/make-approach-grain.mjs). It sits under the content, so nothing is blended
+     over moving elements. */
+  background: var(--ground) url("/media/approach-grain-v1.webp");
 }
 .ap-dock,
 .ap-count,
@@ -592,9 +586,19 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
 }
 .tile {
   position: absolute;
+}
+/* The tile's window (it rises to unroll the tile) and its face (moved down by the same amount). */
+.tile-win,
+.tile-face {
+  position: absolute;
+  inset: 0;
+}
+.tile-win {
   overflow: hidden;
   border-radius: 3px;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+}
+.tile-face {
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.08);
 }
 .tile-in {
   position: absolute;
@@ -689,11 +693,8 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
 .pl-bone,
 .pl-dts,
 .pl-cross,
-.pl-cx,
-.pl-cy,
-.pl-pen,
 .pl-f > *,
-.pl-photo-clip,
+.pl-photo-box,
 .pl-photo-in {
   position: absolute;
   inset: 0;
@@ -828,11 +829,22 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   opacity: 0;
   pointer-events: none;
 }
+.pl-cx,
+.pl-cy,
+.pl-pen {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
 .pl-cx {
-  border-left: 1px solid rgba(169, 132, 60, 0.55);
+  bottom: 0;
+  width: 1px;
+  background: rgba(169, 132, 60, 0.55);
 }
 .pl-cy {
-  border-top: 1px solid rgba(169, 132, 60, 0.55);
+  right: 0;
+  height: 1px;
+  background: rgba(169, 132, 60, 0.55);
 }
 .pl-pen::before {
   content: "";
@@ -848,7 +860,17 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   position: absolute;
   margin: 0;
 }
-.pl-photo-clip {
+/* A circle on the left bedside lamp, scaled up to open the photo; the counter
+   element inside undoes its scale so the photo stays still. */
+.pl-photo-circ,
+.pl-photo-counter {
+  position: absolute;
+}
+.pl-photo-circ {
+  overflow: hidden;
+  border-radius: 50%;
+}
+.pl-photo-box {
   overflow: hidden;
   border-radius: 4px;
 }
@@ -868,7 +890,7 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   opacity: 0;
 }
 .pl[data-end="lighting"] .pl-body {
-  opacity: 0.14;
+  opacity: 0;
 }
 
 /* 05 The room. Without motion: the after photo, the before smaller beside it. */
@@ -882,11 +904,20 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   gap: 16px;
   max-width: calc(var(--cap) * 1.5);
 }
+/* Without motion the rise and wipe wrappers step aside: the two sides are the grid's items. */
+.cmp-rise,
+.cmp-rise-in,
+.cmp-after-in {
+  display: contents;
+}
 .cmp-side {
   position: relative;
   overflow: hidden;
   aspect-ratio: 3 / 4;
   border-radius: 4px;
+}
+.cmp-after {
+  order: -1;
 }
 .cmp-img {
   position: absolute;
@@ -933,8 +964,11 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
 }
 
 /* ───────── with motion (html.ap-motion), any width: what each stage plays starts hidden. */
-.ap-motion .tray[data-anim] .tile {
-  clip-path: inset(100% 0% 0% 0%);
+.ap-motion .tray[data-anim] .tile-win {
+  transform: translateY(100%);
+}
+.ap-motion .tray[data-anim] .tile-face {
+  transform: translateY(-100%);
 }
 .ap-motion .tray[data-anim] .tile-in {
   transform: scale(1.16);
@@ -985,8 +1019,12 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   opacity: 0;
   transform: scale(0.15);
 }
-.ap-motion .pl[data-anim~="lighting"] .pl-photo-clip {
-  clip-path: circle(0% at var(--ox) var(--oy));
+.ap-motion .pl[data-anim~="lighting"] .pl-photo-circ {
+  opacity: 0;
+  transform: scale(0.02);
+}
+.ap-motion .pl[data-anim~="lighting"] .pl-photo-counter {
+  transform: scale(50);
 }
 .ap-motion .pl[data-anim~="lighting"] .pl-photo-in {
   transform: scale(1.1);
@@ -995,21 +1033,35 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
 .ap-motion .cmp[data-anim] .cmp-box {
   display: block;
   position: relative;
-  overflow: hidden;
   width: 100%;
   max-width: min(var(--cap), 60svh);
   aspect-ratio: 3 / 4;
-  border-radius: 4px;
-  background: #111;
-  clip-path: inset(100% 0% 0% 0%);
   cursor: ew-resize;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
 .ap-motion .cmp[data-anim] .cmp-box:focus-visible {
-  outline: 2px solid #e9d9a6;
-  outline-offset: -6px;
+  outline: 2px solid var(--ap-gold);
+  outline-offset: 4px;
+}
+/* The rise: the window (overflow hidden) moves up, its contents down by the same amount. */
+.ap-motion .cmp[data-anim] .cmp-rise,
+.ap-motion .cmp[data-anim] .cmp-rise-in,
+.ap-motion .cmp[data-anim] .cmp-after-in {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.ap-motion .cmp[data-anim] .cmp-rise {
+  overflow: hidden;
+  border-radius: 4px;
+  opacity: 0;
+  transform: translateY(100%);
+}
+.ap-motion .cmp[data-anim] .cmp-rise-in {
+  background: #111;
+  transform: translateY(-100%);
 }
 .ap-motion .cmp[data-anim] .cmp-side {
   position: absolute;
@@ -1017,9 +1069,13 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   aspect-ratio: auto;
   border-radius: 0;
 }
+/* The wipe: the after window slides in from the left, its contents the other way. */
 .ap-motion .cmp[data-anim] .cmp-after {
   z-index: 1;
-  clip-path: inset(0% 100% 0% 0%);
+  transform: translateX(-100%);
+}
+.ap-motion .cmp[data-anim] .cmp-after-in {
+  transform: translateX(100%);
 }
 .ap-motion .cmp[data-anim] .cmp-img {
   transform: scale(1.1);
@@ -1090,8 +1146,19 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
     overflow: hidden;
     padding: 0;
   }
+  /* While pinned, the panel, the stage and each large animated area in them are their
+     own compositor layer, so a fade or move there repaints nothing else: about 40
+     layers. Small elements (markers, rows, labels, furniture pieces) stay in their
+     parent's layer; giving every animated element one (about 140) made the pin's
+     start and release cost a frame of 35 to 45 ms in WebKit, as they were all
+     created or removed at once. Removed again when the pin releases. */
   .ap-pinned .ap,
-  .ap-pinned .ap-shared .ap-stage {
+  .ap-pinned .ap-shared .ap-stage,
+  .ap-pinned :is(.ap-headline, .ap-step),
+  .ap-pinned .ap-shared :is(.ap-tray-wrap, .ap-plan-wrap, .tile-win, .tile-face),
+  .ap-pinned .ap-shared :is(.pl-night, .pl-body, .pl-ink, .pl-bone, .pl-glow),
+  .ap-pinned .ap-shared :is(.pl-photo-circ, .pl-photo-counter, .pl-photo-in),
+  .ap-pinned .ap-shared :is(.cmp-rise, .cmp-rise-in, .cmp-img, .cmp-after, .cmp-after-in) {
     will-change: transform;
   }
   .ap-motion .ap-top {

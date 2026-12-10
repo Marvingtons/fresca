@@ -5,13 +5,12 @@ import {
   COMPARE,
   DIMS,
   GHOSTS,
-  LAMP_ORIGIN,
+  LAMP_CIRCLE,
   LAMPS_CAPTION,
   LAMPS_PHOTO,
   LIGHTS,
   PIECES,
   QUOTE_Y,
-  STAGE,
   THIN,
   TILES,
   VIEW,
@@ -56,10 +55,15 @@ export function Tray({ anim }: { anim: boolean }) {
             data-texture={t.texture}
             style={{ left: pct(sx(t.x)), top: pct(sy(t.y)), width: pct(sx(t.w)), height: pct(sy(t.h)) }}
           >
-            <div className="tile-in">
-              {m?.image && <Photo src={m.image.src} alt={m.image.alt} sizes="(min-width: 1024px) 24vw, 40vw" box={t.w / t.h} />}
+            {/* Unrolls from the bottom: the window rises, its face moves the other way. */}
+            <div className="tile-win">
+              <div className="tile-face">
+                <div className="tile-in">
+                  {m?.image && <Photo src={m.image.src} alt={m.image.alt} sizes="(min-width: 1024px) 24vw, 40vw" box={t.w / t.h} />}
+                </div>
+                <span className="tile-tab">{m?.name}</span>
+              </div>
             </div>
-            <span className="tile-tab">{m?.name}</span>
           </div>
         );
       })}
@@ -142,6 +146,7 @@ export function Plan({ phases, anim }: { phases: Phase[]; anim: Phase[] }) {
     { key: "depth", text: room.dimensions.depth, ...DIMS.depth },
   ];
   const lampSrc = room.lampsOn.photo.src;
+  const c = LAMP_CIRCLE;
 
   return (
     <div className="pl" data-anim={anim.join(" ") || undefined} data-end={end}>
@@ -221,22 +226,40 @@ export function Plan({ phases, anim }: { phases: Phase[]; anim: Phase[] }) {
       {lighting && (
         <figure
           className="pl-photo"
-          style={
-            {
-              left: pct(sx(LAMPS_PHOTO.x)),
-              top: pct(sy(LAMPS_PHOTO.y)),
-              width: pct(sx(LAMPS_PHOTO.w)),
-              aspectRatio: `${LAMPS_PHOTO.w} / ${LAMPS_PHOTO.h}`,
-              maxWidth: cap(lampSrc),
-              // Where it opens from: the left bedside lamp, in the photo's own box.
-              "--ox": pct((((LAMP_ORIGIN[0] - VIEW.x) * (STAGE.w / VIEW.w) - LAMPS_PHOTO.x) / LAMPS_PHOTO.w) * 100),
-              "--oy": pct((((LAMP_ORIGIN[1] - VIEW.y) * (STAGE.h / VIEW.h) - LAMPS_PHOTO.y) / LAMPS_PHOTO.h) * 100),
-            } as CSSProperties
-          }
+          style={{
+            left: pct(sx(LAMPS_PHOTO.x)),
+            top: pct(sy(LAMPS_PHOTO.y)),
+            width: pct(sx(LAMPS_PHOTO.w)),
+            aspectRatio: `${LAMPS_PHOTO.w} / ${LAMPS_PHOTO.h}`,
+            maxWidth: cap(lampSrc),
+          }}
         >
-          <div className="pl-photo-clip">
-            <div className="pl-photo-in">
-              <Photo src={lampSrc} alt={room.lampsOn.photo.alt} sizes="(min-width: 1024px) 44vw, calc(100vw - 48px)" box={LAMPS_PHOTO.w / LAMPS_PHOTO.h} />
+          {/* Opens as a circle from the left bedside lamp: the circle scales up, the photo inside
+              is counter-scaled about the same point so it stays still. */}
+          <div
+            className="pl-photo-circ"
+            style={{
+              left: pct(((c.ox - c.r) / c.w) * 100),
+              top: pct(((c.oy - c.r) / c.h) * 100),
+              width: pct(((2 * c.r) / c.w) * 100),
+              height: pct(((2 * c.r) / c.h) * 100),
+            }}
+          >
+            <div
+              className="pl-photo-counter"
+              style={{
+                left: pct(((c.r - c.ox) / (2 * c.r)) * 100),
+                top: pct(((c.r - c.oy) / (2 * c.r)) * 100),
+                width: pct((c.w / (2 * c.r)) * 100),
+                height: pct((c.h / (2 * c.r)) * 100),
+                transformOrigin: `${pct((c.ox / c.w) * 100)} ${pct((c.oy / c.h) * 100)}`,
+              }}
+            >
+              <div className="pl-photo-box">
+                <div className="pl-photo-in">
+                  <Photo src={lampSrc} alt={room.lampsOn.photo.alt} sizes="(min-width: 1024px) 44vw, calc(100vw - 48px)" box={LAMPS_PHOTO.w / LAMPS_PHOTO.h} />
+                </div>
+              </div>
             </div>
           </div>
           <figcaption className="pl-cap cap" style={{ top: pct(((LAMPS_CAPTION.y - LAMPS_PHOTO.y) / LAMPS_PHOTO.h) * 100) }}>
@@ -268,20 +291,28 @@ export function Compare({ anim, shared = false }: { anim: boolean; shared?: bool
   return (
     <figure className="cmp" data-anim={anim ? "room" : undefined} data-shared={shared || undefined} data-label={room.compareLabel} style={style}>
       <div className="cmp-box">
-        <div className="cmp-side cmp-after">
-          <div className="cmp-img">
-            <Photo src={room.after.src} alt={room.after.alt} sizes="(min-width: 1024px) 32vw, calc(100vw - 48px)" box={3 / 4} />
+        {/* Rises from the bottom: the window moves up, its contents down by the same amount. */}
+        <div className="cmp-rise">
+          <div className="cmp-rise-in">
+            <div className="cmp-side cmp-before">
+              <div className="cmp-img">
+                <Photo src={room.before.src} alt={room.before.alt} sizes="(min-width: 1024px) 32vw, calc(50vw - 24px)" box={3 / 4} />
+              </div>
+              <span className="cmp-tag">Before</span>
+            </div>
+            {/* The wipe: the after window slides in from the left, its contents the other way. */}
+            <div className="cmp-side cmp-after">
+              <div className="cmp-after-in">
+                <div className="cmp-img">
+                  <Photo src={room.after.src} alt={room.after.alt} sizes="(min-width: 1024px) 32vw, calc(100vw - 48px)" box={3 / 4} />
+                </div>
+                <span className="cmp-tag">After</span>
+              </div>
+            </div>
+            <div className="cmp-bar" aria-hidden="true">
+              <i />
+            </div>
           </div>
-          <span className="cmp-tag">After</span>
-        </div>
-        <div className="cmp-side cmp-before">
-          <div className="cmp-img">
-            <Photo src={room.before.src} alt={room.before.alt} sizes="(min-width: 1024px) 32vw, calc(50vw - 24px)" box={3 / 4} />
-          </div>
-          <span className="cmp-tag">Before</span>
-        </div>
-        <div className="cmp-bar" aria-hidden="true">
-          <i />
         </div>
       </div>
       <figcaption className="cmp-cap cap">{room.caption}</figcaption>
