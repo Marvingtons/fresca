@@ -6,7 +6,7 @@ import { CIRCLE_FROM, LIGHTS, PIECES, VIEW, feet } from "./approachPlan";
  *
  * Every stage sequence is written in the approved mock's own seconds
  * (docs/reference/fresca-one-room-case-study-mock-v2.html), and a Clock maps
- * them onto a timeline: onto the scroll when pinned (1.5 screens a step), onto
+ * them onto a timeline: onto the scroll when pinned (STEPS screens a step), onto
  * about 5 seconds when stacked.
  *
  * Pinned: one ScrollTrigger pins the panel, and its progress sets one master timeline.
@@ -25,8 +25,15 @@ import { CIRCLE_FROM, LIGHTS, PIECES, VIEW, feet } from "./approachPlan";
 const D = [8, 8.5, 11.5, 11.5, 12];
 /** Pinned, in screens of scroll: the headline alone, then each step. */
 const BEAT0 = 1;
-const STEP = 1.5;
-const TOTAL = BEAT0 + D.length * STEP;
+/**
+ * Each step's length in screens. 03 Furniture and 04 Lighting have 2: with no
+ * scrub trail, at 1.5 a brisk trackpad flick played either sequence in about
+ * a second.
+ */
+const STEPS = [1.5, 1.5, 2, 2, 1.5];
+/** Where each step starts on the timeline. */
+const STARTS = STEPS.map((_, i) => BEAT0 + STEPS.slice(0, i).reduce((a, b) => a + b, 0));
+const TOTAL = BEAT0 + STEPS.reduce((a, b) => a + b, 0);
 /**
  * No scrub smoothing: the timeline is set from the scroll's progress in the
  * same update that moves the pin, and Lenis's own smoothing (components/
@@ -429,7 +436,7 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
     });
     // The one timeline, paused: tick() sets it from the scroll.
     const master = gsap.timeline({ paused: true, defaults: { ease: "none" } });
-    const clock = (b: number): Clock => ({ tl: master, at: (u) => BEAT0 + b * STEP + u * (STEP / D[b]), d: (s) => s * (STEP / D[b]) });
+    const clock = (b: number): Clock => ({ tl: master, at: (u) => STARTS[b] + u * (STEPS[b] / D[b]), d: (s) => s * (STEPS[b] / D[b]) });
 
     // The headline alone, then it docks as one line in the top row.
     master
@@ -531,7 +538,8 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
       const t = master.time();
       if (t === last) return;
       last = t;
-      const b = t < BEAT0 ? -1 : Math.min(articles.length - 1, Math.floor((t - BEAT0) / STEP));
+      let b = -1;
+      for (let i = 0; i < STARTS.length; i++) if (t >= STARTS[i]) b = i;
       show(b);
       rows.forEach((row, i) => {
         const on = b === rowStep[i] && t >= rowMoments[i];

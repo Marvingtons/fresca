@@ -1134,11 +1134,11 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   opacity: 0;
 }
 
-/* ───────── held and scrubbed, 1024px and up: one screen held for 8.5 screens
-   of scroll (BEAT0 + 5 x STEP in components/approachTimeline.ts). */
+/* ───────── held and scrubbed, 1024px and up: one screen held for 9.5 screens
+   of scroll (BEAT0 + STEPS in components/approachTimeline.ts). */
 @media (min-width: 1024px) {
   .ap-motion .ap-wrap {
-    height: 950svh;
+    height: 1050svh;
   }
   /* Sticky until the script holds it with a transform. The site header (88px,
      fixed) stays over the section: the 72px top row sits under it. */

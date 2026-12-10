@@ -416,3 +416,5 @@ Cause: the timeline lagging the scroll (ScrollTrigger's scrub catch-up) under th
 Final build, other engines (frame times from requestAnimationFrame): Safari 27.2 through safaridriver (1x: the only display attached is external), worst 20 ms and 18 ms in two runs, none over 20 ms; Playwright WebKit at 2x, worst 18 to 20 ms, none over 20 ms. Layers while pinned: about 94 (35 before the section, 51 after); giving every animated element its own layer (about 140 more) cost WebKit 35 to 45 ms frames at the pin's start and release, so only the large animated areas have one, removed once the released panel leaves the screen.
 
 Local Safari and WebKit testing needs the proxy in docs/DEPLOY.md section 12.
+
+Steps 03 Furniture and 04 Lighting were then lengthened from 1.5 to 2 screens each (pin 8.5 to 9.5 screens): with no scrub trail, a brisk flick of about 1,200 px/s played either sequence in about a second. Re-measured: Chrome at 2x, 0 dropped frames; Safari, worst 19 ms, none over 20 ms.

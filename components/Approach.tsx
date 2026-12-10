@@ -24,9 +24,9 @@ function OwnStage({ step }: { step: number }) {
  * (approach.oneRoom), geometry in components/approachPlan.ts, stages in
  * components/ApproachStage.tsx, motion in components/approachTimeline.ts.
  *
- * 1024px and up, with motion: the section holds one screen for 8.5 screens of
+ * 1024px and up, with motion: the section holds one screen for 9.5 screens of
  * scroll. The headline alone, then it docks as one line in the top row and
- * the five steps follow, 1.5 screens each. Text on the left (timed reveals as
+ * the five steps follow, 1.5 screens each (2 for 03 and 04). Text on the left (timed reveals as
  * each step becomes active), one shared stage on the right (scrubbed): the
  * plan drawn in step 02 stays through 04.
  *
