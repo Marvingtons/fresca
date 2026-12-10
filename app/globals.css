@@ -597,7 +597,10 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   overflow: hidden;
   border-radius: 3px;
 }
+/* The face clips too: the surface inside is scaled up (1.16) and would otherwise show
+   past the face's edge, inside the moving window. */
 .tile-face {
+  overflow: hidden;
   box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.08);
 }
 .tile-in {
@@ -1060,6 +1063,7 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   transform: translateY(100%);
 }
 .ap-motion .cmp[data-anim] .cmp-rise-in {
+  overflow: hidden; /* the photos inside start scaled to 1.1 */
   background: #111;
   transform: translateY(-100%);
 }
