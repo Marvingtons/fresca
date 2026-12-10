@@ -420,7 +420,10 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
     --c4: 85px;
     --c5: 65px;
     --c6: 84px;
-    --word: calc(0.9 * clamp(64px, 9.2vw, 152px));
+    /* "considered." sits between the portrait columns. Where the gap is too narrow for
+       40px of air each side, the word scales down with the gap (it is 3.655 times its
+       font size wide; 3.66 rounds up). */
+    --fc: min(clamp(64px, 9.2vw, 152px), calc((100cqw - 2 * var(--wP) - 80px) / 3.66));
     --t1: calc(6.75vh + 32px);
     --t2: calc(var(--t1) + 0.5 * var(--hL));
     --t3: max(calc(var(--t2) + 0.3 * var(--hP)), calc(var(--t1) + var(--hL) + var(--c1)));
@@ -450,8 +453,8 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   /* "home," and "considered." between the portrait columns, beside Pl. 03 and Pl. 04,
      the first paragraph directly under "considered.". */
   .wall [data-place="w-home"] { top: calc(var(--t3) + 0.25 * var(--hP)); left: 0; right: 0; text-align: center; }
-  .wall [data-place="w-considered"] { top: calc(var(--t4) + 24px); left: 0; right: 0; text-align: center; }
-  .wall [data-place="t-studio"] { top: calc(var(--t4) + 48px + var(--word)); left: calc(50% - 165px); }
+  .wall [data-place="w-considered"] { top: calc(var(--t4) + 24px); left: 0; right: 0; text-align: center; font-size: var(--fc); }
+  .wall [data-place="t-studio"] { top: calc(var(--t4) + 48px + 0.9 * var(--fc)); left: calc(50% - 165px); }
   /* The closing paragraph to the right of Pl. 07. */
   .wall [data-place="t-principal"] { top: calc(var(--t7) + 0.25 * var(--hP)); left: calc(50% - 165px); }
 }
