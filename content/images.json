@@ -201,6 +201,34 @@
         2000
       ]
     },
+    "one-room-after": {
+      "width": 615,
+      "height": 885,
+      "widths": [
+        480,
+        615
+      ],
+      "v": "4afdbdfb"
+    },
+    "one-room-before": {
+      "width": 615,
+      "height": 824,
+      "widths": [
+        480,
+        615
+      ],
+      "v": "bcd394d2"
+    },
+    "one-room-lamps-on": {
+      "width": 820,
+      "height": 424,
+      "widths": [
+        480,
+        768,
+        820
+      ],
+      "v": "ebc713ec"
+    },
     "stenciled-ceiling-guest-bath": {
       "width": 1200,
       "height": 1600,

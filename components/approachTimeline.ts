@@ -1,0 +1,507 @@
+import type { Motion } from "@/lib/gsap";
+import { LIGHTS, PIECES, VIEW, feet } from "./approachPlan";
+
+/**
+ * (04) Approach motion. Loaded after hydration with GSAP (components/ApproachMotion.tsx).
+ *
+ * Every stage sequence is written in the approved mock's own seconds
+ * (docs/reference/fresca-one-room-case-study-mock-v2.html), and a Clock maps
+ * them onto a timeline: onto the scroll when pinned (1.5 screens a step), onto
+ * about 5 seconds when stacked.
+ *
+ * Pinned: one ScrollTrigger pins the panel and scrubs one master timeline.
+ * Nothing else scrubs and nothing else pins. Text (title, hairline,
+ * paragraph, list rows, figures) is not scrubbed: timed reveals fire when the
+ * master timeline's time reaches their step or row.
+ *
+ * Only transform, opacity, clip-path and stroke-dashoffset change, plus the
+ * counting values as text. Shadows are their own layers, crossfaded.
+ */
+
+/** The mock's step lengths, in its seconds. */
+const D = [8, 8.5, 11.5, 11.5, 12];
+/** Pinned, in screens of scroll: the headline alone, then each step. */
+const BEAT0 = 1;
+const STEP = 1.5;
+const TOTAL = BEAT0 + D.length * STEP;
+const SCRUB = 1.2;
+/** Stacked: where each step's sequence ends, in mock seconds, played in about 5 seconds. */
+const ENDS = [4, 6.8, 10.4, 10, 6.8];
+const STACKED_SECONDS = 5;
+
+const PINNED = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
+const STACKED = "(max-width: 1023px) and (prefers-reduced-motion: no-preference)";
+
+function bezier(x1: number, y1: number, x2: number, y2: number) {
+  const f = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  return (x: number) => {
+    if (x <= 0 || x >= 1) return x;
+    let lo = 0;
+    let hi = 1;
+    let t = x;
+    for (let i = 0; i < 24; i++) {
+      t = (lo + hi) / 2;
+      if (f(x1, x2, t) < x) lo = t;
+      else hi = t;
+    }
+    return f(y1, y2, t);
+  };
+}
+/** Reveals. */
+const E = bezier(0.22, 0.61, 0.36, 1);
+/** Wipes: tiles unrolling, the lamps photo, the comparison. */
+const X = bezier(0.7, 0, 0.2, 1);
+/** The furniture settling, the glows growing. */
+const S = bezier(0.16, 1, 0.3, 1);
+
+type Ease = (x: number) => number;
+type GsapT = Motion["gsap"];
+type Timeline = ReturnType<GsapT["timeline"]>;
+type El = Element | Element[] | object | null;
+
+/** Mock seconds onto a timeline. */
+type Clock = { tl: Timeline; at: (u: number) => number; d: (s: number) => number };
+
+/** Values written straight to style (each frame, from proxies), removed again on revert. */
+class Writes {
+  private set = new Map<HTMLElement | SVGElement, Set<string>>();
+  style(el: HTMLElement | SVGElement, prop: string, value: string) {
+    let props = this.set.get(el);
+    if (!props) this.set.set(el, (props = new Set()));
+    props.add(prop);
+    el.style.setProperty(prop, value);
+  }
+  revert() {
+    this.set.forEach((props, el) => props.forEach((p) => el.style.removeProperty(p)));
+    this.set.clear();
+  }
+}
+
+/** fromTo at mock seconds; never renders before its start, so CSS holds the initial state. */
+function ft(c: Clock, target: El, from: object, to: object, u: number, dur: number, ease: Ease | string = E) {
+  if (!target || (Array.isArray(target) && !target.length)) return;
+  c.tl.fromTo(target, { ...from }, { ...to, duration: Math.max(c.d(dur), 0.0001), ease, immediateRender: false }, c.at(u));
+}
+
+const $ = <T extends Element = HTMLElement>(root: ParentNode, sel: string) => root.querySelector<T>(sel);
+const $$ = <T extends Element = HTMLElement>(root: ParentNode, sel: string) => Array.from(root.querySelectorAll<T>(sel));
+
+type Sync = () => void;
+
+// ───────── 01 Concept: tiles unroll, the brief rises line by line.
+function concept(c: Clock, root: ParentNode) {
+  $$(root, ".tile").forEach((tile, i) => {
+    const dl = i * 0.15;
+    ft(c, tile, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)" }, dl, 1.5, X);
+    ft(c, $(tile, ".tile-in"), { scale: 1.16 }, { scale: 1 }, dl, 2.6, E);
+    ft(c, $(tile, ".tile-tab"), { opacity: 0 }, { opacity: 1 }, dl + 1.2, 0.8, E);
+  });
+  $$(root, ".q-line > span").forEach((line, i) => ft(c, line, { y: 0, yPercent: 130 }, { y: 0, yPercent: 0 }, 1.9 + i * 0.2, 1.4, E));
+  ft(c, $(root, ".q-label"), { opacity: 0 }, { opacity: 1 }, 3, 1, E);
+}
+
+// ───────── 02 Layout: walls under the pen, thin lines, dimensions, ghosts.
+function layout(c: Clock, plan: HTMLElement, w: Writes): Sync {
+  const wall = $<SVGPathElement>(plan, ".pl-ink .pl-wall")!;
+  const cx = $(plan, ".pl-cx")!;
+  const cy = $(plan, ".pl-cy")!;
+  const pen = $(plan, ".pl-pen")!;
+  // The wall's points, sampled once here (the only layout read), in percentages of the plan.
+  const N = 320;
+  const len = wall.getTotalLength();
+  const pts = new Float32Array((N + 1) * 2);
+  for (let i = 0; i <= N; i++) {
+    const p = wall.getPointAtLength((i / N) * len);
+    pts[i * 2] = ((p.x - VIEW.x) / VIEW.w) * 100;
+    pts[i * 2 + 1] = ((p.y - VIEW.y) / VIEW.h) * 100;
+  }
+
+  const draw = { p: 0 };
+  const count = { k: 0 };
+  ft(c, draw, { p: 0 }, { p: 1 }, 0.6, 3.2, "power3.inOut");
+  ft(c, $(plan, ".pl-cross"), { opacity: 0 }, { opacity: 1 }, 0.6, 0.5, E);
+  ft(c, $(plan, ".pl-cross"), { opacity: 1 }, { opacity: 0 }, 3.8, 0.5, E);
+  ft(c, $(plan, ".pl-ink .pl-thin"), { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 3.4, 1.6, E);
+  ft(c, $$(plan, ".pl-dim"), { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 4.4, 1.3, E);
+  ft(c, $$(plan, ".pl-dt"), { opacity: 0 }, { opacity: 1 }, 4.9, 0.8, E);
+  ft(c, count, { k: 0 }, { k: 1 }, 4.6, 1.6, "power3.out");
+  ft(c, $(plan, ".pl-ghosts"), { opacity: 0 }, { opacity: 0.38 }, 5.6, 1.2, E);
+
+  const dts = $$(plan, ".pl-dt").map((el) => ({ el, to: Number(el.dataset.in), shown: el.textContent }));
+  let lastP = -1;
+  let lastK = -1;
+  return () => {
+    if (draw.p !== lastP) {
+      lastP = draw.p;
+      w.style(wall, "stroke-dashoffset", String(1 - draw.p));
+      const f = draw.p * N;
+      const i = Math.min(Math.floor(f), N - 1);
+      const r = f - i;
+      const x = pts[i * 2] + (pts[i * 2 + 2] - pts[i * 2]) * r;
+      const y = pts[i * 2 + 1] + (pts[i * 2 + 3] - pts[i * 2 + 1]) * r;
+      w.style(cx, "transform", `translate3d(${x}%,0,0)`);
+      w.style(cy, "transform", `translate3d(0,${y}%,0)`);
+      w.style(pen, "transform", `translate3d(${x}%,${y}%,0)`);
+    }
+    if (count.k !== lastK) {
+      lastK = count.k;
+      for (const d of dts) {
+        const text = feet(d.to * count.k);
+        if (text !== d.shown) d.el.textContent = d.shown = text;
+      }
+    }
+  };
+}
+
+// ───────── 03 Furniture: each piece set down, gold, then ink. Returns each row's moment.
+function furniture(c: Clock, plan: HTMLElement) {
+  const moments: number[] = [];
+  $$(plan, ".pl-f").forEach((f, i) => {
+    const a = 1.2 + i * 1.35;
+    ft(c, f, { opacity: 0 }, { opacity: 1 }, a, 0.6, E);
+    ft(c, f, { scale: 1.14, y: -12 }, { scale: 1, y: 0 }, a, 1.3, S);
+    const gold = $(f, ".pl-pc-gold");
+    const deep = $(f, ".pl-deep");
+    ft(c, gold, { opacity: 0 }, { opacity: 1 }, a, 0.01, "none");
+    ft(c, gold, { opacity: 1 }, { opacity: 0 }, a + 1.5, 1.4, E);
+    ft(c, deep, { opacity: 0 }, { opacity: 1 }, a, 0.01, "none");
+    ft(c, deep, { opacity: 1 }, { opacity: 0 }, a + 1, 1.3, E);
+    ft(c, $(f, ".pl-shallow"), { opacity: 0 }, { opacity: 1 }, a + 1, 1.3, E);
+    ft(c, $$(plan, ".pl-mk")[i], { opacity: 0 }, { opacity: 1 }, a + 0.5, 0.6, E);
+    moments.push(c.at(a));
+  });
+  ft(c, $(plan, ".pl-ghosts"), { opacity: 0.38 }, { opacity: 0 }, 9.2, 1.2, E);
+  return moments;
+}
+
+// ───────── 04 Lighting: night, three fixtures, then the photo opens from the left bedside lamp.
+function lighting(c: Clock, plan: HTMLElement) {
+  const lit = 0.9;
+  ft(c, $(plan, ".pl-night"), { opacity: 0 }, { opacity: 1 }, lit, 1.8, E);
+  ft(c, [$(plan, ".pl-ink")!, ...$$(plan, ".pl-day")], { opacity: 1 }, { opacity: 0 }, lit, 1.8, E);
+  ft(c, [$(plan, ".pl-bone")!, ...$$(plan, ".pl-pc-bone")], { opacity: 0 }, { opacity: 1 }, lit, 1.8, E);
+  ft(c, [$(plan, ".pl-dims")!, $(plan, ".pl-dts")!], { opacity: 1 }, { opacity: 0 }, lit, 0.8, E);
+  ft(c, $(plan, ".pl-mks"), { opacity: 1 }, { opacity: 0 }, lit, 0.6, E);
+
+  const moments: number[] = [];
+  LIGHTS.forEach((_, i) => {
+    const a = 2.6 + i * 1.7;
+    const glows = $$(plan, `.pl-glow[data-light="${i}"]`);
+    ft(c, glows, { opacity: 0 }, { opacity: 1 }, a, 1.6, E);
+    ft(c, glows, { scale: 0.15 }, { scale: 1 }, a, 2.4, S);
+    ft(c, $$(plan, `.pl-lamp[data-light="${i}"]`), { opacity: 0 }, { opacity: 1 }, a, 0.5, E);
+    moments.push(c.at(a));
+  });
+
+  const photo = $(plan, ".pl-photo")!;
+  const o = `${photo.style.getPropertyValue("--ox")} ${photo.style.getPropertyValue("--oy")}`;
+  ft(c, $(photo, ".pl-photo-clip"), { clipPath: `circle(0% at ${o})` }, { clipPath: `circle(124% at ${o})` }, 7.6, 2, X);
+  ft(c, $(photo, ".pl-photo-in"), { scale: 1.1 }, { scale: 1 }, 7.6, 3.4, E);
+  ft(c, $(plan, ".pl-body"), { opacity: 1 }, { opacity: 0.14 }, 7.6, 1.6, E);
+  ft(c, $(photo, ".pl-cap"), { opacity: 0 }, { opacity: 0.8 }, 8.8, 0.9, E);
+  return moments;
+}
+
+// ───────── 05 The room: the comparison rises, then the after photo wipes across.
+
+/** The comparison as a slider: scrubbed or timed (`auto`) until a person moves it. */
+function makeCompare(fig: HTMLElement, w: Writes, enabled: () => boolean) {
+  const label = fig.dataset.label ?? "";
+  const box = $(fig, ".cmp-box")!;
+  const after = $(fig, ".cmp-after")!;
+  const bar = $(fig, ".cmp-bar")!;
+  let auto = 0;
+  let user: number | null = null;
+  let shown = -1;
+  const apply = (v: number) => {
+    if (v === shown) return;
+    shown = v;
+    w.style(after, "clip-path", `inset(0% ${100 - v}% 0% 0%)`);
+    w.style(bar, "transform", `translate3d(${v}%,0,0)`);
+    fig.classList.toggle("cmp-no-before", v > 80);
+    fig.classList.toggle("cmp-no-after", v < 20);
+    fig.classList.toggle("cmp-no-bar", v < 1 || v > 99);
+    const r = Math.round(v);
+    box.setAttribute("aria-valuenow", String(r));
+    box.setAttribute("aria-valuetext", `${r}% after`);
+  };
+  const take = (v: number) => {
+    user = Math.min(100, Math.max(0, v));
+    apply(user);
+  };
+
+  box.setAttribute("role", "slider");
+  box.setAttribute("tabindex", "0");
+  box.setAttribute("aria-label", label);
+  box.setAttribute("aria-valuemin", "0");
+  box.setAttribute("aria-valuemax", "100");
+  box.setAttribute("aria-orientation", "horizontal");
+  apply(0);
+
+  let dragging = false;
+  const at = (e: PointerEvent) => {
+    const r = box.getBoundingClientRect();
+    take(((e.clientX - r.left) / r.width) * 100);
+  };
+  const down = (e: PointerEvent) => {
+    if (!enabled() || e.button !== 0) return;
+    dragging = true;
+    box.setPointerCapture(e.pointerId);
+    at(e);
+  };
+  const move = (e: PointerEvent) => dragging && at(e);
+  const up = () => (dragging = false);
+  const key = (e: KeyboardEvent) => {
+    const now = user ?? auto;
+    const step = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -10, PageUp: 10 }[e.key];
+    if (step != null) take(now + step);
+    else if (e.key === "Home") take(0);
+    else if (e.key === "End") take(100);
+    else return;
+    e.preventDefault();
+  };
+  box.addEventListener("pointerdown", down);
+  box.addEventListener("pointermove", move);
+  box.addEventListener("pointerup", up);
+  box.addEventListener("pointercancel", up);
+  box.addEventListener("keydown", key);
+
+  return {
+    setAuto(v: number) {
+      auto = v;
+      if (user == null) apply(v);
+    },
+    /** Back to following the scroll. */
+    release() {
+      if (user == null) return;
+      user = null;
+      apply(auto);
+    },
+    destroy() {
+      box.removeEventListener("pointerdown", down);
+      box.removeEventListener("pointermove", move);
+      box.removeEventListener("pointerup", up);
+      box.removeEventListener("pointercancel", up);
+      box.removeEventListener("keydown", key);
+      for (const a of ["role", "tabindex", "aria-label", "aria-valuemin", "aria-valuemax", "aria-orientation", "aria-valuenow", "aria-valuetext"]) box.removeAttribute(a);
+      fig.classList.remove("cmp-no-before", "cmp-no-after", "cmp-no-bar");
+    },
+  };
+}
+
+function room(c: Clock, fig: HTMLElement, cmp: ReturnType<typeof makeCompare>): Sync {
+  ft(c, $(fig, ".cmp-box"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)" }, 0.2, 1.6, X);
+  ft(c, $$(fig, ".cmp-img"), { scale: 1.1 }, { scale: 1 }, 0.2, 3.2, E);
+  ft(c, $(fig, ".cmp-cap"), { opacity: 0 }, { opacity: 1 }, 1.4, 0.9, E);
+  const wipe = { p: 0 };
+  ft(c, wipe, { p: 0 }, { p: 100 }, 3.4, 3.4, X);
+  let last = -1;
+  return () => {
+    if (wipe.p === last) return;
+    last = wipe.p;
+    cmp.setAuto(wipe.p);
+  };
+}
+
+// ───────── setup
+
+export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElement) {
+  const mm = gsap.matchMedia(section);
+  const html = document.documentElement;
+  // Keep the CSS flag in step if the reduced-motion setting changes while the page is open.
+  const rm = window.matchMedia("(prefers-reduced-motion: no-preference)");
+  const syncFlag = () => html.classList.toggle("ap-motion", rm.matches);
+  rm.addEventListener("change", syncFlag);
+
+  mm.add(PINNED, () => {
+    const w = new Writes();
+    const panel = $(section, ".ap")!;
+    const stage = $(section, ".ap-shared .ap-stage")!;
+    const plan = $(stage, ".pl")!;
+    const fig = $(stage, ".cmp")!;
+    const articles = $$(section, ".ap-step");
+    const countCol = $(section, ".ap-count-col")!;
+    let shown = -1;
+    const cmp = makeCompare(fig, w, () => shown === 4);
+
+    // CSS sticky holds the panel until here; from now on the ScrollTrigger pin does,
+    // as a transform inside the same tall wrapper (which already reserves the scroll,
+    // so no pin spacing). Safari will not stick under body's overflow-x: hidden, and a
+    // fixed-position pin registered as two full-screen layout shifts.
+    gsap.set(panel, { position: "relative" });
+    const master = gsap.timeline({
+      defaults: { ease: "none" },
+      // No invalidateOnRefresh: no value here depends on layout, and the site refreshes on late image loads.
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: SCRUB,
+        pin: panel,
+        pinType: "transform",
+        pinSpacing: false,
+        anticipatePin: 1,
+        onToggle: (self) => section.classList.toggle("ap-pinned", self.isActive),
+      },
+    });
+    const clock = (b: number): Clock => ({ tl: master, at: (u) => BEAT0 + b * STEP + u * (STEP / D[b]), d: (s) => s * (STEP / D[b]) });
+
+    // The headline alone, then it docks as one line in the top row.
+    master
+      .fromTo(".ap-headline", { opacity: 1, y: 0 }, { opacity: 0, y: -24, duration: 0.25, ease: E }, 0.35)
+      .fromTo([".ap-dock", ".ap-label", ".ap-count"], { opacity: 0 }, { opacity: 1, duration: 0.2, ease: E }, 0.6);
+    master.fromTo(".ap-progress i", { scaleX: 0 }, { scaleX: 1, duration: TOTAL }, 0);
+
+    // The stage: tray, then the plan (steps 02 to 04, drawn once), then the room.
+    concept(clock(0), $(stage, ".tray")!);
+    ft(clock(1), $(stage, ".ap-tray-wrap"), { opacity: 1 }, { opacity: 0 }, 0, 0.7, E);
+    ft(clock(1), $(stage, ".ap-plan-wrap"), { opacity: 0 }, { opacity: 1 }, 0, 0.9, E);
+    const syncs: Sync[] = [layout(clock(1), plan, w)];
+    const rowMoments = [...furniture(clock(2), plan), ...lighting(clock(3), plan)];
+    ft(clock(4), $(stage, ".ap-plan-wrap"), { opacity: 1 }, { opacity: 0 }, 0, 0.9, E);
+    syncs.push(room(clock(4), fig, cmp));
+    master.set({}, {}, TOTAL);
+
+    // Text: timed reveals, once per activation.
+    const intros = articles.map((a, i) => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo($(a, ".ap-num"), { opacity: 0 }, { opacity: 1, duration: 0.8, ease: E }, 0)
+        .fromTo($(a, ".ap-title-in"), { y: 0, yPercent: 130 }, { y: 0, yPercent: 0, duration: 1.4, ease: E }, 0)
+        .fromTo($(a, ".ap-hr"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: E }, 0.3);
+      const para = $(a, ".ap-para");
+      if (para) tl.fromTo(para, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.1, ease: E }, 0.6);
+      if (i === 4) {
+        tl.fromTo($(a, ".ap-proof"), { opacity: 0 }, { opacity: 1, duration: 1, ease: E }, 1.4)
+          .add(countOnce, 1.4)
+          .fromTo($(a, ".ap-cta"), { opacity: 0 }, { opacity: 1, duration: 1, ease: E }, 2.2);
+      }
+      return tl;
+    });
+    // The three figures count up once, the first time step 05 shows.
+    const figures = $$(section, ".ap-proof-n").map((el) => ({ el, to: Number(el.dataset.to) }));
+    let counted = false;
+    function countOnce() {
+      if (counted) return;
+      counted = true;
+      const n = { v: 0 };
+      gsap.fromTo(n, { v: 0 }, {
+        v: 1,
+        duration: 1.6,
+        ease: "power3.out",
+        onUpdate: () => figures.forEach((f) => (f.el.textContent = String(Math.round(f.to * n.v)))),
+      });
+    }
+
+    // List rows: 03's with their piece, 04's with their fixture.
+    const rows = [...$$(articles[2], ".ap-row"), ...$$(articles[3], ".ap-row")];
+    const rowStep = rows.map((_, i) => (i < PIECES.length ? 2 : 3));
+    const rowIn = rows.map(() => false);
+
+    let pending: ReturnType<GsapT["delayedCall"]> | null = null;
+    const show = (b: number) => {
+      if (b === shown) return;
+      const prev = shown;
+      shown = b;
+      section.classList.toggle("ap-at-room", b === 4);
+      if (b !== 4) cmp.release();
+      // The counter rolls (a CSS transition on its column).
+      countCol.style.transform = `translate3d(0,${-Math.max(b, 0) * (100 / articles.length)}%,0)`;
+      pending?.kill();
+      pending = null;
+      if (prev >= 0) {
+        const out = articles[prev];
+        out.classList.remove("is-active");
+        gsap.to(out, {
+          opacity: 0,
+          duration: 0.6,
+          ease: E,
+          overwrite: true,
+          onComplete: () => intros[prev].pause(0),
+        });
+      }
+      if (b < 0) return;
+      // Outgoing text fades over 0.6s; the incoming reveals after a 0.25s gap.
+      pending = gsap.delayedCall(prev >= 0 ? 0.85 : 0, () => {
+        const a = articles[b];
+        gsap.set(a, { opacity: 1, overwrite: true });
+        a.classList.add("is-active");
+        intros[b].restart();
+      });
+    };
+
+    // Each frame the timeline moved: the step, the rows, the values written from proxies.
+    // From the timeline's time, not its callbacks: ScrollTrigger renders a jump into the
+    // pin (a reload mid-page) without them.
+    let last = -1;
+    const tick = () => {
+      const t = master.time();
+      if (t === last) return;
+      last = t;
+      const b = t < BEAT0 ? -1 : Math.min(articles.length - 1, Math.floor((t - BEAT0) / STEP));
+      show(b);
+      rows.forEach((row, i) => {
+        const on = b === rowStep[i] && t >= rowMoments[i];
+        if (on === rowIn[i]) return;
+        rowIn[i] = on;
+        gsap.to(row, on ? { opacity: 1, y: 0, duration: 0.7, ease: E, overwrite: true } : { opacity: 0, y: 8, duration: 0.4, ease: E, overwrite: true });
+      });
+      for (const s of syncs) s();
+    };
+    gsap.ticker.add(tick);
+    tick();
+
+    // Keyboard: the link and the slider live in step 05. Focusing either while another
+    // step shows moves the page to the end of the pin, where they are.
+    const st = master.scrollTrigger!;
+    const onFocus = (e: FocusEvent) => {
+      if (shown === 4 || !(e.target instanceof Element) || !e.target.closest(".ap-cta, .cmp-box")) return;
+      window.scrollTo({ top: st.end, behavior: "instant" });
+    };
+    section.addEventListener("focusin", onFocus);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      pending?.kill();
+      section.removeEventListener("focusin", onFocus);
+      section.classList.remove("ap-pinned", "ap-at-room");
+      articles.forEach((a) => a.classList.remove("is-active"));
+      countCol.style.removeProperty("transform");
+      figures.forEach((f) => (f.el.textContent = String(f.to)));
+      cmp.destroy();
+      w.revert();
+    };
+  });
+
+  mm.add(STACKED, () => {
+    const w = new Writes();
+    const cleanups: (() => void)[] = [];
+    $$(section, ".ap-own .ap-stage").forEach((stage, b) => {
+      const tl = gsap.timeline({ paused: true });
+      const k = STACKED_SECONDS / ENDS[b];
+      const c: Clock = { tl, at: (u) => u * k, d: (s) => s * k };
+      const syncs: Sync[] = [];
+      const plan = $(stage, ".pl");
+      if (b === 0) concept(c, stage);
+      if (b === 1) syncs.push(layout(c, plan!, w));
+      if (b === 2) furniture(c, plan!);
+      if (b === 3) lighting(c, plan!);
+      if (b === 4) {
+        const cmp = makeCompare($(stage, ".cmp")!, w, () => true);
+        syncs.push(room(c, $(stage, ".cmp")!, cmp));
+        cleanups.push(() => cmp.destroy());
+      }
+      tl.set({}, {}, STACKED_SECONDS);
+      if (syncs.length) tl.eventCallback("onUpdate", () => syncs.forEach((s) => s()));
+      ScrollTrigger.create({ trigger: stage, start: "30% bottom", once: true, onEnter: () => tl.play() });
+    });
+    return () => {
+      cleanups.forEach((f) => f());
+      w.revert();
+    };
+  });
+
+  return () => {
+    rm.removeEventListener("change", syncFlag);
+    mm.revert();
+  };
+}

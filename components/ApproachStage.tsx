@@ -1,0 +1,290 @@
+import type { CSSProperties } from "react";
+import { approach } from "@/content/site";
+import { lookup } from "@/lib/photos";
+import {
+  COMPARE,
+  DIMS,
+  GHOSTS,
+  LAMP_ORIGIN,
+  LAMPS_CAPTION,
+  LAMPS_PHOTO,
+  LIGHTS,
+  PIECES,
+  QUOTE_Y,
+  STAGE,
+  THIN,
+  TILES,
+  VIEW,
+  WALL,
+  bbox,
+  inches,
+  px,
+  py,
+  sx,
+  sy,
+  type Piece,
+} from "./approachPlan";
+import Photo from "./Photo";
+
+/**
+ * The (04) Approach stages (layouts and motion in components/Approach.tsx,
+ * app/globals.css and components/approachTimeline.ts).
+ *
+ * Every stage renders its finished state. With motion, app/globals.css hides
+ * what a stage animates (`data-anim`) until the scroll or a timer plays it.
+ */
+
+const room = approach.oneRoom;
+const VIEWBOX = `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`;
+const pct = (n: number) => `${n.toFixed(3)}%`;
+/** Never shown wider than 1.5 times the file's own width (or taller than 1.5 times its height). */
+const cap = (...srcs: string[]) => Math.floor(Math.min(...srcs.map((s) => lookup(s).entry.width)) * 1.5);
+
+export type Phase = "concept" | "layout" | "furniture" | "lighting" | "room";
+
+// ───────── 01 Concept
+
+export function Tray({ anim }: { anim: boolean }) {
+  return (
+    <div className="tray" data-anim={anim ? "concept" : undefined}>
+      {TILES.map((t, i) => {
+        const m = room.materials[i];
+        return (
+          <div
+            key={t.texture}
+            className="tile"
+            data-texture={t.texture}
+            style={{ left: pct(sx(t.x)), top: pct(sy(t.y)), width: pct(sx(t.w)), height: pct(sy(t.h)) }}
+          >
+            <div className="tile-in">
+              {m?.image && <Photo src={m.image.src} alt={m.image.alt} sizes="(min-width: 1024px) 24vw, 40vw" box={t.w / t.h} />}
+            </div>
+            <span className="tile-tab">{m?.name}</span>
+          </div>
+        );
+      })}
+      <figure className="quote" style={{ top: pct(sy(QUOTE_Y)) }}>
+        <blockquote className="font-cormorant italic">
+          <p>
+            {room.brief.lines.map((line, i, all) => (
+              <span key={line} className="q-line">
+                <span>
+                  {i === 0 && "“"}
+                  {line}
+                  {i === all.length - 1 && "”"}
+                </span>
+              </span>
+            ))}
+          </p>
+        </blockquote>
+        <figcaption className="q-label cap">{room.brief.label}</figcaption>
+      </figure>
+    </div>
+  );
+}
+
+// ───────── 02 to 04: the plan
+
+function PieceSvg({ p, className }: { p: Piece; className: string }) {
+  const b = bbox(p);
+  return (
+    <svg className={`pl-pc ${className}`} viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`} aria-hidden="true">
+      {p.rects.map((r, i) => (
+        <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} rx={r.rx} />
+      ))}
+      {p.lines && <path d={p.lines} />}
+    </svg>
+  );
+}
+
+/** One shadow per outer rectangle of a piece (the pillows sit inside the bed's). */
+function Shadows({ p, className }: { p: Piece; className: string }) {
+  const b = bbox(p);
+  const outer = p.rects.filter((r) => !p.rects.some((o) => o !== r && o.x <= r.x && o.y <= r.y && o.x + o.w >= r.x + r.w && o.y + o.h >= r.y + r.h));
+  return (
+    <div className={className} aria-hidden="true">
+      {outer.map((r, i) => (
+        <i
+          key={i}
+          style={{
+            left: pct(((r.x - b.x) / b.w) * 100),
+            top: pct(((r.y - b.y) / b.h) * 100),
+            width: pct((r.w / b.w) * 100),
+            height: pct((r.h / b.h) * 100),
+            borderRadius: `calc(${r.rx ?? 0} * var(--u))`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Plan units, centred on a point, as a positioned box. */
+const around = (cx: number, cy: number, r: number): CSSProperties => ({
+  left: pct(px(cx - r)),
+  top: pct(py(cy - r)),
+  width: pct(((2 * r) / VIEW.w) * 100),
+  height: pct(((2 * r) / VIEW.h) * 100),
+});
+
+/**
+ * The plan, with the phases this stage shows. `anim` lists the phases it plays;
+ * the rest are shown finished. `end` is its last phase, which decides the
+ * finished state (ghosts gone once furniture is down, night once lit).
+ */
+export function Plan({ phases, anim }: { phases: Phase[]; anim: Phase[] }) {
+  const has = (p: Phase) => phases.includes(p);
+  const end = phases[phases.length - 1];
+  const furniture = has("furniture");
+  const lighting = has("lighting");
+  const dims = [
+    { key: "width", text: room.dimensions.width, ...DIMS.width },
+    { key: "depth", text: room.dimensions.depth, ...DIMS.depth },
+  ];
+  const lampSrc = room.lampsOn.photo.src;
+
+  return (
+    <div className="pl" data-anim={anim.join(" ") || undefined} data-end={end}>
+      {lighting && <div className="pl-night" aria-hidden="true" />}
+      <div className="pl-body" aria-hidden="true">
+        {lighting &&
+          LIGHTS.map((l, i) =>
+            l.glows.map(([cx, cy, r], j) => <div key={`${l.key}${j}`} className="pl-glow" data-light={i} style={around(cx, cy, r)} />),
+          )}
+        <svg className="pl-ink" viewBox={VIEWBOX}>
+          <path className="pl-wall" pathLength={1} d={WALL} />
+          <path className="pl-thin" pathLength={1} d={THIN} />
+          <g className="pl-dims">
+            {dims.map((d) => (
+              <path key={d.key} className="pl-dim" pathLength={1} d={d.d} />
+            ))}
+          </g>
+          <path className="pl-ghosts" d={GHOSTS} />
+        </svg>
+        {lighting && (
+          <svg className="pl-bone" viewBox={VIEWBOX}>
+            <path className="pl-wall" d={WALL} />
+            <path className="pl-thin" d={THIN} />
+          </svg>
+        )}
+        <div className="pl-dts">
+          {dims.map((d) => (
+            <span
+              key={d.key}
+              className="pl-dt"
+              data-in={inches(d.text)}
+              data-rotate={d.rotate || undefined}
+              style={{ left: pct(px(d.at[0])), top: pct(py(d.at[1])) }}
+            >
+              {d.text}
+            </span>
+          ))}
+        </div>
+        {furniture &&
+          PIECES.map((p) => {
+            const b = bbox(p);
+            return (
+              <div
+                key={p.key}
+                className="pl-f"
+                style={{ left: pct(px(b.x)), top: pct(py(b.y)), width: pct((b.w / VIEW.w) * 100), height: pct((b.h / VIEW.h) * 100) }}
+              >
+                <Shadows p={p} className="pl-deep" />
+                <div className="pl-day">
+                  <Shadows p={p} className="pl-shallow" />
+                  <PieceSvg p={p} className="pl-pc-ink" />
+                </div>
+                <PieceSvg p={p} className="pl-pc-gold" />
+                {lighting && <PieceSvg p={p} className="pl-pc-bone" />}
+              </div>
+            );
+          })}
+        {furniture && (
+          <div className="pl-mks">
+            {PIECES.map((p, i) => (
+              <span key={p.key} className="pl-mk font-cormorant italic" style={{ left: pct(px(p.marker[0])), top: pct(py(p.marker[1])) }}>
+                {i + 1}
+              </span>
+            ))}
+          </div>
+        )}
+        {lighting &&
+          LIGHTS.map((l, i) => l.lamps.map(([cx, cy, r], j) => <i key={`${l.key}${j}`} className="pl-lamp" data-light={i} style={around(cx, cy, r)} />))}
+        {has("layout") && anim.includes("layout") && (
+          <div className="pl-cross">
+            <i className="pl-cx" />
+            <i className="pl-cy" />
+            <i className="pl-pen" />
+          </div>
+        )}
+      </div>
+      {lighting && (
+        <figure
+          className="pl-photo"
+          style={
+            {
+              left: pct(sx(LAMPS_PHOTO.x)),
+              top: pct(sy(LAMPS_PHOTO.y)),
+              width: pct(sx(LAMPS_PHOTO.w)),
+              aspectRatio: `${LAMPS_PHOTO.w} / ${LAMPS_PHOTO.h}`,
+              maxWidth: cap(lampSrc),
+              // Where it opens from: the left bedside lamp, in the photo's own box.
+              "--ox": pct((((LAMP_ORIGIN[0] - VIEW.x) * (STAGE.w / VIEW.w) - LAMPS_PHOTO.x) / LAMPS_PHOTO.w) * 100),
+              "--oy": pct((((LAMP_ORIGIN[1] - VIEW.y) * (STAGE.h / VIEW.h) - LAMPS_PHOTO.y) / LAMPS_PHOTO.h) * 100),
+            } as CSSProperties
+          }
+        >
+          <div className="pl-photo-clip">
+            <div className="pl-photo-in">
+              <Photo src={lampSrc} alt={room.lampsOn.photo.alt} sizes="(min-width: 1024px) 44vw, calc(100vw - 48px)" box={LAMPS_PHOTO.w / LAMPS_PHOTO.h} />
+            </div>
+          </div>
+          <figcaption className="pl-cap cap" style={{ top: pct(((LAMPS_CAPTION.y - LAMPS_PHOTO.y) / LAMPS_PHOTO.h) * 100) }}>
+            {room.lampsOn.caption}
+          </figcaption>
+        </figure>
+      )}
+    </div>
+  );
+}
+
+// ───────── 05 The room
+
+/**
+ * Before underneath, after wiping across from the left. Without motion (and
+ * without JavaScript): the after photo, with the before smaller beside it.
+ * components/approachTimeline.ts makes the box a slider.
+ */
+export function Compare({ anim, shared = false }: { anim: boolean; shared?: boolean }) {
+  const w = (COMPARE.h * 3) / 4;
+  const style = shared
+    ? ({
+        "--cap": `${cap(room.before.src, room.after.src)}px`,
+        "--cw": pct(sx(w)),
+        "--cx": pct(sx(COMPARE.cx)),
+        top: pct(sy(COMPARE.y)),
+      } as CSSProperties)
+    : ({ "--cap": `${cap(room.before.src, room.after.src)}px` } as CSSProperties);
+  return (
+    <figure className="cmp" data-anim={anim ? "room" : undefined} data-shared={shared || undefined} data-label={room.compareLabel} style={style}>
+      <div className="cmp-box">
+        <div className="cmp-side cmp-after">
+          <div className="cmp-img">
+            <Photo src={room.after.src} alt={room.after.alt} sizes="(min-width: 1024px) 32vw, calc(100vw - 48px)" box={3 / 4} />
+          </div>
+          <span className="cmp-tag">After</span>
+        </div>
+        <div className="cmp-side cmp-before">
+          <div className="cmp-img">
+            <Photo src={room.before.src} alt={room.before.alt} sizes="(min-width: 1024px) 32vw, calc(50vw - 24px)" box={3 / 4} />
+          </div>
+          <span className="cmp-tag">Before</span>
+        </div>
+        <div className="cmp-bar" aria-hidden="true">
+          <i />
+        </div>
+      </div>
+      <figcaption className="cmp-cap cap">{room.caption}</figcaption>
+    </figure>
+  );
+}

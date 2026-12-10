@@ -350,44 +350,76 @@ export const promises = {
   ] as PromiseRow[],
 };
 
-// ───────── approach (pinned scenes)
+// ───────── approach: one room, start to finish (components/Approach.tsx)
 
-/** The drawing traced from each approach photo (components/approachScenes.ts). */
-export type ApproachDrawingKind = "plan" | "elevation" | "ceiling";
+export type ApproachMaterial = {
+  name: string;
+  /** A close-up photo. When set it replaces the drawn texture on the tile. */
+  image?: Photo;
+};
 
 export const approach = {
   eyebrow: "(04) Approach",
   heading: ["Plan the space,", "then make it beautiful."],
   /**
-   * One photo per scene, cropped to the 3:2 stage, with its drawing traced from
-   * that crop (components/approachScenes.ts): change `focus` and the drawing
-   * no longer registers. Plan and Light reuse studio wall plates (Pl. 04,
-   * Pl. 06); Design is the lantern kitchen (Pl. 05), as Karen asked in round 3.
-   * `caption` repeats the plate's title and city.
+   * One real project in five steps: Karen's media room turned guest bedroom.
+   * Photos are her phone photos (assets/one-room/, graded by
+   * scripts/grade-images.mjs). To use her originals, replace the three files
+   * there, keep the names, and run the script.
    */
-  panels: [
-    {
-      title: "Plan",
-      text: "I start with how you move through the house: where you cook, gather and put things down. The floor plan comes before any finish.",
-      photo: { src: img("two-story-living-room"), alt: "Two-story living room in Carmel Valley with tall windows, a linen sectional and wood armchairs", focus: "50% 80%" },
-      caption: { title: "Two-Story Living Room", city: "Carmel Valley" },
-      drawing: "plan" as ApproachDrawingKind,
+  oneRoom: {
+    steps: [
+      { title: "Concept", text: "Every room starts with a feeling and a handful of materials. I settle both before anything is bought." },
+      { title: "Layout", text: "The plan comes first: where the bed sits, how you walk around it, and what the door opens onto." },
+      { title: "Furniture" },
+      { title: "Lighting", text: "Three layers of light, so the room works at noon and at night." },
+      { title: "The room", text: "This media room turned guest bedroom was designed, sourced, and installed in just three weeks." },
+    ],
+    /** 01 Concept: the tray, in this order (the tile shapes are fixed in components/approachPlan.ts). */
+    materials: [
+      { name: "Linen" },
+      { name: "Wall colour" },
+      { name: "Woven shade" },
+      { name: "Cane" },
+      { name: "Carpet" },
+      { name: "Iron" },
+    ] as ApproachMaterial[],
+    /** Karen's words, one entry per masked line. The quotation marks are added on the page. */
+    brief: { label: "The brief", lines: ["Modern coastal, upscale, warm,", "inviting, and cozy."] },
+    /** 02 Layout. Estimates read from Karen's drawing (docs/COPY-FOR-KAREN.md). */
+    dimensions: { width: "12 FT 7 IN", depth: "10 FT 1 IN" },
+    /** 03 Furniture, in the order the pieces are set down. */
+    furniture: [
+      { name: "Queen bed", note: "Linen, black metal frame", size: "62 × 84½ in." },
+      { name: "Nightstands, a pair", note: "Cane fronts", size: "20 × 16 in." },
+      { name: "Writing desk", note: "Black, cane drawers", size: "45 × 18 in." },
+      { name: "Accent stool", note: "Iron and rope", size: "24 × 18 in." },
+      { name: "Luggage rack", note: "Natural bamboo", size: "27 × 17 in." },
+      { name: "Six-drawer dresser", note: "Narrow, to save floor", size: "52 × 16 in." },
+    ],
+    /** 04 Lighting, in the order they switch on. */
+    fixtures: [
+      { key: "A", name: "Ceiling fixture", note: "Linen drum, dimmable" },
+      { key: "B", name: "Bedside lamps, a pair", note: "Rattan, touch control" },
+      { key: "C", name: "Desk lamp", note: "Linen shade" },
+    ],
+    lampsOn: {
+      photo: { src: img("one-room-lamps-on"), alt: "Two rattan bedside lamps lit on either side of a bed with a black metal headboard, under a framed paper-cut print" },
+      caption: "The bedside lamps, on",
     },
-    {
-      title: "Design",
-      text: "Cabinetry, stone, tile and paint are chosen together on one board, so every surface agrees with the one beside it.",
-      photo: { src: img("lantern-pendant-kitchen-wide"), alt: "Kitchen with a brass cage pendant over a black island, white shaker cabinets and a geometric tile backsplash", focus: "50% 30%" },
-      caption: { title: "Kitchen with Lantern Pendant", city: "[PLACEHOLDER: location]" },
-      drawing: "elevation" as ApproachDrawingKind,
-    },
-    {
-      title: "Light",
-      text: "Each fixture is placed on a ceiling plan with the room’s daylight in mind, so the space works at noon and at night.",
-      photo: { src: img("stenciled-ceiling-guest-bath"), alt: "Guest bathroom in Solana Beach with a star-stenciled ceiling, a walk-in shower in vertical white tile, an oak vanity and black fixtures", focus: "50% 0%" },
-      caption: { title: "Guest Bath with Stenciled Ceiling", city: "Solana Beach" },
-      drawing: "ceiling" as ApproachDrawingKind,
-    },
-  ],
+    /** 05 The room. */
+    before: { src: img("one-room-before"), alt: "The room before: a media room with a leather sofa and loveseat, a wood coffee table and a dark media cabinet" },
+    after: { src: img("one-room-after"), alt: "The finished guest bedroom: a queen bed in white linen, a woven shade over the window, a black writing desk and a rattan lamp" },
+    compareLabel: "Before and after",
+    caption: "Guest bedroom",
+    /** The 15 is a count from Karen's boards (docs/COPY-FOR-KAREN.md). */
+    figures: [
+      { value: 3, label: "Weeks" },
+      { value: 1, label: "Room" },
+      { value: 15, label: "Pieces sourced" },
+    ],
+    cta: { label: "Want a plan like this for your room?", href: "#contact" },
+  },
 };
 
 // ───────── testimonials

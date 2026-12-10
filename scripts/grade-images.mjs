@@ -19,6 +19,12 @@
 //                                               (assets/prepared/hero-poster-film-match.json,
 //                                               written by scripts/match-poster-to-film.mjs)
 //
+// The (04) Approach one-room photos are read from assets/one-room/ instead
+// (Karen's photos as sent, no prepare step). Their files carry a hash of the
+// master in the manifest (`v`, added to their URLs by lib/photos.ts), so
+// replacing one of the three and running this script is the whole change: no
+// GRADE bump for the rest of the site.
+//
 // Only photos named in content/site.ts are exported. Files are cached for a year
 // (public/_headers), so bump GRADE whenever the grade or a master changes.
 //
@@ -31,12 +37,17 @@
 //   3. Saturation +4%.
 //   4. Gentle S-curve: slope 1.04 at mid grey, black and white points fixed.
 // Drawings and design boards (BOARDS) are not graded, only converted.
+import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
 export const GRADE = "g1";
 const SRC = path.resolve("assets/prepared");
+const ONE_ROOM = path.resolve("assets/one-room");
+/** A photo's master: assets/one-room/ for the Approach case study, else assets/prepared/. */
+const master = (name) => (existsSync(path.join(ONE_ROOM, `${name}.jpg`)) ? path.join(ONE_ROOM, `${name}.jpg`) : path.join(SRC, `${name}.jpg`));
 const OUT = path.resolve("public/images", GRADE);
 const EXPORT = path.resolve("assets/export");
 const POSTER = path.join(SRC, "fresca-hero-poster.jpg");
@@ -126,30 +137,31 @@ await mkdir(OUT, { recursive: true });
 await mkdir(EXPORT, { recursive: true });
 
 for (const name of used) {
-  const file = path.join(SRC, `${name}.jpg`);
+  const file = master(name);
   const board = BOARDS.has(name);
-  const wb = board ? null : await whiteBalance(path.join(SRC, `${WB_FROM[name] ?? name}.jpg`));
+  const wb = board ? null : await whiteBalance(master(WB_FROM[name] ?? name));
   const graded = board ? sharp(file) : await grade(file, wb);
-  const master = await raw(graded);
-  const { width, height } = master.info;
+  const out = await raw(graded);
+  const { width, height } = out.info;
   // Listed widths up to the master's, plus the master's own when it is smaller
   // than the largest listed width. Never above the master.
   const widths = WIDTHS.filter((w) => w <= width);
   if (width < WIDTHS.at(-1) && !widths.includes(width)) widths.push(width);
   let bytes = 0;
   for (const w of widths) {
-    const sized = () => from(master).resize({ width: w });
+    const sized = () => from(out).resize({ width: w });
     const avif = await sized().avif({ quality: 60, effort: 6 }).toBuffer();
     const webp = await sized().webp({ quality: 82, effort: 5 }).toBuffer();
     await writeFile(path.join(OUT, `${name}-${w}.avif`), avif);
     await writeFile(path.join(OUT, `${name}-${w}.webp`), webp);
     bytes += avif.length + webp.length;
   }
-  await from(master)
+  await from(out)
     .resize({ width: FALLBACK_WIDTH, withoutEnlargement: true })
     .jpeg({ quality: 82, mozjpeg: true })
     .toFile(path.join(OUT, `${name}.jpg`));
   manifest[name] = { width, height, widths };
+  if (file.startsWith(ONE_ROOM)) manifest[name].v = createHash("sha256").update(await readFile(file)).digest("hex").slice(0, 8);
   if (plates.has(name)) {
     // Never above the master: a smaller master ends the ladder at its own width.
     const ladder = PLATE_LADDER[width >= height ? "landscape" : "portrait"];
@@ -157,7 +169,7 @@ for (const name of used) {
     if (width < ladder.at(-1) && !pw.includes(width)) pw.push(width);
     const sizes = [];
     for (const w of pw) {
-      const sized = () => from(master).resize({ width: w });
+      const sized = () => from(out).resize({ width: w });
       const avif = await sized().avif(PLATE_AVIF).toBuffer();
       const webp = await sized().webp(PLATE_WEBP).toBuffer();
       await writeFile(path.join(OUT, `${name}-p${w}.avif`), avif);
@@ -169,7 +181,7 @@ for (const name of used) {
   }
   const note = board ? "board, not graded" : wb ? `white balance R x${wb[0].toFixed(3)} B x${wb[2].toFixed(3)}` : "";
   console.log(`${name.padEnd(34)} ${width}x${height}  ${widths.join(",").padEnd(24)} ${(bytes / 1024).toFixed(0).padStart(5)} KB  ${note}`);
-  if (sheet) pairs.push([`${name}${note ? `  (${note})` : ""}`, await sharp(file).resize(400).png().toBuffer(), await from(master).resize(400).png().toBuffer()]);
+  if (sheet) pairs.push([`${name}${note ? `  (${note})` : ""}`, await sharp(file).resize(400).png().toBuffer(), await from(out).resize(400).png().toBuffer()]);
 }
 
 await writeFile("content/images.json", `${JSON.stringify({ grade: GRADE, images: manifest }, null, 2)}\n`);

@@ -75,20 +75,9 @@ Keep / Change to: ______________________________
 
 ## Approach panels
 
-**14. Plan**
-> I start with how you move through the house: where you cook, gather and put things down. The floor plan comes before any finish.
-
-Keep / Change to: ______________________________
-
-**15. Design**
-> Cabinetry, stone, tile and paint are chosen together on one board, so every surface agrees with the one beside it.
-
-Keep / Change to: ______________________________
-
-**16. Light**
-> Each fixture is placed on a ceiling plan with the room’s daylight in mind, so the space works at noon and at night.
-
-Keep / Change to: ______________________________
+Items 14 to 16 (Plan, Design, Light) are no longer on the site. The Approach
+section now tells your guest bedroom project in five steps: see "One room,
+start to finish" at the end of this document.
 
 ## FAQ
 
@@ -186,3 +175,91 @@ Confirm / Change to: ______________________________
 This sentence is shown large above their full text. In their text it starts mid-sentence ("...but the end results look..."), so the large line starts with a capital T. Their full text below it is unchanged.
 
 Confirm / Change to: ______________________________
+
+## One room, start to finish (Approach section)
+
+The Approach section now walks through one real project: the media room you
+turned into a guest bedroom. Everything below is in `content/site.ts` under
+`approach.oneRoom`.
+
+**29. Step 01, Concept**
+> Every room starts with a feeling and a handful of materials. I settle both before anything is bought.
+
+Keep / Change to: ______________________________
+
+**30. The brief, shown under the material samples**
+> "Modern coastal, upscale, warm, inviting, and cozy."
+
+Are these the client's words, and is it all right to show them? Keep / Change to: ______________________________
+
+**31. The six material samples**
+> Linen, Wall colour, Woven shade, Cane, Carpet, Iron
+
+Right six for this room? Keep / Change to: ______________________________
+
+**32. Step 02, Layout**
+> The plan comes first: where the bed sits, how you walk around it, and what the door opens onto.
+
+Keep / Change to: ______________________________
+
+**33. Room measurements (please check)**
+> 12 FT 7 IN wide, 10 FT 1 IN deep
+
+These are estimates read from your drawing, not measured. What are the room's real dimensions?
+
+Answer: ______________________________
+
+**34. Step 03, Furniture list**
+> 1. Queen bed. Linen, black metal frame. 62 × 84½ in.
+> 2. Nightstands, a pair. Cane fronts. 20 × 16 in.
+> 3. Writing desk. Black, cane drawers. 45 × 18 in.
+> 4. Accent stool. Iron and rope. 24 × 18 in.
+> 5. Luggage rack. Natural bamboo. 27 × 17 in.
+> 6. Six-drawer dresser. Narrow, to save floor. 52 × 16 in.
+
+No store or brand names are shown. Keep / Change to: ______________________________
+
+**35. Step 04, Lighting**
+> Three layers of light, so the room works at noon and at night.
+>
+> A. Ceiling fixture. Linen drum, dimmable.
+> B. Bedside lamps, a pair. Rattan, touch control.
+> C. Desk lamp. Linen shade.
+
+Keep / Change to: ______________________________
+
+**36. Step 05, The room**
+> This media room turned guest bedroom was designed, sourced, and installed in just three weeks.
+
+Keep / Change to: ______________________________
+
+**37. The three figures (please check the 15)**
+> 3 Weeks, 1 Room, 15 Pieces sourced
+
+The 15 is the developer's count of the pieces on your boards for this room. How many pieces were sourced?
+
+Answer: ______________________________
+
+**38. Link and caption**
+> Want a plan like this for your room? (link to the contact form)
+> Caption under the photo: Guest bedroom
+
+Keep / Change to: ______________________________
+
+**39. Photos: originals please**
+
+The site uses the copies of these photos that were sent over, which are small
+(the before and after are 615 pixels wide, the lamps photo 820). The site
+never enlarges a photo past 1.5 times its own size, so they show smaller and
+softer than they could. Could you send the original files from your phone of:
+
+- the room before (media room with the leather sofas)
+- the room after (the bed by the window)
+- the bedside lamps switched on
+
+And, if you have them, close-up photos of the six materials (linen, wall
+colour, woven shade, cane, carpet, iron). Each one will replace the drawn
+texture on its sample.
+
+Sent: ______________________________
+

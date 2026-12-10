@@ -50,7 +50,7 @@ export default function Photo({
   style?: CSSProperties;
   ref?: Ref<HTMLImageElement>;
 }) {
-  const { entry } = lookup(src);
+  const { entry, q } = lookup(src);
   const fit = coverSizes(sizes, entry, box);
   return (
     <picture>
@@ -59,7 +59,7 @@ export default function Photo({
       {/* eslint-disable-next-line @next/next/no-img-element -- pre-built srcsets above; next/image would re-encode them */}
       <img
         ref={ref}
-        src={src}
+        src={src + q}
         alt={alt}
         width={entry.width}
         height={entry.height}

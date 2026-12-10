@@ -422,52 +422,41 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
     grid-column: 1;
   }
 }
-/* ───────── (04) approach: navy ground, static grid, three scenes. Beats and
-   layouts are described in components/Approach.tsx.
-   Default (reduced motion, no JavaScript): stacked steps, each with its photo,
-   caption and the drawing small and finished beside the paragraph.
-   html.ap-motion (set by the section's inline script): the live drawing over
-   the photo; held and scrubbed from 1024px, on a timer below. */
-.blueprint {
-  background-color: var(--accent);
+/* ───────── (04) approach: one room, start to finish (components/Approach.tsx).
+   Ivory, ink lines, the brand gold (#A9843C) as the only accent. Gold is used
+   for lines and for type of 24px and up; smaller type is ink (contrast).
+   Default (reduced motion, no JavaScript, and under 1024px): five stacked
+   blocks, each stage finished. html.ap-motion (set by the section's inline
+   script): stages start hidden and play, on the scroll from 1024px
+   (components/approachTimeline.ts), on a timer below. */
+.ap-wrap {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--ground);
+  color: var(--ink);
 }
 .ap {
-  --ap-line: var(--ground);
-  --ap-acc: #b5593a;
-  --ap-radius: 10px;
+  --ap-gold: #a9843c;
+  --ap-night: #1c1916;
+  --ap-bone: rgba(244, 242, 235, 0.5);
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   padding: 96px 24px;
 }
-.ap-grid,
-.ap-veil {
+/* Paper grain over the whole section, as in the mock: one fixed layer. */
+.ap-grain {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 3;
   pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .36 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-/* Bone at 5% every 120px. Static. */
-.ap-grid {
-  background-image: linear-gradient(rgba(244, 242, 235, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(244, 242, 235, 0.05) 1px, transparent 1px);
-  background-size: 120px 120px;
-  background-position: -1px -1px;
-}
-/* Lightens the navy 3% per fixture in the Light scene. */
-.ap-veil {
-  background: var(--ground);
-  opacity: 0;
-  will-change: opacity;
-}
-
 .ap-dock,
 .ap-count,
 .ap-progress,
-.ap-live,
-.ap-swatches,
-.ap-cross,
-.ap-pen {
+.ap-shared {
   display: none;
 }
 .ap-headline {
@@ -478,335 +467,632 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
 .ap-headline > * {
   display: block;
 }
-.ap-scenes {
+.ap-steps {
   display: flex;
   flex-direction: column;
-  gap: 80px;
+  gap: 96px;
 }
+
+/* Text */
 .ap-num {
   display: block;
-  font-size: 22px;
+  font-size: clamp(24px, 1.8vw, 30px);
   line-height: 1;
-  color: rgba(244, 242, 235, 0.7);
+  color: var(--ap-gold);
 }
-/* The title's mask. */
+/* The mask: padded so descenders (Lighting) clear it. */
 .ap-title {
   overflow: hidden;
-  margin-top: 6px;
-  padding-bottom: 0.06em;
-  font-size: clamp(72px, 9vw, 168px);
-  line-height: 0.92;
+  margin: 2px 0 calc(22px - 0.14em) -0.04em;
+  padding-bottom: 0.18em;
+  font-size: clamp(72px, 8.6vw, 168px);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
 }
 .ap-title-in {
   display: block;
 }
-.ap-body {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 20px 28px;
-  margin-top: 20px;
+.ap-hr {
+  width: min(420px, 100%);
+  height: 1px;
+  background: var(--ink);
+  opacity: 0.25;
+  transform-origin: 0 50%;
 }
 .ap-para {
   max-width: 30ch;
-  font-size: clamp(16px, 1.25vw, 21px);
-  line-height: 1.6;
-  color: rgba(244, 242, 235, 0.85);
+  margin-top: 22px;
+  font-size: clamp(17px, 1.4vw, 22px);
+  line-height: 1.55;
 }
-.ap-fig {
-  flex: none;
-  width: 132px;
-  margin-top: 6px;
+.ap-list {
+  max-width: 440px;
+  margin-top: 24px;
+  font-size: clamp(15px, 1.1vw, 18px);
+  line-height: 1.35;
+}
+.ap-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(29, 28, 26, 0.16);
+}
+/* The number in a gold ring, like the plan's markers: ink type, gold line. */
+.ap-row-n {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--ap-gold);
+  border-radius: 50%;
+  font-size: 15px;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+.ap-row-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.82em;
+  color: var(--muted);
+}
+.ap-row-size {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.ap-proof {
+  display: flex;
+  gap: 44px;
+  max-width: 440px;
+  margin-top: 34px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(29, 28, 26, 0.2);
+}
+.ap-proof b {
+  display: block;
+  font-size: clamp(56px, 5.3vw, 76px);
+  font-weight: 500;
+  line-height: 1;
+}
+.ap-proof .cap {
+  color: var(--muted);
+}
+.ap-cta {
+  margin-top: 26px;
+}
+.ap-cta .body-cta-label::after {
+  background: var(--ap-gold);
+}
+
+/* Stages: 800 by 650, positions in stage units as percentages. */
+.ap-own {
+  margin-top: 32px;
 }
 .ap-stage {
   position: relative;
-  margin: 32px 0 0;
-}
-/* One 3:2 frame: the photo and the drawing share it exactly. */
-.ap-frame {
-  position: relative;
   width: 100%;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 800 / 650;
+  container-type: inline-size;
 }
-.ap-photo {
+.ap-stage--room {
+  aspect-ratio: auto;
+}
+/* The brief sits under the tray and runs a little past the stage on a phone. */
+.ap-own .ap-stage:has(.tray) {
+  margin-bottom: 48px;
+}
+
+/* 01 Concept: the tray. */
+.tray {
   position: absolute;
   inset: 0;
+}
+.tile {
+  position: absolute;
   overflow: hidden;
-  border-radius: var(--ap-radius);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
 }
-/* The photo's rise (components/Approach.tsx): a rounded window and its content,
-   moved in opposite directions. At rest both sit at 0 and show the photo. */
-.ap-rise,
-.ap-rise-in {
+.tile-in {
   position: absolute;
-  inset: 0;
+  inset: -8%;
 }
-.ap-rise {
-  overflow: hidden;
-  border-radius: var(--ap-radius);
+.tile[data-texture="linen"] .tile-in {
+  background: repeating-linear-gradient(0deg, rgba(120, 100, 70, 0.1) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(120, 100, 70, 0.09) 0 1px, transparent 1px 3px), linear-gradient(115deg, #efe8d8, #e2d8c4 55%, #ebe3d2);
 }
-/* Black at 15% dims the Light photo like brightness(0.85), then fades. */
-.ap-photo-dim {
+.tile[data-texture="sage"] .tile-in {
+  background: linear-gradient(160deg, #c4cabd, #b3baad);
+}
+.tile[data-texture="woven"] .tile-in {
+  background: repeating-linear-gradient(0deg, rgba(70, 45, 15, 0.28) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(90deg, rgba(255, 235, 200, 0.16) 0 2px, transparent 2px 5px), linear-gradient(180deg, #cdaa7c, #b8925f);
+}
+.tile[data-texture="cane"] .tile-in {
+  background: repeating-linear-gradient(45deg, rgba(110, 75, 30, 0.38) 0 1.5px, transparent 1.5px 11px),
+    repeating-linear-gradient(-45deg, rgba(110, 75, 30, 0.38) 0 1.5px, transparent 1.5px 11px),
+    repeating-linear-gradient(0deg, rgba(110, 75, 30, 0.25) 0 1px, transparent 1px 15.5px), #e2cba1;
+}
+.tile[data-texture="carpet"] .tile-in {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .22 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    #a3a2a6;
+}
+.tile[data-texture="iron"] .tile-in {
+  background: linear-gradient(120deg, #2b2623, #151210 60%, #322c28);
+}
+.tile-tab {
   position: absolute;
-  inset: 0;
-  background: #000;
-  opacity: 0;
-  pointer-events: none;
+  left: 0;
+  bottom: 0;
+  padding: 0.67em 0.95em 0.57em;
+  background: var(--ground);
+  font-size: clamp(8px, 1.32cqw, 10.5px);
+  line-height: 1;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.ap-cap {
-  margin-top: 14px;
-  color: rgba(244, 242, 235, 0.7);
+/* Narrow tiles (the stacked stage on a phone): labels wrap rather than clip. */
+@container (max-width: 520px) {
+  .tile-tab {
+    max-width: 100%;
+    padding: 0.6em 0.7em 0.5em;
+    letter-spacing: 0.14em;
+    line-height: 1.25;
+    white-space: normal;
+  }
 }
-.ap-draw {
+.quote {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+}
+.quote blockquote {
+  margin: 0;
+  font-size: 5.75cqw;
+  line-height: 1.16;
+}
+.q-line {
   display: block;
+  overflow: hidden;
+  padding-bottom: 0.13em;
+}
+.q-line > span {
+  display: block;
+}
+.q-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.q-label::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: var(--ap-gold);
+}
+
+/* 02 to 04: the plan. --u is one plan unit (the viewBox is 680 wide). */
+.pl {
+  --u: calc(100cqw / 680);
+  position: absolute;
+  inset: 0;
+}
+.pl-night,
+.pl-body,
+.pl-ink,
+.pl-bone,
+.pl-dts,
+.pl-cross,
+.pl-cx,
+.pl-cy,
+.pl-pen,
+.pl-f > *,
+.pl-photo-clip,
+.pl-photo-in {
+  position: absolute;
+  inset: 0;
+}
+.pl-night {
+  border-radius: 4px;
+  background: var(--ap-night);
+}
+.pl-ink,
+.pl-bone {
   width: 100%;
   height: 100%;
   overflow: visible;
 }
-.ap-still .ap-ln,
-.ap-still .ap-walk {
+.pl-wall,
+.pl-thin {
   fill: none;
-  stroke: var(--ap-line);
-  stroke-width: 1px;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pl-wall {
+  stroke-width: 5;
+}
+.pl-thin {
+  stroke-width: 1;
+}
+/* Drawn strokes (pathLength 1): offset 1.02 hides the dash and its round cap. */
+.pl-ink .pl-wall,
+.pl-ink .pl-thin,
+.pl-dim {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+}
+.pl-bone .pl-wall,
+.pl-bone .pl-thin {
+  stroke: var(--ap-bone);
+}
+.pl-dim {
+  fill: none;
+  stroke: var(--ap-gold);
+  stroke-width: 1;
+}
+.pl-ghosts {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.9;
+  stroke-dasharray: 5 5;
+  opacity: 0.38;
+}
+.pl-dt {
+  position: absolute;
+  transform-origin: 0 0;
+  transform: translate(-50%, -100%);
+  font-size: max(9px, calc(11.5 * var(--u)));
+  line-height: 1;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+.pl-dt[data-rotate] {
+  transform: rotate(-90deg) translate(-50%, -100%);
+}
+.pl-f {
+  position: absolute;
+}
+.pl-deep i,
+.pl-shallow i {
+  position: absolute;
+}
+.pl-deep {
+  opacity: 0;
+}
+.pl-deep i {
+  box-shadow: 0 22px 20px rgba(29, 28, 26, 0.28);
+}
+.pl-shallow i {
+  box-shadow: 0 3px 4px rgba(29, 28, 26, 0.16);
+}
+.pl-pc {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pl-pc * {
+  stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
-.ap-still .ap-dash {
-  stroke-dasharray: 3 3;
+.pl-pc path {
+  fill: none !important;
 }
-.ap-still .ap-acc,
-.ap-still .ap-walk {
-  stroke: var(--ap-acc);
+.pl-pc-ink * {
+  fill: #fbf8f2;
+  stroke: var(--ink);
 }
-.ap-still .ap-walk {
-  stroke-dasharray: 1 4;
-  stroke-linecap: round;
-  stroke-width: 1.5px;
+.pl-pc-gold {
+  opacity: 0;
 }
+.pl-pc-gold * {
+  fill: #f4e7c8;
+  stroke: var(--ap-gold);
+}
+.pl-pc-bone * {
+  fill: rgba(244, 242, 235, 0.05);
+  stroke: var(--ap-bone);
+}
+.pl-mk {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: max(18px, calc(22 * var(--u)));
+  height: max(18px, calc(22 * var(--u)));
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--ap-gold);
+  border-radius: 50%;
+  background: var(--ground);
+  font-size: max(11px, calc(13 * var(--u)));
+  line-height: 1;
+}
+.pl-glow,
+.pl-lamp {
+  position: absolute;
+  border-radius: 50%;
+}
+.pl-glow {
+  background: radial-gradient(closest-side, rgba(255, 226, 166, 0.62), rgba(255, 217, 143, 0.2) 45%, rgba(255, 217, 143, 0));
+}
+.pl-lamp {
+  background: #fff1cf;
+}
+/* The pen: gold hairlines across the plan and a point, moved by transform only. */
+.pl-cross {
+  opacity: 0;
+  pointer-events: none;
+}
+.pl-cx {
+  border-left: 1px solid rgba(169, 132, 60, 0.55);
+}
+.pl-cy {
+  border-top: 1px solid rgba(169, 132, 60, 0.55);
+}
+.pl-pen::before {
+  content: "";
+  position: absolute;
+  left: calc(-3.2 * var(--u));
+  top: calc(-3.2 * var(--u));
+  width: calc(6.4 * var(--u));
+  height: calc(6.4 * var(--u));
+  border-radius: 50%;
+  background: var(--ap-gold);
+}
+.pl-photo {
+  position: absolute;
+  margin: 0;
+}
+.pl-photo-clip {
+  overflow: hidden;
+  border-radius: 4px;
+}
+.pl-cap {
+  position: absolute;
+  left: 0;
+  color: var(--ground);
+  opacity: 0.8;
+}
+/* Finished states: ghosts go once furniture is down; at night the ink, measures and markers go. */
+.pl[data-end="furniture"] .pl-ghosts,
+.pl[data-end="lighting"] .pl-ghosts,
+.pl[data-end="lighting"] .pl-ink,
+.pl[data-end="lighting"] .pl-day,
+.pl[data-end="lighting"] .pl-dts,
+.pl[data-end="lighting"] .pl-mks {
+  opacity: 0;
+}
+.pl[data-end="lighting"] .pl-body {
+  opacity: 0.14;
+}
+
+/* 05 The room. Without motion: the after photo, the before smaller beside it. */
+.cmp {
+  margin: 0;
+}
+.cmp-box {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 16px;
+  max-width: calc(var(--cap) * 1.5);
+}
+.cmp-side {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  border-radius: 4px;
+}
+.cmp-img {
+  position: absolute;
+  inset: 0;
+}
+.cmp-tag {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 1;
+  padding: 7px 11px 6px;
+  background: var(--ground);
+  font-size: 10.5px;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: opacity 0.5s;
+}
+.cmp-bar {
+  display: none;
+}
+.cmp-cap {
+  margin-top: 14px;
+}
+
+/* Reduced motion and no JavaScript, 1024px and up: each block on the grid. */
 @media (min-width: 1024px) {
   .ap {
     padding: 128px 48px;
   }
-  .ap-scene {
+  .ap-step {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: 24px;
-    align-items: center;
+    align-items: start;
   }
   .ap-text {
-    grid-column: 1 / 5;
+    grid-column: 1 / 6;
   }
-  .ap-stage {
+  .ap-own {
     grid-column: 6 / 13;
-    justify-self: end;
-    width: min(100%, 108vh);
     margin: 0;
   }
 }
 
-/* ───────── the live drawing (html.ap-motion, any width). Strokes and labels
-   are sized in user units from --sw and --fs, which the script sets so they
-   read 1.5px and 13px on screen whatever the stage's size. */
-.ap-motion .ap-fig {
-  display: none;
+/* ───────── with motion (html.ap-motion), any width: what each stage plays starts hidden. */
+.ap-motion .tray[data-anim] .tile {
+  clip-path: inset(100% 0% 0% 0%);
 }
-.ap-motion .ap-live,
-.ap-motion .ap-swatches,
-.ap-motion .ap-cross,
-.ap-motion .ap-pen {
-  display: block;
+.ap-motion .tray[data-anim] .tile-in {
+  transform: scale(1.16);
 }
-.ap-motion .ap-live,
-.ap-motion .ap-swatches,
-.ap-motion .ap-cross {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.ap-motion .ap-rise {
-  transform: translateY(100%);
-  will-change: transform;
-}
-.ap-motion .ap-rise-in {
-  transform: translateY(-100%);
-  will-change: transform;
-}
-/* The drawing on its own layer: its strokes repaint as they draw, nothing else does. */
-.ap-motion .ap-live {
-  will-change: transform;
-}
-.ap-motion .ap-photo img {
-  transform: scale(1.12);
-  will-change: transform;
-}
-.ap-motion .ap-cap {
+.ap-motion .tray[data-anim] .tile-tab,
+.ap-motion .tray[data-anim] .q-label {
   opacity: 0;
 }
-.ap-live {
-  --sw: 1.5;
-  --fs: 13;
+.ap-motion .tray[data-anim] .q-line > span {
+  transform: translateY(130%);
 }
-.ap-live .ap-ln {
-  fill: none;
-  stroke: var(--ap-line);
-  stroke-width: calc(var(--sw) * 1px);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
+.ap-motion .pl[data-anim~="furniture"] .pl-f {
+  opacity: 0;
+  transform: translateY(-12px) scale(1.14);
 }
-.ap-live .ap-acc {
-  stroke: var(--ap-acc);
-}
-.ap-live .ap-dash {
-  stroke-dasharray: 5 4;
-  stroke-dashoffset: 0;
-}
-/* Dimension end ticks snap on (scale and opacity), not drawn. */
-.ap-live .ap-de {
-  stroke-dasharray: none;
+.ap-motion .pl[data-anim~="furniture"] .pl-mk,
+.ap-motion .pl[data-anim~="furniture"] .pl-shallow {
   opacity: 0;
 }
-/* Masks that reveal dashed lines and the walking path, drawn like strokes. */
-.ap-live .ap-mk {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 10;
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
+.ap-motion .pl[data-anim~="furniture"] .pl-ghosts {
+  opacity: 0.38;
 }
-.ap-live .ap-tk {
-  fill: none;
-  stroke: var(--ap-acc);
-  stroke-width: calc(var(--sw) * 1px);
+/* After the furniture rule: when the plan also draws, the ghosts start hidden. */
+.ap-motion .pl[data-anim~="layout"] .pl-ink .pl-wall,
+.ap-motion .pl[data-anim~="layout"] .pl-ink .pl-thin,
+.ap-motion .pl[data-anim~="layout"] .pl-dim {
+  stroke-dashoffset: 1.02;
+}
+.ap-motion .pl[data-anim~="layout"] .pl-dt,
+.ap-motion .pl[data-anim~="layout"] .pl-ghosts {
   opacity: 0;
 }
-.ap-live .ap-val,
-.ap-live .ap-lbl {
-  font-family: var(--outfit);
-  font-size: calc(var(--fs) * 1px);
-  font-weight: 400;
-  letter-spacing: 0.14em;
-}
-.ap-live .ap-lbl {
-  fill: var(--ap-line);
-}
-.ap-live .ap-lbl tspan {
-  fill-opacity: 0;
-}
-.ap-live .ap-val {
-  fill: var(--ap-acc);
-  letter-spacing: 0.06em;
+.ap-motion .pl[data-anim~="lighting"] .pl-night,
+.ap-motion .pl[data-anim~="lighting"] .pl-bone,
+.ap-motion .pl[data-anim~="lighting"] .pl-pc-bone,
+.ap-motion .pl[data-anim~="lighting"] .pl-lamp,
+.ap-motion .pl[data-anim~="lighting"] .pl-cap {
   opacity: 0;
 }
-.ap-live .ap-walk {
-  fill: none;
-  stroke: var(--ap-acc);
-  stroke-width: calc(var(--sw) * 2px);
-  stroke-linecap: round;
-  stroke-dasharray: 0 0.022;
-}
-.ap-live .ap-lead {
-  fill: var(--ap-acc);
-  opacity: 0;
-}
-.ap-live .ap-throw {
-  fill: none;
-  stroke: var(--ap-line);
-  stroke-opacity: 0.6;
-  stroke-width: calc(var(--sw) * 1px);
-  stroke-dasharray: 3 4;
-  opacity: 0;
-}
-.ap-live .ap-on {
-  fill: var(--ap-line);
-  opacity: 0;
-}
-.ap-live .ap-glow {
-  opacity: 0;
-}
-/* The shadow copy: every line navy, finished, under the lines and 1px down. */
-.ap-live .ap-shadow {
-  opacity: 0;
-}
-.ap-live .ap-shadow path {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: calc(var(--sw) * 1px);
-}
-.ap-live .ap-shadow .ap-dash {
-  stroke-dasharray: 5 4;
-}
-.ap-live .ap-shadow text {
-  fill: var(--accent);
+.ap-motion .pl[data-anim~="lighting"] .pl-ink,
+.ap-motion .pl[data-anim~="lighting"] .pl-day,
+.ap-motion .pl[data-anim~="lighting"] .pl-dts,
+.ap-motion .pl[data-anim~="lighting"] .pl-mks,
+.ap-motion .pl[data-anim~="lighting"] .pl-body {
   opacity: 1;
 }
-/* Material swatches (Design): cropped from the photo, six times their width. */
-.ap-swatch {
-  position: absolute;
-  width: 9%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  overflow: hidden;
-  border: 1.5px solid var(--ap-line);
-  border-radius: 6px;
+.ap-motion .pl[data-anim~="lighting"] .pl-glow {
   opacity: 0;
+  transform: scale(0.15);
 }
-.ap-swatch-img {
+.ap-motion .pl[data-anim~="lighting"] .pl-photo-clip {
+  clip-path: circle(0% at var(--ox) var(--oy));
+}
+.ap-motion .pl[data-anim~="lighting"] .pl-photo-in {
+  transform: scale(1.1);
+}
+/* The comparison as a slider: before underneath, after wiping across from the left. */
+.ap-motion .cmp[data-anim] .cmp-box {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: min(var(--cap), 60svh);
+  aspect-ratio: 3 / 4;
+  border-radius: 4px;
+  background: #111;
+  clip-path: inset(100% 0% 0% 0%);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ap-motion .cmp[data-anim] .cmp-box:focus-visible {
+  outline: 2px solid #e9d9a6;
+  outline-offset: -6px;
+}
+.ap-motion .cmp[data-anim] .cmp-side {
   position: absolute;
   inset: 0;
-  background-size: 600% auto;
-  background-repeat: no-repeat;
+  aspect-ratio: auto;
+  border-radius: 0;
 }
-/* The pen: terracotta hairlines across the whole stage, and a bright dot. */
-.ap-cross {
+.ap-motion .cmp[data-anim] .cmp-after {
+  z-index: 1;
+  clip-path: inset(0% 100% 0% 0%);
+}
+.ap-motion .cmp[data-anim] .cmp-img {
+  transform: scale(1.1);
+}
+.ap-motion .cmp[data-anim] .cmp-img img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.ap-motion .cmp[data-anim] .cmp-tag {
+  bottom: 16px;
+  left: 16px;
+}
+.ap-motion .cmp[data-anim] .cmp-before .cmp-tag {
+  left: auto;
+  right: 16px;
+}
+.ap-motion .cmp[data-anim] .cmp-cap {
   opacity: 0;
 }
-.ap-cross i {
+.ap-motion .cmp[data-anim] .cmp-bar {
+  display: block;
   position: absolute;
-  left: 0;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.ap-motion .cmp[data-anim] .cmp-bar i {
+  position: absolute;
   top: 0;
-  background: var(--ap-acc);
-  will-change: transform;
-}
-.ap-cross i:first-child {
   bottom: 0;
-  width: 1px;
+  left: -0.75px;
+  width: 1.5px;
+  background: #e9d9a6;
 }
-.ap-cross i:last-child {
-  right: 0;
-  height: 1px;
-}
-.ap-pen {
+.ap-motion .cmp[data-anim] .cmp-bar i::after {
+  content: "";
   position: absolute;
-  left: -3px;
-  top: -3px;
-  width: 6px;
-  height: 6px;
+  top: 50%;
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  border: 1px solid #e9d9a6;
   border-radius: 50%;
-  background: var(--ap-line);
-  box-shadow: 0 0 6px 1px rgba(244, 242, 235, 0.7);
+  background: rgba(28, 25, 22, 0.55)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46' fill='none' stroke='%23E9D9A6' stroke-width='1.2'%3E%3Cpath d='M19 17l-6 6 6 6M27 17l6 6-6 6'/%3E%3C/svg%3E");
+}
+.cmp-no-bar .cmp-bar,
+.cmp-no-before .cmp-before .cmp-tag,
+.cmp-no-after .cmp-after .cmp-tag {
   opacity: 0;
-  will-change: transform;
 }
 
-/* ───────── held and scrubbed, 1024px and up: one screen held for 5.5 screens
-   of scroll (BEAT0 + 3 x SCENE in components/Approach.tsx). */
+/* ───────── held and scrubbed, 1024px and up: one screen held for 8.5 screens
+   of scroll (BEAT0 + 5 x STEP in components/approachTimeline.ts). */
 @media (min-width: 1024px) {
   .ap-motion .ap-wrap {
-    height: 650svh;
+    height: 950svh;
   }
-  /* Sticky until the script holds it with a transform (components/Approach.tsx). */
+  /* Sticky until the script holds it with a transform. The site header (88px,
+     fixed) stays over the section: the 72px top row sits under it. */
   .ap-motion .ap {
+    --ap-head: 88px;
     position: sticky;
     top: 0;
     height: 100svh;
+    overflow: hidden;
     padding: 0;
-    will-change: transform;
   }
-  /* The site header (88px, fixed) stays over the section, so the 72px top row
-     sits under it and the scenes under that. */
-  .ap-motion .ap {
-    --ap-head: 88px;
+  .ap-pinned .ap,
+  .ap-pinned .ap-shared .ap-stage {
+    will-change: transform;
   }
   .ap-motion .ap-top {
     position: absolute;
@@ -816,6 +1102,7 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     height: 72px;
+    border-bottom: 1px solid var(--line);
   }
   .ap-motion .ap-label,
   .ap-motion .ap-dock,
@@ -825,13 +1112,27 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   .ap-motion .ap-dock {
     display: block;
     font-size: clamp(20px, 1.7vw, 28px);
-    font-weight: 500;
     line-height: 1;
     white-space: nowrap;
   }
   .ap-motion .ap-count {
     display: block;
-    text-align: right;
+    justify-self: end;
+    line-height: 1.2;
+  }
+  .ap-count-roll {
+    display: inline-block;
+    height: 1.2em;
+    overflow: hidden;
+    vertical-align: top;
+  }
+  .ap-count-col {
+    display: block;
+    transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .ap-count-col > span {
+    display: block;
+    height: 1.2em;
   }
   .ap-motion .ap-headline {
     position: absolute;
@@ -843,25 +1144,65 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
     margin: 0;
     text-align: center;
     font-size: clamp(64px, 8vw, 150px);
-    will-change: transform, opacity;
   }
-  .ap-motion .ap-scene {
+  .ap-motion .ap-step {
     position: absolute;
-    inset: calc(var(--ap-head) + 72px) 48px 56px;
+    top: calc(var(--ap-head) + 72px + 60px);
+    left: 48px;
+    display: block;
+    width: calc((100% - 96px - 264px) * 5 / 12 + 96px);
     opacity: 0;
-    will-change: transform, opacity;
+    pointer-events: none;
+  }
+  .ap-motion .ap-step.is-active {
+    pointer-events: auto;
+  }
+  .ap-motion .ap-own {
+    display: none;
   }
   .ap-motion .ap-num,
-  .ap-motion .ap-para {
+  .ap-motion .ap-para,
+  .ap-motion .ap-proof,
+  .ap-motion .ap-cta {
     opacity: 0;
   }
   .ap-motion .ap-title-in {
-    transform: translateY(110%);
+    transform: translateY(130%);
   }
-  .ap-motion .ap-cap {
+  .ap-motion .ap-hr {
+    transform: scaleX(0);
+  }
+  .ap-motion .ap-row {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  /* The stage: 800 by 650 at 1440, never taller than the screen below the top row. */
+  .ap-motion .ap-shared {
+    display: block;
     position: absolute;
-    top: 100%;
-    left: 0;
+    top: calc(var(--ap-head) + 72px + 26px);
+    right: 48px;
+    width: min(55.556vw, (100svh - var(--ap-head) - 72px - 26px - 64px) * 1.23077);
+  }
+  .ap-tray-wrap,
+  .ap-plan-wrap {
+    position: absolute;
+    inset: 0;
+  }
+  .ap-motion .ap-plan-wrap {
+    opacity: 0;
+  }
+  .cmp[data-shared] {
+    position: absolute;
+    width: min(var(--cw), var(--cap));
+    left: calc(var(--cx) - min(var(--cw), var(--cap)) / 2);
+    pointer-events: none;
+  }
+  .ap-at-room .cmp[data-shared] {
+    pointer-events: auto;
+  }
+  .ap-motion .cmp[data-shared] .cmp-box {
+    max-width: none;
   }
   .ap-motion .ap-progress {
     display: block;
@@ -870,15 +1211,14 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
     right: 48px;
     bottom: 28px;
     height: 1px;
-    background: rgba(244, 242, 235, 0.2);
+    background: rgba(29, 28, 26, 0.16);
   }
   .ap-progress i {
     display: block;
     height: 100%;
-    background: var(--ground);
+    background: var(--ap-gold);
     transform: scaleX(0);
     transform-origin: 0 50%;
-    will-change: transform;
   }
 }
 
