@@ -397,3 +397,22 @@ Wall image bytes, cold load, then scrolled through the section (Chrome, `next st
 Lighthouse mobile on the OpenNext preview, three runs: score 83 / 83 / 83, LCP 4640 / 4579 / 4591 ms, CLS 0 / 0 / 0, FCP 1377 / 1364 / 1363 ms, TBT 19 / 13 / 20 ms.
 
 After `cropSizes` on Pl. 01 (7 December): at 1440 1x it loads the 1100 file (31,312 B) in place of the 800 (19,692 B). The wall at 1440 1x is 190,021 B, +14.4% on before; at 1440 2x it is unchanged (405,690 B, already the largest file); at 1920 1x 300,331 B (+33.1%). At 390 3x Pl. 01 now takes the 1394 file.
+
+## (04) Approach at 2x with trackpad scrolling (branch `approach-one-room`, 10 December 2026)
+
+Reported stutter on a Retina MacBook with a trackpad, mainly in steps 01, 04 and 05. Reproduced in Chrome for Testing (headless, hardware GPU: Apple M5 Pro through ANGLE Metal) at 1440x900, deviceScaleFactor 2, with trackpad-style wheel input: flicks of 12 small deltas 8 ms apart, then momentum decaying 4.5% per 16 ms, repeated until the page had actually scrolled through the whole pin, then back. Frames counted from Chrome's own frame reporting in a DevTools trace (`PipelineReporter`, `STATE_DROPPED`), not from requestAnimationFrame, which never showed a frame over 17 ms in any run: every dropped frame was lost between the renderer's submit and presentation, with 2 to 6 ms of main-thread work.
+
+| Chrome, 2x, trackpad-style scroll, full pin both ways | Dropped frames | Worst frame |
+|---|---|---|
+| Before (`a3ad5a3`) | 309 | about 50 ms |
+| Stage animations off, `scrub: 1.2` kept | 944 | about 50 ms |
+| `scrub: 1.2` kept, no pin | 0 | 16.7 ms |
+| Timeline locked to the scroll (`scrub: true`) | 0 | 16.7 ms |
+| Timeline eased in the section's own tick (0.3 s), any render point | 261 to 373 | 33 to 50 ms |
+| Final (`3b0576b` and later) | 0 | 16.7 ms |
+
+Cause: the timeline lagging the scroll (ScrollTrigger's scrub catch-up) under the transform pin. Decision (approved): the stage follows Lenis's smoothed scroll directly; the timeline is set from the pin's progress in the pin's own update, and Lenis is the only easing. The grain overlay, clip-path reveals, photo decoding and per-element layers were also changed as asked; none of them changed the dropped-frame count on its own.
+
+Final build, other engines (frame times from requestAnimationFrame): Safari 27.2 through safaridriver (1x: the only display attached is external), worst 20 ms and 18 ms in two runs, none over 20 ms; Playwright WebKit at 2x, worst 18 to 20 ms, none over 20 ms. Layers while pinned: about 94 (35 before the section, 51 after); giving every animated element its own layer (about 140 more) cost WebKit 35 to 45 ms frames at the pin's start and release, so only the large animated areas have one, removed once the released panel leaves the screen.
+
+Local Safari and WebKit testing needs the proxy in docs/DEPLOY.md section 12.

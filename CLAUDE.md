@@ -23,6 +23,9 @@
 - Never upscale past the source.
 - Karen's phone photos stay out of the hero.
 
+## Motion
+- No scrub lag on pinned sections: a pinned timeline is set from the scroll's progress (Lenis is the only easing), never a ScrollTrigger scrub number or other catch-up. Measured cause of dropped frames at 2x (docs/PERF.md).
+
 ## Build and deploy
 - Mobile first. Check 390 and 1440 before reporting done.
 - Deploys on Cloudflare Workers via OpenNext.
