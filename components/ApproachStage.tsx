@@ -92,7 +92,7 @@ export function Tray({ anim }: { anim: boolean }) {
 function PieceSvg({ p, className }: { p: Piece; className: string }) {
   const b = bbox(p);
   return (
-    <svg className={`pl-pc ${className}`} viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`} aria-hidden="true">
+    <svg className={`apl-pc ${className}`} viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`} aria-hidden="true">
       {p.rects.map((r, i) => (
         <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} rx={r.rx} />
       ))}
@@ -149,34 +149,34 @@ export function Plan({ phases, anim }: { phases: Phase[]; anim: Phase[] }) {
   const c = LAMP_CIRCLE;
 
   return (
-    <div className="pl" data-anim={anim.join(" ") || undefined} data-end={end}>
-      {lighting && <div className="pl-night" aria-hidden="true" />}
-      <div className="pl-body" aria-hidden="true">
+    <div className="apl" data-anim={anim.join(" ") || undefined} data-end={end}>
+      {lighting && <div className="apl-night" aria-hidden="true" />}
+      <div className="apl-body" aria-hidden="true">
         {lighting &&
           LIGHTS.map((l, i) =>
-            l.glows.map(([cx, cy, r], j) => <div key={`${l.key}${j}`} className="pl-glow" data-light={i} style={around(cx, cy, r)} />),
+            l.glows.map(([cx, cy, r], j) => <div key={`${l.key}${j}`} className="apl-glow" data-light={i} style={around(cx, cy, r)} />),
           )}
-        <svg className="pl-ink" viewBox={VIEWBOX}>
-          <path className="pl-wall" pathLength={1} d={WALL} />
-          <path className="pl-thin" pathLength={1} d={THIN} />
-          <g className="pl-dims">
+        <svg className="apl-ink" viewBox={VIEWBOX}>
+          <path className="apl-wall" pathLength={1} d={WALL} />
+          <path className="apl-thin" pathLength={1} d={THIN} />
+          <g className="apl-dims">
             {dims.map((d) => (
-              <path key={d.key} className="pl-dim" pathLength={1} d={d.d} />
+              <path key={d.key} className="apl-dim" pathLength={1} d={d.d} />
             ))}
           </g>
-          <path className="pl-ghosts" d={GHOSTS} />
+          <path className="apl-ghosts" d={GHOSTS} />
         </svg>
         {lighting && (
-          <svg className="pl-bone" viewBox={VIEWBOX}>
-            <path className="pl-wall" d={WALL} />
-            <path className="pl-thin" d={THIN} />
+          <svg className="apl-bone" viewBox={VIEWBOX}>
+            <path className="apl-wall" d={WALL} />
+            <path className="apl-thin" d={THIN} />
           </svg>
         )}
-        <div className="pl-dts">
+        <div className="apl-dts">
           {dims.map((d) => (
             <span
               key={d.key}
-              className="pl-dt"
+              className="apl-dt"
               data-in={inches(d.text)}
               data-rotate={d.rotate || undefined}
               style={{ left: pct(px(d.at[0])), top: pct(py(d.at[1])) }}
@@ -191,41 +191,41 @@ export function Plan({ phases, anim }: { phases: Phase[]; anim: Phase[] }) {
             return (
               <div
                 key={p.key}
-                className="pl-f"
+                className="apl-f"
                 style={{ left: pct(px(b.x)), top: pct(py(b.y)), width: pct((b.w / VIEW.w) * 100), height: pct((b.h / VIEW.h) * 100) }}
               >
-                <Shadows p={p} className="pl-deep" />
-                <div className="pl-day">
-                  <Shadows p={p} className="pl-shallow" />
-                  <PieceSvg p={p} className="pl-pc-ink" />
+                <Shadows p={p} className="apl-deep" />
+                <div className="apl-day">
+                  <Shadows p={p} className="apl-shallow" />
+                  <PieceSvg p={p} className="apl-pc-ink" />
                 </div>
-                <PieceSvg p={p} className="pl-pc-gold" />
-                {lighting && <PieceSvg p={p} className="pl-pc-bone" />}
+                <PieceSvg p={p} className="apl-pc-gold" />
+                {lighting && <PieceSvg p={p} className="apl-pc-bone" />}
               </div>
             );
           })}
         {furniture && (
-          <div className="pl-mks">
+          <div className="apl-mks">
             {PIECES.map((p, i) => (
-              <span key={p.key} className="pl-mk font-cormorant italic" style={{ left: pct(px(p.marker[0])), top: pct(py(p.marker[1])) }}>
+              <span key={p.key} className="apl-mk font-cormorant italic" style={{ left: pct(px(p.marker[0])), top: pct(py(p.marker[1])) }}>
                 {i + 1}
               </span>
             ))}
           </div>
         )}
         {lighting &&
-          LIGHTS.map((l, i) => l.lamps.map(([cx, cy, r], j) => <i key={`${l.key}${j}`} className="pl-lamp" data-light={i} style={around(cx, cy, r)} />))}
+          LIGHTS.map((l, i) => l.lamps.map(([cx, cy, r], j) => <i key={`${l.key}${j}`} className="apl-lamp" data-light={i} style={around(cx, cy, r)} />))}
         {has("layout") && anim.includes("layout") && (
-          <div className="pl-cross">
-            <i className="pl-cx" />
-            <i className="pl-cy" />
-            <i className="pl-pen" />
+          <div className="apl-cross">
+            <i className="apl-cx" />
+            <i className="apl-cy" />
+            <i className="apl-pen" />
           </div>
         )}
       </div>
       {lighting && (
         <figure
-          className="pl-photo"
+          className="apl-photo"
           style={{
             left: pct(sx(LAMPS_PHOTO.x)),
             top: pct(sy(LAMPS_PHOTO.y)),
@@ -237,7 +237,7 @@ export function Plan({ phases, anim }: { phases: Phase[]; anim: Phase[] }) {
           {/* Opens as a circle from the left bedside lamp: the circle scales up, the photo inside
               is counter-scaled about the same point so it stays still. */}
           <div
-            className="pl-photo-circ"
+            className="apl-photo-circ"
             style={{
               left: pct(((c.ox - c.r) / c.w) * 100),
               top: pct(((c.oy - c.r) / c.h) * 100),
@@ -246,7 +246,7 @@ export function Plan({ phases, anim }: { phases: Phase[]; anim: Phase[] }) {
             }}
           >
             <div
-              className="pl-photo-counter"
+              className="apl-photo-counter"
               style={{
                 left: pct(((c.r - c.ox) / (2 * c.r)) * 100),
                 top: pct(((c.r - c.oy) / (2 * c.r)) * 100),
@@ -255,14 +255,14 @@ export function Plan({ phases, anim }: { phases: Phase[]; anim: Phase[] }) {
                 transformOrigin: `${pct((c.ox / c.w) * 100)} ${pct((c.oy / c.h) * 100)}`,
               }}
             >
-              <div className="pl-photo-box">
-                <div className="pl-photo-in">
+              <div className="apl-photo-box">
+                <div className="apl-photo-in">
                   <Photo src={lampSrc} alt={room.lampsOn.photo.alt} sizes="(min-width: 1024px) 44vw, calc(100vw - 48px)" box={LAMPS_PHOTO.w / LAMPS_PHOTO.h} />
                 </div>
               </div>
             </div>
           </div>
-          <figcaption className="pl-cap cap" style={{ top: pct(((LAMPS_CAPTION.y - LAMPS_PHOTO.y) / LAMPS_PHOTO.h) * 100) }}>
+          <figcaption className="apl-cap cap" style={{ top: pct(((LAMPS_CAPTION.y - LAMPS_PHOTO.y) / LAMPS_PHOTO.h) * 100) }}>
             {room.lampsOn.caption}
           </figcaption>
         </figure>

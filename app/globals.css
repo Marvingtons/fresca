@@ -682,70 +682,70 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
 }
 
 /* 02 to 04: the plan. --u is one plan unit (the viewBox is 680 wide). */
-.pl {
+.apl {
   --u: calc(100cqw / 680);
   position: absolute;
   inset: 0;
 }
-.pl-night,
-.pl-body,
-.pl-ink,
-.pl-bone,
-.pl-dts,
-.pl-cross,
-.pl-f > *,
-.pl-photo-box,
-.pl-photo-in {
+.apl-night,
+.apl-body,
+.apl-ink,
+.apl-bone,
+.apl-dts,
+.apl-cross,
+.apl-f > *,
+.apl-photo-box,
+.apl-photo-in {
   position: absolute;
   inset: 0;
 }
-.pl-night {
+.apl-night {
   border-radius: 4px;
   background: var(--ap-night);
 }
-.pl-ink,
-.pl-bone {
+.apl-ink,
+.apl-bone {
   width: 100%;
   height: 100%;
   overflow: visible;
 }
-.pl-wall,
-.pl-thin {
+.apl-wall,
+.apl-thin {
   fill: none;
   stroke: var(--ink);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.pl-wall {
+.apl-wall {
   stroke-width: 5;
 }
-.pl-thin {
+.apl-thin {
   stroke-width: 1;
 }
 /* Drawn strokes (pathLength 1): offset 1.02 hides the dash and its round cap. */
-.pl-ink .pl-wall,
-.pl-ink .pl-thin,
-.pl-dim {
+.apl-ink .apl-wall,
+.apl-ink .apl-thin,
+.apl-dim {
   stroke-dasharray: 1 2;
   stroke-dashoffset: 0;
 }
-.pl-bone .pl-wall,
-.pl-bone .pl-thin {
+.apl-bone .apl-wall,
+.apl-bone .apl-thin {
   stroke: var(--ap-bone);
 }
-.pl-dim {
+.apl-dim {
   fill: none;
   stroke: var(--ap-gold);
   stroke-width: 1;
 }
-.pl-ghosts {
+.apl-ghosts {
   fill: none;
   stroke: var(--ink);
   stroke-width: 0.9;
   stroke-dasharray: 5 5;
   opacity: 0.38;
 }
-.pl-dt {
+.apl-dt {
   position: absolute;
   transform-origin: 0 0;
   transform: translate(-50%, -100%);
@@ -754,53 +754,53 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   letter-spacing: 0.16em;
   white-space: nowrap;
 }
-.pl-dt[data-rotate] {
+.apl-dt[data-rotate] {
   transform: rotate(-90deg) translate(-50%, -100%);
 }
-.pl-f {
+.apl-f {
   position: absolute;
 }
-.pl-deep i,
-.pl-shallow i {
+.apl-deep i,
+.apl-shallow i {
   position: absolute;
 }
-.pl-deep {
+.apl-deep {
   opacity: 0;
 }
-.pl-deep i {
+.apl-deep i {
   box-shadow: 0 22px 20px rgba(29, 28, 26, 0.28);
 }
-.pl-shallow i {
+.apl-shallow i {
   box-shadow: 0 3px 4px rgba(29, 28, 26, 0.16);
 }
-.pl-pc {
+.apl-pc {
   width: 100%;
   height: 100%;
   overflow: visible;
 }
-.pl-pc * {
+.apl-pc * {
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
-.pl-pc path {
+.apl-pc path {
   fill: none !important;
 }
-.pl-pc-ink * {
+.apl-pc-ink * {
   fill: #fbf8f2;
   stroke: var(--ink);
 }
-.pl-pc-gold {
+.apl-pc-gold {
   opacity: 0;
 }
-.pl-pc-gold * {
+.apl-pc-gold * {
   fill: #f4e7c8;
   stroke: var(--ap-gold);
 }
-.pl-pc-bone * {
+.apl-pc-bone * {
   fill: rgba(244, 242, 235, 0.05);
   stroke: var(--ap-bone);
 }
-.pl-mk {
+.apl-mk {
   position: absolute;
   display: grid;
   place-items: center;
@@ -813,40 +813,40 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   font-size: max(11px, calc(13 * var(--u)));
   line-height: 1;
 }
-.pl-glow,
-.pl-lamp {
+.apl-glow,
+.apl-lamp {
   position: absolute;
   border-radius: 50%;
 }
-.pl-glow {
+.apl-glow {
   background: radial-gradient(closest-side, rgba(255, 226, 166, 0.62), rgba(255, 217, 143, 0.2) 45%, rgba(255, 217, 143, 0));
 }
-.pl-lamp {
+.apl-lamp {
   background: #fff1cf;
 }
 /* The pen: gold hairlines across the plan and a point, moved by transform only. */
-.pl-cross {
+.apl-cross {
   opacity: 0;
   pointer-events: none;
 }
-.pl-cx,
-.pl-cy,
-.pl-pen {
+.apl-cx,
+.apl-cy,
+.apl-pen {
   position: absolute;
   left: 0;
   top: 0;
 }
-.pl-cx {
+.apl-cx {
   bottom: 0;
   width: 1px;
   background: rgba(169, 132, 60, 0.55);
 }
-.pl-cy {
+.apl-cy {
   right: 0;
   height: 1px;
   background: rgba(169, 132, 60, 0.55);
 }
-.pl-pen::before {
+.apl-pen::before {
   content: "";
   position: absolute;
   left: calc(-3.2 * var(--u));
@@ -856,40 +856,40 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   border-radius: 50%;
   background: var(--ap-gold);
 }
-.pl-photo {
+.apl-photo {
   position: absolute;
   margin: 0;
 }
 /* A circle on the left bedside lamp, scaled up to open the photo; the counter
    element inside undoes its scale so the photo stays still. */
-.pl-photo-circ,
-.pl-photo-counter {
+.apl-photo-circ,
+.apl-photo-counter {
   position: absolute;
 }
-.pl-photo-circ {
+.apl-photo-circ {
   overflow: hidden;
   border-radius: 50%;
 }
-.pl-photo-box {
+.apl-photo-box {
   overflow: hidden;
   border-radius: 4px;
 }
-.pl-cap {
+.apl-cap {
   position: absolute;
   left: 0;
   color: var(--ground);
   opacity: 0.8;
 }
 /* Finished states: ghosts go once furniture is down; at night the ink, measures and markers go. */
-.pl[data-end="furniture"] .pl-ghosts,
-.pl[data-end="lighting"] .pl-ghosts,
-.pl[data-end="lighting"] .pl-ink,
-.pl[data-end="lighting"] .pl-day,
-.pl[data-end="lighting"] .pl-dts,
-.pl[data-end="lighting"] .pl-mks {
+.apl[data-end="furniture"] .apl-ghosts,
+.apl[data-end="lighting"] .apl-ghosts,
+.apl[data-end="lighting"] .apl-ink,
+.apl[data-end="lighting"] .apl-day,
+.apl[data-end="lighting"] .apl-dts,
+.apl[data-end="lighting"] .apl-mks {
   opacity: 0;
 }
-.pl[data-end="lighting"] .pl-body {
+.apl[data-end="lighting"] .apl-body {
   opacity: 0;
 }
 
@@ -980,53 +980,53 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
 .ap-motion .tray[data-anim] .q-line > span {
   transform: translateY(130%);
 }
-.ap-motion .pl[data-anim~="furniture"] .pl-f {
+.ap-motion .apl[data-anim~="furniture"] .apl-f {
   opacity: 0;
   transform: translateY(-12px) scale(1.14);
 }
-.ap-motion .pl[data-anim~="furniture"] .pl-mk,
-.ap-motion .pl[data-anim~="furniture"] .pl-shallow {
+.ap-motion .apl[data-anim~="furniture"] .apl-mk,
+.ap-motion .apl[data-anim~="furniture"] .apl-shallow {
   opacity: 0;
 }
-.ap-motion .pl[data-anim~="furniture"] .pl-ghosts {
+.ap-motion .apl[data-anim~="furniture"] .apl-ghosts {
   opacity: 0.38;
 }
 /* After the furniture rule: when the plan also draws, the ghosts start hidden. */
-.ap-motion .pl[data-anim~="layout"] .pl-ink .pl-wall,
-.ap-motion .pl[data-anim~="layout"] .pl-ink .pl-thin,
-.ap-motion .pl[data-anim~="layout"] .pl-dim {
+.ap-motion .apl[data-anim~="layout"] .apl-ink .apl-wall,
+.ap-motion .apl[data-anim~="layout"] .apl-ink .apl-thin,
+.ap-motion .apl[data-anim~="layout"] .apl-dim {
   stroke-dashoffset: 1.02;
 }
-.ap-motion .pl[data-anim~="layout"] .pl-dt,
-.ap-motion .pl[data-anim~="layout"] .pl-ghosts {
+.ap-motion .apl[data-anim~="layout"] .apl-dt,
+.ap-motion .apl[data-anim~="layout"] .apl-ghosts {
   opacity: 0;
 }
-.ap-motion .pl[data-anim~="lighting"] .pl-night,
-.ap-motion .pl[data-anim~="lighting"] .pl-bone,
-.ap-motion .pl[data-anim~="lighting"] .pl-pc-bone,
-.ap-motion .pl[data-anim~="lighting"] .pl-lamp,
-.ap-motion .pl[data-anim~="lighting"] .pl-cap {
+.ap-motion .apl[data-anim~="lighting"] .apl-night,
+.ap-motion .apl[data-anim~="lighting"] .apl-bone,
+.ap-motion .apl[data-anim~="lighting"] .apl-pc-bone,
+.ap-motion .apl[data-anim~="lighting"] .apl-lamp,
+.ap-motion .apl[data-anim~="lighting"] .apl-cap {
   opacity: 0;
 }
-.ap-motion .pl[data-anim~="lighting"] .pl-ink,
-.ap-motion .pl[data-anim~="lighting"] .pl-day,
-.ap-motion .pl[data-anim~="lighting"] .pl-dts,
-.ap-motion .pl[data-anim~="lighting"] .pl-mks,
-.ap-motion .pl[data-anim~="lighting"] .pl-body {
+.ap-motion .apl[data-anim~="lighting"] .apl-ink,
+.ap-motion .apl[data-anim~="lighting"] .apl-day,
+.ap-motion .apl[data-anim~="lighting"] .apl-dts,
+.ap-motion .apl[data-anim~="lighting"] .apl-mks,
+.ap-motion .apl[data-anim~="lighting"] .apl-body {
   opacity: 1;
 }
-.ap-motion .pl[data-anim~="lighting"] .pl-glow {
+.ap-motion .apl[data-anim~="lighting"] .apl-glow {
   opacity: 0;
   transform: scale(0.15);
 }
-.ap-motion .pl[data-anim~="lighting"] .pl-photo-circ {
+.ap-motion .apl[data-anim~="lighting"] .apl-photo-circ {
   opacity: 0;
   transform: scale(0.02);
 }
-.ap-motion .pl[data-anim~="lighting"] .pl-photo-counter {
+.ap-motion .apl[data-anim~="lighting"] .apl-photo-counter {
   transform: scale(50);
 }
-.ap-motion .pl[data-anim~="lighting"] .pl-photo-in {
+.ap-motion .apl[data-anim~="lighting"] .apl-photo-in {
   transform: scale(1.1);
 }
 /* The comparison as a slider: before underneath, after wiping across from the left. */
@@ -1156,8 +1156,8 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   .ap-pinned .ap-shared .ap-stage,
   .ap-pinned :is(.ap-headline, .ap-step),
   .ap-pinned .ap-shared :is(.ap-tray-wrap, .ap-plan-wrap, .tile-win, .tile-face),
-  .ap-pinned .ap-shared :is(.pl-night, .pl-body, .pl-ink, .pl-bone, .pl-glow),
-  .ap-pinned .ap-shared :is(.pl-photo-circ, .pl-photo-counter, .pl-photo-in),
+  .ap-pinned .ap-shared :is(.apl-night, .apl-body, .apl-ink, .apl-bone, .apl-glow),
+  .ap-pinned .ap-shared :is(.apl-photo-circ, .apl-photo-counter, .apl-photo-in),
   .ap-pinned .ap-shared :is(.cmp-rise, .cmp-rise-in, .cmp-img, .cmp-after, .cmp-after-in) {
     will-change: transform;
   }

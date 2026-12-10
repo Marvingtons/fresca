@@ -120,10 +120,10 @@ function concept(c: Clock, root: ParentNode) {
 
 // ───────── 02 Layout: walls under the pen, thin lines, dimensions, ghosts.
 function layout(c: Clock, plan: HTMLElement, w: Writes): Sync {
-  const wall = $<SVGPathElement>(plan, ".pl-ink .pl-wall")!;
-  const cx = $(plan, ".pl-cx")!;
-  const cy = $(plan, ".pl-cy")!;
-  const pen = $(plan, ".pl-pen")!;
+  const wall = $<SVGPathElement>(plan, ".apl-ink .apl-wall")!;
+  const cx = $(plan, ".apl-cx")!;
+  const cy = $(plan, ".apl-cy")!;
+  const pen = $(plan, ".apl-pen")!;
   // The wall's points, sampled once here (the only layout read), in percentages of the plan.
   const N = 320;
   const len = wall.getTotalLength();
@@ -137,15 +137,15 @@ function layout(c: Clock, plan: HTMLElement, w: Writes): Sync {
   const draw = { p: 0 };
   const count = { k: 0 };
   ft(c, draw, { p: 0 }, { p: 1 }, 0.6, 3.2, "power3.inOut");
-  ft(c, $(plan, ".pl-cross"), { opacity: 0 }, { opacity: 1 }, 0.6, 0.5, E);
-  ft(c, $(plan, ".pl-cross"), { opacity: 1 }, { opacity: 0 }, 3.8, 0.5, E);
-  ft(c, $(plan, ".pl-ink .pl-thin"), { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 3.4, 1.6, E);
-  ft(c, $$(plan, ".pl-dim"), { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 4.4, 1.3, E);
-  ft(c, $$(plan, ".pl-dt"), { opacity: 0 }, { opacity: 1 }, 4.9, 0.8, E);
+  ft(c, $(plan, ".apl-cross"), { opacity: 0 }, { opacity: 1 }, 0.6, 0.5, E);
+  ft(c, $(plan, ".apl-cross"), { opacity: 1 }, { opacity: 0 }, 3.8, 0.5, E);
+  ft(c, $(plan, ".apl-ink .apl-thin"), { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 3.4, 1.6, E);
+  ft(c, $$(plan, ".apl-dim"), { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 4.4, 1.3, E);
+  ft(c, $$(plan, ".apl-dt"), { opacity: 0 }, { opacity: 1 }, 4.9, 0.8, E);
   ft(c, count, { k: 0 }, { k: 1 }, 4.6, 1.6, "power3.out");
-  ft(c, $(plan, ".pl-ghosts"), { opacity: 0 }, { opacity: 0.38 }, 5.6, 1.2, E);
+  ft(c, $(plan, ".apl-ghosts"), { opacity: 0 }, { opacity: 0.38 }, 5.6, 1.2, E);
 
-  const dts = $$(plan, ".pl-dt").map((el) => ({ el, to: Number(el.dataset.in), shown: el.textContent }));
+  const dts = $$(plan, ".apl-dt").map((el) => ({ el, to: Number(el.dataset.in), shown: el.textContent }));
   let lastP = -1;
   let lastK = -1;
   // The pen's hairlines are 1px lines moved in pixels, so each is a small layer. The plan's
@@ -186,54 +186,54 @@ function layout(c: Clock, plan: HTMLElement, w: Writes): Sync {
 // ───────── 03 Furniture: each piece set down, gold, then ink. Returns each row's moment.
 function furniture(c: Clock, plan: HTMLElement) {
   const moments: number[] = [];
-  $$(plan, ".pl-f").forEach((f, i) => {
+  $$(plan, ".apl-f").forEach((f, i) => {
     const a = 1.2 + i * 1.35;
     ft(c, f, { opacity: 0 }, { opacity: 1 }, a, 0.6, E);
     ft(c, f, { scale: 1.14, y: -12 }, { scale: 1, y: 0 }, a, 1.3, S);
-    const gold = $(f, ".pl-pc-gold");
-    const deep = $(f, ".pl-deep");
+    const gold = $(f, ".apl-pc-gold");
+    const deep = $(f, ".apl-deep");
     ft(c, gold, { opacity: 0 }, { opacity: 1 }, a, 0.01, "none");
     ft(c, gold, { opacity: 1 }, { opacity: 0 }, a + 1.5, 1.4, E);
     ft(c, deep, { opacity: 0 }, { opacity: 1 }, a, 0.01, "none");
     ft(c, deep, { opacity: 1 }, { opacity: 0 }, a + 1, 1.3, E);
-    ft(c, $(f, ".pl-shallow"), { opacity: 0 }, { opacity: 1 }, a + 1, 1.3, E);
-    ft(c, $$(plan, ".pl-mk")[i], { opacity: 0 }, { opacity: 1 }, a + 0.5, 0.6, E);
+    ft(c, $(f, ".apl-shallow"), { opacity: 0 }, { opacity: 1 }, a + 1, 1.3, E);
+    ft(c, $$(plan, ".apl-mk")[i], { opacity: 0 }, { opacity: 1 }, a + 0.5, 0.6, E);
     moments.push(c.at(a));
   });
-  ft(c, $(plan, ".pl-ghosts"), { opacity: 0.38 }, { opacity: 0 }, 9.2, 1.2, E);
+  ft(c, $(plan, ".apl-ghosts"), { opacity: 0.38 }, { opacity: 0 }, 9.2, 1.2, E);
   return moments;
 }
 
 // ───────── 04 Lighting: night, three fixtures, then the photo opens from the left bedside lamp.
 function lighting(c: Clock, plan: HTMLElement, w: Writes) {
   const lit = 0.9;
-  ft(c, $(plan, ".pl-night"), { opacity: 0 }, { opacity: 1 }, lit, 1.8, E);
-  ft(c, [$(plan, ".pl-ink")!, ...$$(plan, ".pl-day")], { opacity: 1 }, { opacity: 0 }, lit, 1.8, E);
-  ft(c, [$(plan, ".pl-bone")!, ...$$(plan, ".pl-pc-bone")], { opacity: 0 }, { opacity: 1 }, lit, 1.8, E);
-  ft(c, [$(plan, ".pl-dims")!, $(plan, ".pl-dts")!], { opacity: 1 }, { opacity: 0 }, lit, 0.8, E);
-  ft(c, $(plan, ".pl-mks"), { opacity: 1 }, { opacity: 0 }, lit, 0.6, E);
+  ft(c, $(plan, ".apl-night"), { opacity: 0 }, { opacity: 1 }, lit, 1.8, E);
+  ft(c, [$(plan, ".apl-ink")!, ...$$(plan, ".apl-day")], { opacity: 1 }, { opacity: 0 }, lit, 1.8, E);
+  ft(c, [$(plan, ".apl-bone")!, ...$$(plan, ".apl-pc-bone")], { opacity: 0 }, { opacity: 1 }, lit, 1.8, E);
+  ft(c, [$(plan, ".apl-dims")!, $(plan, ".apl-dts")!], { opacity: 1 }, { opacity: 0 }, lit, 0.8, E);
+  ft(c, $(plan, ".apl-mks"), { opacity: 1 }, { opacity: 0 }, lit, 0.6, E);
 
   const moments: number[] = [];
   LIGHTS.forEach((_, i) => {
     const a = 2.6 + i * 1.7;
-    const glows = $$(plan, `.pl-glow[data-light="${i}"]`);
+    const glows = $$(plan, `.apl-glow[data-light="${i}"]`);
     ft(c, glows, { opacity: 0 }, { opacity: 1 }, a, 1.6, E);
     ft(c, glows, { scale: 0.15 }, { scale: 1 }, a, 2.4, S);
-    ft(c, $$(plan, `.pl-lamp[data-light="${i}"]`), { opacity: 0 }, { opacity: 1 }, a, 0.5, E);
+    ft(c, $$(plan, `.apl-lamp[data-light="${i}"]`), { opacity: 0 }, { opacity: 1 }, a, 0.5, E);
     moments.push(c.at(a));
   });
 
   // The circle scales up from the lamp; the photo inside is counter-scaled (1 / s) so it stays still.
-  const photo = $(plan, ".pl-photo")!;
-  const circ = $(photo, ".pl-photo-circ")!;
-  const counter = $(photo, ".pl-photo-counter")!;
+  const photo = $(plan, ".apl-photo")!;
+  const circ = $(photo, ".apl-photo-circ")!;
+  const counter = $(photo, ".apl-photo-counter")!;
   const open = { s: CIRCLE_FROM };
   ft(c, circ, { opacity: 0 }, { opacity: 1 }, 7.6, 0.15, "none");
   ft(c, open, { s: CIRCLE_FROM }, { s: 1 }, 7.6, 2, X);
-  ft(c, $(photo, ".pl-photo-in"), { scale: 1.1 }, { scale: 1 }, 7.6, 3.4, E);
+  ft(c, $(photo, ".apl-photo-in"), { scale: 1.1 }, { scale: 1 }, 7.6, 3.4, E);
   // The plan goes fully out under the photo.
-  ft(c, $(plan, ".pl-body"), { opacity: 1 }, { opacity: 0 }, 7.6, 1.6, E);
-  ft(c, $(photo, ".pl-cap"), { opacity: 0 }, { opacity: 0.8 }, 8.8, 0.9, E);
+  ft(c, $(plan, ".apl-body"), { opacity: 1 }, { opacity: 0 }, 7.6, 1.6, E);
+  ft(c, $(photo, ".apl-cap"), { opacity: 0 }, { opacity: 0.8 }, 8.8, 0.9, E);
   let last = -1;
   const sync = () => {
     if (open.s === last) return;
@@ -363,7 +363,7 @@ function decodeAhead(section: HTMLElement, root: string) {
       if (done || !entries.some((e) => e.isIntersecting)) return;
       done = true;
       io.disconnect();
-      for (const img of $$<HTMLImageElement>(section, `${root} .pl-photo img, ${root} .cmp img`)) {
+      for (const img of $$<HTMLImageElement>(section, `${root} .apl-photo img, ${root} .cmp img`)) {
         img.loading = "eager";
         img.decode().catch(() => {});
       }
@@ -387,7 +387,7 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
     const stopDecode = decodeAhead(section, ".ap-shared");
     const panel = $(section, ".ap")!;
     const stage = $(section, ".ap-shared .ap-stage")!;
-    const plan = $(stage, ".pl")!;
+    const plan = $(stage, ".apl")!;
     const fig = $(stage, ".cmp")!;
     const articles = $$(section, ".ap-step");
     const countCol = $(section, ".ap-count-col")!;
@@ -576,7 +576,7 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
       const k = STACKED_SECONDS / ENDS[b];
       const c: Clock = { tl, at: (u) => u * k, d: (s) => s * k };
       const syncs: Sync[] = [];
-      const plan = $(stage, ".pl");
+      const plan = $(stage, ".apl");
       if (b === 0) concept(c, stage);
       if (b === 1) syncs.push(layout(c, plan!, w));
       if (b === 2) furniture(c, plan!);
