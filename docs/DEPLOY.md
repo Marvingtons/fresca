@@ -148,3 +148,16 @@ for u in http://frescainteriordesign.com http://www.frescainteriordesign.com htt
 | Google Workspace | Karen (super admin) | Marvin (admin, if needed) | Karen's password manager |
 | Google Search Console | Karen | Marvin (full user) | Karen's Google account |
 | Google Business Profile | Karen | Marvin (manager) | Karen's Google account |
+
+## 12. Local testing
+
+**Safari loads the site unstyled on `http://localhost`.** The Content-Security-Policy (`next.config.mjs`) ends with `upgrade-insecure-requests`. Safari applies it to `http://localhost`, so it requests the CSS and JavaScript from `https://localhost`, which fails. Chrome exempts localhost, so it looks fine there. Production is served over HTTPS and is not affected. Do not remove the directive from the policy.
+
+To test in Safari, put the test proxy in front of the local server. It forwards every request and drops only that directive from the response header:
+
+```
+npm run build && npx next start -p 3001
+node scripts/safari-proxy.mjs 3002 3001
+```
+
+Then open `http://localhost:3002` in Safari. For the OpenNext preview, use `node scripts/safari-proxy.mjs 3002 8787`. Playwright's WebKit needs the proxy too. For WebDriver tests, turn on Safari, Settings, Developer, "Allow Remote Automation", then quit Safari fully (Cmd-Q) and reopen it. Safari reads that setting only when it starts.
