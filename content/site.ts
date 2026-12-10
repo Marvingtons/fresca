@@ -150,17 +150,22 @@ export const hero = {
 };
 
 // ───────── studio wall (exhibition layout)
-// Desktop (1024px and up): plates sit on the site's 12-column grid. A landscape
-// plate spans 7 columns, a portrait plate 5 (components/StudioWall.tsx); `col` is
-// the column it starts in. `y` is the top, in hundredths of the wall's width (cqw),
-// so the wall keeps its proportions at every width. Words and paragraphs keep `x`
-// as a percentage of the wall's width. The order keeps one rule: no three plates
-// within one 1440x900 screen (each plate starts at least a screen plus a margin
-// below the plate two before it); consecutive plates overlap on opposite sides.
+// Desktop (1024px and up): plates on the site's 12-column grid, a landscape plate
+// 5.5 columns wide and a portrait one 4, never taller than 70% of the screen.
+// They alternate left and right; each starts when the one before is about half
+// past, and never before the plate above it on its side (and that plate's
+// caption) has ended. The words sit beside a plate, on the side away from it.
+// All of it is in app/globals.css (.wall [data-place]); `place` names the spot.
 // speed is the drift multiplier. `right` items align right in the single column
-// under 1024px. Order = mobile order.
+// under 1024px. Order = mobile order (unchanged under 1024px).
 
-type WallWord = { kind: "word"; text: string; italic?: boolean; x: string; y: number; speed: number; right?: boolean };
+/**
+ * `place` names the piece's spot on the desktop wall (1024px and up), set in
+ * app/globals.css (.wall [data-place]): plates p1 to p7 alternate left and
+ * right, each top computed from the plates above it, so the layout holds at
+ * any window size.
+ */
+type WallWord = { kind: "word"; text: string; italic?: boolean; place: string; speed: number; right?: boolean };
 type WallPlate = {
   kind: "plate";
   no: string;
@@ -173,9 +178,8 @@ type WallPlate = {
   caption?: string;
   src: string;
   ratio: string;
-  /** Desktop: the grid column (1 to 12) the plate starts in. */
-  col: number;
-  y: number;
+  place: string;
+  /** Drift multiplier. Plates on the same side share one, so their spacing never closes. */
   speed: number;
   right?: boolean;
   /** "top": the photo's top edge stays in the frame as it drifts (for a ceiling
@@ -186,78 +190,74 @@ type WallPlate = {
    *  kitchen photo is shown about 1.34x the plate's width (docs/PERF.md). */
   cropSizes?: true;
 };
-/** maxWidth keeps a paragraph clear of the photo to its right at narrow widths. */
-type WallText = { kind: "text"; text: string; link?: { href: string; label: string }; x: string; y: number; speed: number; maxWidth: string };
+type WallText = { kind: "text"; text: string; link?: { href: string; label: string }; place: string; speed: number; maxWidth: string };
 export type WallItem = WallWord | WallPlate | WallText;
 
 export const studio = {
   srHeading: "A fresh home, considered.",
   caption: ["(01) The studio", "Index of rooms · 01–07"],
-  /** Wall height on desktop, in hundredths of its width (cqw). */
-  height: 446,
   /** Drift distance per unit of speed, as a fraction of the viewport height. */
   drift: 0.24,
   items: [
-    { kind: "word", text: "A fresh", x: "62%", y: 25, speed: 0.55 }, // beside Pl. 01 (above it, the drift brought them within 7px)
+    // Words and the first paragraph share one speed, so they keep their spacing as they drift.
+    { kind: "word", text: "A fresh", place: "w-fresh", speed: 0.85 }, // beside Pl. 01, to its right
     {
       kind: "plate", no: "Pl. 01", title: "Modern Coastal Kitchen", city: "Solana Beach",
       alt: "Kitchen in Solana Beach with white shaker cabinets, a black range hood, a marble island and three glass pendants",
-      src: img("black-hood-kitchen-island"), ratio: "4/3", col: 1, y: 22, speed: 1.25, cropSizes: true,
+      src: img("black-hood-kitchen-island"), ratio: "4/3", place: "p1", speed: 1.2, cropSizes: true,
       caption: "Glass pendants ×3",
     },
     {
       kind: "plate", no: "Pl. 02", title: "Blush Primary Bedroom", city: "Carmel Valley",
       alt: "Primary bedroom in Carmel Valley with a blush channel-tufted headboard, white quilt and upholstered bench",
-      src: img("blush-guest-bedroom"), ratio: "3/4", col: 8, y: 46, speed: 1.9, right: true,
+      src: img("blush-guest-bedroom"), ratio: "3/4", place: "p2", speed: 1.6, right: true,
     },
-    { kind: "word", text: "home,", x: "62%", y: 114, speed: 0.85, right: true },
+    { kind: "word", text: "home,", place: "w-home", speed: 0.85, right: true }, // beside Pl. 03, to its right
     {
       kind: "plate", no: "Pl. 03", title: "Coastal Secondary Bath", city: "San Diego",
       // No city here: CLAUDE.md keeps "San Diego" to service-area phrasing.
       alt: "Secondary bathroom with a white subway tile shower, wood vanity, black fixtures and a stenciled ceiling",
       caption: "A look at the completed space before the final layers of furnishings and accessories.",
-      src: img("subway-tile-secondary-bath"), ratio: "3/4", col: 2, y: 135, speed: 1.45,
+      src: img("subway-tile-secondary-bath"), ratio: "3/4", place: "p3", speed: 1.2,
     },
     {
       kind: "text",
       text: "Fresca is a residential design studio in Solana Beach. I design kitchens, baths and whole homes around how you actually live in them.",
-      x: "59.5%",
-      y: 142,
-      speed: 1,
-      maxWidth: "330px", // beside Pl. 03, in columns 8 to 12
+      place: "t-studio", // directly under "considered."
+      speed: 0.85,
+      maxWidth: "330px",
     },
     {
       kind: "plate", no: "Pl. 04", title: "Two-Story Living Room", city: "Carmel Valley",
       alt: "Two-story living room in Carmel Valley with tall windows, a linen sectional and wood armchairs",
-      src: img("two-story-living-room"), ratio: "3/4", col: 8, y: 170, speed: 1.05, right: true,
+      src: img("two-story-living-room"), ratio: "3/4", place: "p4", speed: 1.6, right: true,
       caption: "Linen sectional",
     },
-    { kind: "word", text: "considered.", italic: true, x: "2%", y: 218, speed: 0.7 },
+    { kind: "word", text: "considered.", italic: true, place: "w-considered", speed: 0.85 }, // beside Pl. 04, to its left
     {
       kind: "plate", no: "Pl. 05", title: "Kitchen with Lantern Pendant",
       alt: "Kitchen with a brass cage pendant over a black island, white shaker cabinets, black appliances and a geometric tile backsplash",
-      src: img("lantern-pendant-kitchen-wide"), ratio: "4/3", col: 1, y: 265, speed: 1.8,
+      src: img("lantern-pendant-kitchen-wide"), ratio: "4/3", place: "p5", speed: 1.2,
       caption: "Brass cage pendant",
     },
     {
       kind: "plate", no: "Pl. 06", title: "Guest Bath with Stenciled Ceiling", city: "Solana Beach",
       alt: "Guest bathroom in Solana Beach with a star-stenciled ceiling, a walk-in shower in vertical white tile, an oak vanity and black fixtures",
-      src: img("stenciled-ceiling-guest-bath"), ratio: "3/4", col: 8, y: 297, speed: 1.65, right: true,
+      src: img("stenciled-ceiling-guest-bath"), ratio: "3/4", place: "p6", speed: 1.6, right: true,
       focus: "top", // the stenciled ceiling is the point of the photo
     },
     {
       kind: "plate", no: "Pl. 07", title: "Bay Window Dining",
       alt: "Dining room with a round table in a bay window under a glass pendant chandelier",
-      src: img("bay-window-dining"), ratio: "3/4", col: 2, y: 377, speed: 1.3,
+      src: img("bay-window-dining"), ratio: "3/4", place: "p7", speed: 1.2,
     },
     {
       kind: "text",
       text: "As the principal designer, I carry every project from the first walkthrough to installation day, so the finished room looks the way it did on paper.",
       link: { href: "#work", label: "View selected work" },
-      x: "59.5%",
-      y: 398,
-      speed: 1.15,
-      maxWidth: "330px", // beside Pl. 07, in columns 8 to 12
+      place: "t-principal", // beside Pl. 07, to its right
+      speed: 1,
+      maxWidth: "330px",
     },
   ] satisfies WallItem[] as WallItem[],
 };

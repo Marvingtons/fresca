@@ -59,14 +59,16 @@ const WIDTHS = [480, 768, 1200, 1600, 2000];
 const FALLBACK_WIDTH = 1600;
 /**
  * (01) studio wall plates have their own ladder, sized to the plate's column span
- * (components/StudioWall.tsx): landscape plates take 7 of 12 columns, portrait 5.
- * The largest file is 1.3x the plate's width at 1920 (7 columns 1073px, 5 columns
- * 759px), so a 2x screen at 1440 or 1920 gets that file, not a 1600 or 2000 one.
- * The steps are what 1x screens pick: 800/600 at 1440, 1100/800 at 1920.
+ * (components/StudioWall.tsx): landscape plates take 5.5 of 12 columns, portrait 4,
+ * each never taller than 70% of the screen. The steps are what 1x screens pick:
+ * 640/480 at 1440 (plates 618 and 443px), 840/600 at 1920 (838 and 567px). The
+ * largest file is about 1.3x the plate's width at 1920, so a 2x screen gets that
+ * file and no bigger: 790 for a portrait (602px uncapped), 1130 for a landscape,
+ * which also covers Pl. 01's crop (shown 1.34x its plate's width).
  * Quality is lower than the rest of the site (AVIF 50 with 4:2:0 chroma, WebP 72)
- * so the bigger plates cost about what the small ones did (docs/PERF.md).
+ * so the plates cost about what the small ones did (docs/PERF.md).
  */
-const PLATE_LADDER = { landscape: [480, 800, 1100, 1394], portrait: [480, 600, 800, 986] };
+const PLATE_LADDER = { landscape: [480, 640, 840, 1130], portrait: [480, 600, 790] };
 const PLATE_AVIF = { quality: 50, effort: 6, chromaSubsampling: "4:2:0" };
 const PLATE_WEBP = { quality: 72, effort: 5 };
 const BOARDS = new Set(["color-floor-plan", "kitchen-material-board", "lighting-ceiling-plan"]);

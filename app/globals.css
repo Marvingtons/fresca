@@ -399,16 +399,61 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
     width: calc(7 * var(--col) + 144px);
   }
 }
+/* 1024px and up: the plates alternate left and right. --tN is plate N's top:
+   about half a plate after the previous one starts, and never before the plate
+   above it on the same side and its caption (--cN) have ended. Everything is
+   computed from the plates' real sizes (5.5 and 4 columns, never taller than
+   70vh), so the wall holds at any window size. The values contain cqw, so they
+   resolve in the wall's children, against the wall's width. */
 @media (min-width: 1024px) {
-  .pl {
-    left: calc((var(--c) - 1) * (var(--col) + 24px));
+  .wall {
+    --colw: calc((100cqw - 264px) / 12);
+    --wL: min(calc(5.5 * var(--colw) + 108px), calc(70vh * 4 / 3));
+    --hL: calc(var(--wL) * 3 / 4);
+    --wP: min(calc(4 * var(--colw) + 72px), calc(70vh * 3 / 4));
+    --hP: calc(var(--wP) * 4 / 3);
+    /* Each plate's caption and a little air below it (measured: 39 to 96px). Pl. 03's
+       long caption takes a third line on plates narrower than about 520px. */
+    --c1: 85px;
+    --c2: 66px;
+    --c3: clamp(85px, calc(85px + (520px - var(--wP)) * 1000), 102px);
+    --c4: 85px;
+    --c5: 65px;
+    --c6: 84px;
+    --word: calc(0.9 * clamp(64px, 9.2vw, 152px));
+    --t1: calc(6.75vh + 32px);
+    --t2: calc(var(--t1) + 0.5 * var(--hL));
+    --t3: max(calc(var(--t2) + 0.3 * var(--hP)), calc(var(--t1) + var(--hL) + var(--c1)));
+    --t4: max(calc(var(--t3) + 0.3 * var(--hP)), calc(var(--t2) + var(--hP) + var(--c2)));
+    --t5: max(calc(var(--t4) + 0.3 * var(--hP)), calc(var(--t3) + var(--hP) + var(--c3)));
+    --t6: max(calc(var(--t5) + 0.3 * var(--hL)), calc(var(--t4) + var(--hP) + var(--c4)));
+    --t7: max(calc(var(--t6) + 0.3 * var(--hP)), calc(var(--t5) + var(--hL) + var(--c5)));
+  }
+  .wall-h {
+    height: max(calc(var(--t7) + var(--hP) + 44px), calc(var(--t6) + var(--hP) + var(--c6)));
   }
   .pl[data-shape="landscape"] {
-    width: calc(7 * var(--col) + 144px);
+    width: var(--wL);
   }
   .pl[data-shape="portrait"] {
-    width: calc(5 * var(--col) + 96px);
+    width: var(--wP);
   }
+  .wall [data-place="p1"] { top: var(--t1); left: 0; }
+  .wall [data-place="p2"] { top: var(--t2); right: 0; }
+  .wall [data-place="p3"] { top: var(--t3); left: 0; }
+  .wall [data-place="p4"] { top: var(--t4); right: 0; }
+  .wall [data-place="p5"] { top: var(--t5); left: 0; }
+  .wall [data-place="p6"] { top: var(--t6); right: 0; }
+  .wall [data-place="p7"] { top: var(--t7); left: 0; }
+  /* "A fresh" to the right of Pl. 01, above Pl. 02. */
+  .wall [data-place="w-fresh"] { top: calc(var(--t1) + 24px); left: calc(var(--wL) + 64px); }
+  /* "home," and "considered." between the portrait columns, beside Pl. 03 and Pl. 04,
+     the first paragraph directly under "considered.". */
+  .wall [data-place="w-home"] { top: calc(var(--t3) + 0.25 * var(--hP)); left: 0; right: 0; text-align: center; }
+  .wall [data-place="w-considered"] { top: calc(var(--t4) + 24px); left: 0; right: 0; text-align: center; }
+  .wall [data-place="t-studio"] { top: calc(var(--t4) + 48px + var(--word)); left: calc(50% - 165px); }
+  /* The closing paragraph to the right of Pl. 07. */
+  .wall [data-place="t-principal"] { top: calc(var(--t7) + 0.25 * var(--hP)); left: calc(50% - 165px); }
 }
 /* Plate labels: on the narrowest plates everything stacks in one column. */
 .pl {

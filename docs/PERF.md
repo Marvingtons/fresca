@@ -418,3 +418,14 @@ Final build, other engines (frame times from requestAnimationFrame): Safari 27.2
 Local Safari and WebKit testing needs the proxy in docs/DEPLOY.md section 12.
 
 Steps 03 Furniture and 04 Lighting were then lengthened from 1.5 to 2 screens each (pin 8.5 to 9.5 screens): with no scrub trail, a brisk flick of about 1,200 px/s played either sequence in about a second. Re-measured: Chrome at 2x, 0 dropped frames; Safari, worst 19 ms, none over 20 ms.
+
+## (01) studio wall, rebalanced (10 December 2026)
+
+From 1024px plates span 5.5 columns (landscape) and 4 (portrait), never taller than 70% of the screen; 600 to 1023px and under 600px are unchanged. They alternate left and right, each top computed in CSS from the plates above it (app/globals.css, `.wall`). New ladder: landscape 480 / 640 / 840 / 1130, portrait 480 / 600 / 790 (the 480 and 600 files are byte-identical to before); `sizes` is the column width capped at 70vh's width, so no larger file is fetched. Same quality settings.
+
+| Section height | origin/main | before | after |
+|---|---|---|---|
+| 1440x900 | 2025 px, 2.25 screens | 6140 px, 6.82 | 2497 px, 2.77 (1.23x origin/main) |
+| 1920x1080 | 2430 px, 2.25 screens | 8278 px, 7.66 | 3152 px, 2.92 (1.30x origin/main) |
+
+Wall image bytes, cold load then scrolled through (Chrome, `next start`): 1440 1x 129,131 B (was 190,021), 1440 2x 287,669 B (was 405,690), 1920 1x 193,997 B (was 300,331), 1920 2x 287,669 B (was 405,690). CLS 0 at all four.
