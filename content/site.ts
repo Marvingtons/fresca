@@ -316,8 +316,8 @@ export const showcase = {
 
 // ───────── promises (working with us)
 
-/** A row shows a photo (`focus` is its object-position in the 16:10 frame) or the plan drawing. */
-type PromiseRow = { title: string; text: string } & ({ image: Photo & { focus?: string } } | { plan: true });
+/** Each row shows a photo (`focus` is its object-position in the 16:10 frame). */
+type PromiseRow = { title: string; text: string; image: Photo & { focus?: string } };
 
 export const promises = {
   eyebrow: "(03) Working with us",
@@ -330,12 +330,6 @@ export const promises = {
       title: "You'll always talk to me",
       text: "I measure your kitchen and I sign off the tile. No account managers, no hand-offs between people who have never seen your house.",
       image: { src: img("freestanding-tub-bath"), alt: "Bathroom with a freestanding tub in a gray tile alcove" },
-    },
-    {
-      title: "Drawn before it's bought",
-      text: "Floor plans, mood boards, and a schedule of selections and specifications are created and signed before a single item is ordered.",
-      // An inline line drawing (components/PlanIllustration.tsx) instead of a photo.
-      plan: true,
     },
     {
       title: "A budget you can read",

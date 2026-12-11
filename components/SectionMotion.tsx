@@ -6,7 +6,6 @@
  * Each component renders nothing; it finds its section by id and animates it
  * once GSAP has loaded (lib/gsap.ts). Animations only run under MOTION.
  */
-import { useEffect } from "react";
 import { useMotion } from "@/lib/gsap";
 import { MOTION, revealLines } from "@/lib/motion";
 
@@ -14,23 +13,6 @@ const byId = (id: string) => document.getElementById(id)!;
 
 
 export function PromisesMotion() {
-  // The plan drawing (PlanIllustration) draws on once 35% of it is on screen.
-  // Plain IntersectionObserver: it should not wait for GSAP.
-  useEffect(() => {
-    const plan = document.querySelector("#process [data-plan]");
-    if (!plan) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        plan.querySelectorAll(".plan").forEach((svg) => svg.classList.add("drawn"));
-        io.disconnect();
-      },
-      { threshold: 0.35 },
-    );
-    io.observe(plan);
-    return () => io.disconnect();
-  }, []);
-
   useMotion(
     ({ gsap }) => {
       const mm = gsap.matchMedia();

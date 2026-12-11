@@ -33,6 +33,30 @@ Keep / Change to: ______________________________
 
 ## Working with us (process rows)
 
+**Row 2 removed (December 2026).** "Drawn before it's bought" (items 8 and 9
+below) and its plan drawing are no longer on the site. The row described a
+design step (plans, boards and a schedule before ordering), which the Approach
+section now shows in full with your guest bedroom project, so it repeated
+that section. The other three rows are about working with you, and they stay
+with their photos, now numbered 01 to 03: items 6 and 7 are row 01, items 10
+and 11 are row 02, items 12 and 13 are row 03. Their wording is unchanged.
+
+**For your decision: "Working with us" and "we create".** The rest of the site
+speaks as you, in the first person. Two places in this section still say "we"
+or "us":
+
+- The section label: "Working with us". It could become "Working with me".
+- The intro (your words): "A successful remodel begins with a thoughtful plan.
+  By addressing design details, selections, and budgets upfront, we create a
+  clear path forward before construction begins." The "we create" could
+  become "I create".
+
+Both are unchanged until you decide.
+
+Label: Keep / Change to: ______________________________
+
+Intro: Keep / Change to: ______________________________
+
 **6. Row 1 title**
 > You'll always talk to me
 
@@ -43,32 +67,32 @@ Keep / Change to: ______________________________
 
 Keep / Change to: ______________________________
 
-**8. Row 2 title**
+**8. Row 2 title** (removed from the site, see above)
 > Drawn before it's bought
 
 Keep / Change to: ______________________________
 
-**9. Row 2 text**
+**9. Row 2 text** (removed from the site, see above)
 > Floor plans, mood boards, and a schedule of selections and specifications are created and signed before a single item is ordered.
 
 Keep / Change to: ______________________________
 
-**10. Row 3 title**
+**10. Row 3 title** (now row 02)
 > A budget you can read
 
 Keep / Change to: ______________________________
 
-**11. Row 3 text**
+**11. Row 3 text** (now row 02)
 > Every selection lives on one priced list. If you swap a faucet or upgrade a slab, you see the new total before anything moves.
 
 Keep / Change to: ______________________________
 
-**12. Row 4 title**
+**12. Row 4 title** (now row 03)
 > I'm there for the last walkthrough
 
 Keep / Change to: ______________________________
 
-**13. Row 4 text**
+**13. Row 4 text** (now row 03)
 > I check in on site during construction and walk the finished room with you, punch list in hand.
 
 Keep / Change to: ______________________________

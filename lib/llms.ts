@@ -97,7 +97,7 @@ export function llmsFullTxt() {
       "",
       promises.intro,
       "",
-      ...promises.rows.flatMap((r) => [`### ${r.title}`, "", r.text, ""]),
+      ...promises.rows.flatMap((r, i) => [`### ${String(i + 1).padStart(2, "0")} ${r.title}`, "", r.text, ""]),
     ),
     section(
       label(approach.eyebrow),

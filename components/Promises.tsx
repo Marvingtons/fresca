@@ -1,7 +1,6 @@
 import { cta, promises } from "@/content/site";
 import Line from "./LineReveal";
 import Photo from "./Photo";
-import PlanIllustration from "./PlanIllustration";
 import { PromisesMotion } from "./SectionMotion";
 
 export default function Promises() {
@@ -34,30 +33,26 @@ export default function Promises() {
       {promises.rows.map((row, i) => (
         <div
           key={row.title}
-          className="promise-row grid grid-cols-[minmax(60px,.4fr)_minmax(0,1.3fr)_minmax(0,1.1fr)] items-start gap-x-10 gap-y-6 border-b border-line py-9 max-md:grid-cols-[44px_minmax(0,1fr)]"
+          // The last row has no rule under it: the Approach section's own top rule
+          // closes the section, so two rules don't frame an empty band at the end.
+          className={`promise-row grid grid-cols-[minmax(60px,.4fr)_minmax(0,1.3fr)_minmax(0,1.1fr)] items-start gap-x-10 gap-y-6 py-9 max-md:grid-cols-[44px_minmax(0,1fr)] ${
+            i < promises.rows.length - 1 ? "border-b border-line" : "pb-0"
+          }`}
         >
           <span className="promise-n font-serif text-[30px] italic leading-none text-muted">{String(i + 1).padStart(2, "0")}</span>
           <div>
             <h3 className="mb-3 font-serif text-[clamp(30px,2.8vw,44px)] font-normal leading-[1.05]">{row.title}</h3>
             <p className="max-w-[440px] text-body">{row.text}</p>
           </div>
-          {/* Photos sit in a 16:10 box. The plan drawing sets its own height from the
-              same width, so its left and right edges line up with the photos. */}
-          {"plan" in row ? (
-            <div className="promise-media py-[4%] max-md:col-span-full">
-              <PlanIllustration />
-            </div>
-          ) : (
-            <div className="promise-media relative aspect-[16/10] overflow-hidden max-md:col-span-full">
-              <Photo
-                src={row.image.src}
-                alt={row.image.alt}
-                sizes="(min-width: 861px) 38vw, 100vw"
-                box={16 / 10}
-                style={row.image.focus ? { objectPosition: row.image.focus } : undefined}
-              />
-            </div>
-          )}
+          <div className="promise-media relative aspect-[16/10] overflow-hidden max-md:col-span-full">
+            <Photo
+              src={row.image.src}
+              alt={row.image.alt}
+              sizes="(min-width: 861px) 38vw, 100vw"
+              box={16 / 10}
+              style={row.image.focus ? { objectPosition: row.image.focus } : undefined}
+            />
+          </div>
         </div>
       ))}
       <PromisesMotion />

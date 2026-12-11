@@ -39,10 +39,12 @@ full list), and the original files.
 | 13 | `del-mar-primary-bath` (round 1) | Selected work slide 5 | Primary Bathroom with Custom Cabinetry | Del Mar | 1072 x 1430 (sent sideways as 1430 x 1072) | 1072 x 1430 |
 | 14 | `linen-coastal-bedroom` (round 1) | Selected work slide 6 | Linen Coastal Bedroom | Del Mar | 1072 x 1430 (sent sideways as 1430 x 1072) | 1072 x 1430 |
 | 15 | `freestanding-tub-bath` (photo 26) | Working with us, row 1 | Not titled | Unknown | 536 x 715 | 1792 x 2390 |
-| 16 | `black-hex-shower` (photo 29) | Working with us, row 3 | Not titled | Unknown | 543 x 824 | 1610 x 2400 |
-| 17 | `bay-window-sitting-room` (photo 39) | Working with us, row 4 | Not titled | Unknown | 561 x 374 | 2400 x 1601 |
+| 16 | `black-hex-shower` (photo 29) | Working with us, row 2 | Not titled | Unknown | 543 x 824 | 1610 x 2400 |
+| 17 | `bay-window-sitting-room` (photo 39) | Working with us, row 3 | Not titled | Unknown | 561 x 374 | 2400 x 1601 |
 
-Working with us row 2 ("Drawn before it's bought") is the plan drawing (SVG), not a photo.
+Working with us had a fourth row, "Drawn before it's bought", shown with a plan drawing
+(SVG) rather than a photo. It was removed in December 2026; the rows above are numbered
+as they now appear.
 Graded files in `public/images/g1/` that no section uses: `color-floor-plan`,
 `kitchen-material-board`, `lighting-ceiling-plan` (boards), `glass-pendants-crop`,
 `navy-chair-great-room`.
