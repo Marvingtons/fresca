@@ -60,7 +60,7 @@ const contactRows = [
   { label: "Studio", value: site.location },
   { label: "Email", value: site.email, href: `mailto:${site.email}` },
   { label: "Phone", value: site.phone.label, href: site.phone.href },
-  { label: "Instagram", value: `@${site.instagram.handle}`, href: site.instagram.href, name: "Fresca on Instagram", icon: true },
+  { label: "Instagram", value: `@${site.instagram.handle}`, href: site.instagram.href, name: `Fresca on Instagram, @${site.instagram.handle}`, icon: true },
 ];
 
 export default function Navigation() {
