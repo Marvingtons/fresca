@@ -2,6 +2,7 @@ import Link from "next/link";
 import { contact, footerLinks, privacy, site } from "@/content/site";
 import ContactForm from "./ContactForm";
 import Copy from "./Copy";
+import InstagramIcon from "./InstagramIcon";
 import { ModalorCredit } from "./ModalorCredit";
 import Reveal from "./Reveal";
 import { FooterMotion } from "./SectionMotion";
@@ -44,8 +45,11 @@ export default function Footer() {
               {l.label}
             </a>
           ))}
-          <a href={site.instagram.href} className={link}>
-            {site.instagram.handle}
+          <a href={site.instagram.href} className={link} aria-label="Fresca on Instagram">
+            <span>
+              <InstagramIcon />
+              {site.instagram.handle}
+            </span>
           </a>
           <Link href={privacy.link.href} className={link}>
             {privacy.link.label}

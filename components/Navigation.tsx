@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cta, founder, navLinks, site } from "@/content/site";
+import InstagramIcon from "./InstagramIcon";
 import NavLockup from "./NavLockup";
 import { useSmoothScroll } from "./SmoothScroll";
 
@@ -59,7 +60,7 @@ const contactRows = [
   { label: "Studio", value: site.location },
   { label: "Email", value: site.email, href: `mailto:${site.email}` },
   { label: "Phone", value: site.phone.label, href: site.phone.href },
-  { label: "Instagram", value: `@${site.instagram.handle}`, href: site.instagram.href },
+  { label: "Instagram", value: `@${site.instagram.handle}`, href: site.instagram.href, name: "Fresca on Instagram", icon: true },
 ];
 
 export default function Navigation() {
@@ -272,8 +273,10 @@ export default function Navigation() {
                     {row.href ? (
                       <a
                         href={row.href}
+                        aria-label={"name" in row ? row.name : undefined}
                         className="underline decoration-[rgba(42,37,33,.35)] decoration-1 underline-offset-[3px] transition-[text-decoration-color] duration-200 hover:decoration-current"
                       >
+                        {"icon" in row && <InstagramIcon />}
                         {row.value}
                       </a>
                     ) : (
