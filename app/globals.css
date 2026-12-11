@@ -420,10 +420,18 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
     --c4: 85px;
     --c5: 65px;
     --c6: 84px;
-    /* "considered." sits between the portrait columns. Where the gap is too narrow for
-       40px of air each side, the word scales down with the gap (it is 3.655 times its
-       font size wide; 3.66 rounds up). */
-    --fc: min(clamp(64px, 9.2vw, 152px), calc((100cqw - 2 * var(--wP) - 80px) / 3.66));
+    /* The three statement words share one size: the usual clamp, or the largest that
+       keeps 40px of air beside each word, whichever is smaller. Widths as multiples of
+       the font size, rounded up: "A fresh" 2.713, "home," 2.285, "considered." 3.655.
+       "home," and "considered." sit centred between the portrait columns; "A fresh"
+       sits 64px right of Pl. 01 and keeps 40px from the wall's right edge. In practice
+       "considered." sets the size. */
+    --fw: min(
+      clamp(64px, 9.2vw, 152px),
+      calc((100cqw - var(--wL) - 64px - 40px) / 2.72),
+      calc((100cqw - 2 * var(--wP) - 80px) / 2.29),
+      calc((100cqw - 2 * var(--wP) - 80px) / 3.66)
+    );
     --t1: calc(6.75vh + 32px);
     --t2: calc(var(--t1) + 0.5 * var(--hL));
     --t3: max(calc(var(--t2) + 0.3 * var(--hP)), calc(var(--t1) + var(--hL) + var(--c1)));
@@ -449,12 +457,13 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   .wall [data-place="p6"] { top: var(--t6); right: 0; }
   .wall [data-place="p7"] { top: var(--t7); left: 0; }
   /* "A fresh" to the right of Pl. 01, above Pl. 02. */
+  .wall [data-place^="w-"] { font-size: var(--fw); }
   .wall [data-place="w-fresh"] { top: calc(var(--t1) + 24px); left: calc(var(--wL) + 64px); }
   /* "home," and "considered." between the portrait columns, beside Pl. 03 and Pl. 04,
      the first paragraph directly under "considered.". */
   .wall [data-place="w-home"] { top: calc(var(--t3) + 0.25 * var(--hP)); left: 0; right: 0; text-align: center; }
-  .wall [data-place="w-considered"] { top: calc(var(--t4) + 24px); left: 0; right: 0; text-align: center; font-size: var(--fc); }
-  .wall [data-place="t-studio"] { top: calc(var(--t4) + 48px + 0.9 * var(--fc)); left: calc(50% - 165px); }
+  .wall [data-place="w-considered"] { top: calc(var(--t4) + 24px); left: 0; right: 0; text-align: center; }
+  .wall [data-place="t-studio"] { top: calc(var(--t4) + 48px + 0.9 * var(--fw)); left: calc(50% - 165px); }
   /* The closing paragraph to the right of Pl. 07. */
   .wall [data-place="t-principal"] { top: calc(var(--t7) + 0.25 * var(--hP)); left: calc(50% - 165px); }
 }
