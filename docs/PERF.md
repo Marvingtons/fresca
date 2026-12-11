@@ -429,3 +429,25 @@ From 1024px plates span 5.5 columns (landscape) and 4 (portrait), never taller t
 | 1920x1080 | 2430 px, 2.25 screens | 8278 px, 7.66 | 3152 px, 2.92 (1.30x origin/main) |
 
 Wall image bytes, cold load then scrolled through (Chrome, `next start`): 1440 1x 129,131 B (was 190,021), 1440 2x 287,669 B (was 405,690), 1920 1x 193,997 B (was 300,331), 1920 2x 287,669 B (was 405,690). CLS 0 at all four.
+
+## (01) studio wall, polished (10 December 2026)
+
+Two flex columns in one grid cell (app/globals.css, `.wall`): outer edges on the page
+padding, inner edges on column lines. Landscape plates span 5 columns and portraits 4,
+stepping down a column where 4 would be taller than 70vh (portraits are 3 columns at
+1920x1080). Each plate starts clamp(72px, 9vh, 120px) under the caption above it in its
+column. The statement ("A fresh / home, / considered." and the intro) is one block
+between the portrait columns, centred on Pl. 02 and Pl. 03 together, at least 40px
+from everything. Only three things move: each plate's wipe-and-settle reveal (once),
+the plates' drift (one speed for both columns, from when the section's top reaches the
+top of the screen), and the statement's lines rising 90ms apart.
+
+| Window | Section | vs origin/main (225vh) | Statement size | Nearest pair while scrolling |
+|---|---|---|---|---|
+| 1280x800 | 2,398px | 1.33x | 98px | 40px |
+| 1440x900 | 2,663px | 1.32x | 112px | 40px |
+| 1920x1080 | 3,032px | 1.25x | 152px | 40px |
+
+CLS 0 at all three (and at 2x). `sizes` is an upper bound (the 70vh width), so where
+portraits step down a column (1920x1080) a 1x screen fetches the 600w file for a 446px
+plate.

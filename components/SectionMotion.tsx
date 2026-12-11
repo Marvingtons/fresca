@@ -55,18 +55,30 @@ export function FooterMotion() {
   return null;
 }
 
-/** Karen round 3: plates travel a third less than before, with heavier scrub smoothing. */
+/** Plates travel a third less than the drift distance, with smoothing. */
 const PLATE_TRAVEL = 2 / 3;
 const PLATE_SCRUB = 1.2;
 /** The wall is laid out (StudioWall.tsx) from 1024px, a single column under it. */
 const WALL_MOTION = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
 
 export function StudioWallMotion({ drift }: { drift: number }) {
+  // Only three things move: each plate's reveal (once), the plates' drift (both
+  // columns together, from 1024px), and the statement's lines rising in turn.
   useMotion(
     ({ gsap }) => {
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
-        revealLines(gsap, byId("about"));
+        // The statement's lines rise one after another, 90ms apart, as the block enters.
+        const lines = gsap.utils.toArray<HTMLElement>("#about [data-statement] .ln > span");
+        if (lines.length) {
+          gsap.from(lines, {
+            yPercent: 110,
+            duration: 1.2,
+            ease: "power4.out",
+            stagger: 0.09,
+            scrollTrigger: { trigger: lines[0].parentElement, start: "top 88%" },
+          });
+        }
 
         // The caption fades as it slides under the fixed header.
         gsap.to(".wall-caption", {
@@ -75,7 +87,8 @@ export function StudioWallMotion({ drift }: { drift: number }) {
           scrollTrigger: { trigger: ".wall-caption", start: "top 150px", end: "top 80px", scrub: true },
         });
 
-        // Plates unmask from the bottom, then their label arrives; the photo drifts inside its frame.
+        // Every plate the same way, once: the frame wipes open from the bottom while
+        // the photo settles from 1.08 to 1; its caption fades in after.
         gsap.utils.toArray<HTMLElement>(".pl").forEach((pl) => {
           const enter = { trigger: pl, start: "top 92%" };
           gsap.fromTo(
@@ -83,36 +96,23 @@ export function StudioWallMotion({ drift }: { drift: number }) {
             { clipPath: "inset(100% 0% 0% 0%)" },
             { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "power3.out", scrollTrigger: enter },
           );
-          gsap.from(pl.querySelector(".pl-label"), { opacity: 0, y: 8, duration: 0.8, delay: 0.35, ease: "power2.out", scrollTrigger: enter });
-          // A top-anchored photo drifts a shorter way and ends flush with the
-          // frame's top edge, so the top of the photo is never more than ~3% hidden.
-          const img = pl.querySelector<HTMLElement>(".pl-img")!;
-          const top = img.dataset.focus === "top";
-          gsap.fromTo(
-            img,
-            { yPercent: (top ? -4 : -8) * PLATE_TRAVEL },
-            { yPercent: top ? 0 : 8 * PLATE_TRAVEL, ease: "none", scrollTrigger: { trigger: pl, start: "top bottom", end: "bottom top", scrub: PLATE_SCRUB } },
-          );
-
+          gsap.fromTo(pl.querySelector(".pl-img"), { scale: 1.08 }, { scale: 1, duration: 1.4, ease: "power3.out", scrollTrigger: enter });
+          gsap.from(pl.querySelector(".pl-label"), { opacity: 0, duration: 0.8, delay: 0.35, ease: "power2.out", scrollTrigger: enter });
         });
 
-        gsap.utils.toArray<HTMLElement>(".art-p").forEach((el) => {
-          gsap.from(el, { opacity: 0, y: 20, duration: 1, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 88%" } });
+        gsap.utils.toArray<HTMLElement>("#about .art-p").forEach((el) => {
+          gsap.from(el, { opacity: 0, duration: 1, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 88%" } });
         });
       });
 
-      // Desktop: every word, plate and paragraph drifts up at its own speed.
-      // Plates travel less and smooth more (PLATE_TRAVEL, PLATE_SCRUB). From
-      // 1024px only: under it the wall is one column, where drift would overlap.
+      // Desktop: the plates drift up together, one speed for both columns. The drift
+      // starts once the section's top reaches the top of the screen, when the caption
+      // row has faded, so Pl. 01 and Pl. 02 never close on it.
       mm.add(WALL_MOTION, () => {
-        gsap.utils.toArray<HTMLElement>("[data-speed]").forEach((el) => {
-          const plate = el.classList.contains("pl");
-          const speed = parseFloat(el.dataset.speed ?? "1") * (plate ? PLATE_TRAVEL : 1);
-          gsap.to(el, {
-            y: () => -window.innerHeight * drift * speed,
-            ease: "none",
-            scrollTrigger: { trigger: byId("about"), start: "top bottom", end: "bottom top", scrub: plate ? PLATE_SCRUB : 0.8, invalidateOnRefresh: true },
-          });
+        gsap.to("#about [data-drift]", {
+          y: () => -window.innerHeight * drift * PLATE_TRAVEL,
+          ease: "none",
+          scrollTrigger: { trigger: byId("about"), start: "top top", end: "bottom top", scrub: PLATE_SCRUB, invalidateOnRefresh: true },
         });
       });
       return () => mm.revert();

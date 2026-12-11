@@ -399,73 +399,110 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
     width: calc(7 * var(--col) + 144px);
   }
 }
-/* 1024px and up: the plates alternate left and right. --tN is plate N's top:
-   about half a plate after the previous one starts, and never before the plate
-   above it on the same side and its caption (--cN) have ended. Everything is
-   computed from the plates' real sizes (5.5 and 4 columns, never taller than
-   70vh), so the wall holds at any window size. The values contain cqw, so they
-   resolve in the wall's children, against the wall's width. */
+/* 1024px and up: two columns in one grid cell, so the section is as tall as the
+   longer one. Outer edges sit on the page padding (the wall is inside mx-pad),
+   inner edges on column lines: a landscape plate spans 5 columns and a portrait
+   one 4, and where that would be taller than 70vh it drops a column (a value
+   that fails the cap becomes 0 in --snap*, so max() picks the widest that fits).
+   Inside a column each plate starts --g after the caption above it. The values
+   contain cqw, so they resolve in the wall's children, against its width. */
 @media (min-width: 1024px) {
   .wall {
+    display: grid;
+    padding-bottom: 44px;
     --colw: calc((100cqw - 264px) / 12);
-    --wL: min(calc(5.5 * var(--colw) + 108px), calc(70vh * 4 / 3));
-    --hL: calc(var(--wL) * 3 / 4);
-    --wP: min(calc(4 * var(--colw) + 72px), calc(70vh * 3 / 4));
-    --hP: calc(var(--wP) * 4 / 3);
-    /* Each plate's caption and a little air below it (measured: 39 to 96px). Pl. 03's
-       long caption takes a third line on plates narrower than about 520px. */
-    --c1: 85px;
-    --c2: 66px;
-    --c3: clamp(85px, calc(85px + (520px - var(--wP)) * 1000), 102px);
-    --c4: 85px;
-    --c5: 65px;
-    --c6: 84px;
-    /* The three statement words share one size: the usual clamp, or the largest that
-       keeps 40px of air beside each word, whichever is smaller. Widths as multiples of
-       the font size, rounded up: "A fresh" 2.713, "home," 2.285, "considered." 3.655.
-       "home," and "considered." sit centred between the portrait columns; "A fresh"
-       sits 64px right of Pl. 01 and keeps 40px from the wall's right edge. In practice
-       "considered." sets the size. */
-    --fw: min(
-      clamp(64px, 9.2vw, 152px),
-      calc((100cqw - var(--wL) - 64px - 40px) / 2.72),
-      calc((100cqw - 2 * var(--wP) - 80px) / 2.29),
-      calc((100cqw - 2 * var(--wP) - 80px) / 3.66)
+    --c2: calc(2 * var(--colw) + 24px);
+    --c3: calc(3 * var(--colw) + 48px);
+    --c4: calc(4 * var(--colw) + 72px);
+    --c5: calc(5 * var(--colw) + 96px);
+    --capL: calc(70vh * 4 / 3);
+    --capP: calc(70vh * 3 / 4);
+    --wL: max(
+      max(0px, min(var(--c5), calc(var(--c5) + (var(--capL) - var(--c5)) * 100000))),
+      max(0px, min(var(--c4), calc(var(--c4) + (var(--capL) - var(--c4)) * 100000))),
+      var(--c3)
     );
-    --t1: calc(6.75vh + 32px);
-    --t2: calc(var(--t1) + 0.5 * var(--hL));
-    --t3: max(calc(var(--t2) + 0.3 * var(--hP)), calc(var(--t1) + var(--hL) + var(--c1)));
-    --t4: max(calc(var(--t3) + 0.3 * var(--hP)), calc(var(--t2) + var(--hP) + var(--c2)));
-    --t5: max(calc(var(--t4) + 0.3 * var(--hP)), calc(var(--t3) + var(--hP) + var(--c3)));
-    --t6: max(calc(var(--t5) + 0.3 * var(--hL)), calc(var(--t4) + var(--hP) + var(--c4)));
-    --t7: max(calc(var(--t6) + 0.3 * var(--hP)), calc(var(--t5) + var(--hL) + var(--c5)));
+    --wP: max(
+      max(0px, min(var(--c4), calc(var(--c4) + (var(--capP) - var(--c4)) * 100000))),
+      max(0px, min(var(--c3), calc(var(--c3) + (var(--capP) - var(--c3)) * 100000))),
+      var(--c2)
+    );
+    --hL: calc(var(--wL) * 3 / 4);
+    --hP: calc(var(--wP) * 4 / 3);
+    /* Space under a caption, before the next plate in the same column. */
+    --g: clamp(72px, 9vh, 120px);
+    /* The first plates start 40px under the caption row (6.75vh down, 18px tall). */
+    --t1: calc(6.75vh + 58px);
+    /* Pl. 01's caption: two 18px rows, 3px between, 10px above and below, 1px rule. */
+    --cap1: 60px;
+    /* The gap between the portrait columns, and the statement's size: its widest
+       line, "considered.", is 3.655 times the size (3.66 rounds up) and keeps 40px
+       of air each side. All three lines share it. */
+    --gap: calc(100cqw - 2 * var(--wP));
+    --fw: min(clamp(64px, 9.2vw, 152px), calc((var(--gap) - 80px) / 3.66));
+    /* The statement block's height: three lines at 0.95, 32px, a four-line paragraph. */
+    --stH: calc(3 * 0.95 * var(--fw) + 32px + 4 * 24px);
+    /* The right column starts when Pl. 01 is 55% past, or later if the statement
+       needs the room to sit centred on Pl. 02 and Pl. 03 with 40px under Pl. 01's
+       caption: then Pl. 02 starts --off after Pl. 01. */
+    --off: max(
+      calc(0.55 * var(--hL)),
+      calc(var(--stH) + 80px + 0.16 * var(--fw) - var(--g) - var(--hP) + var(--hL) + var(--cap1))
+    );
   }
-  .wall-h {
-    height: max(calc(var(--t7) + var(--hP) + 44px), calc(var(--t6) + var(--hP) + var(--c6)));
+  .wall-col {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--g);
+    padding-top: var(--t1);
   }
-  .pl[data-shape="landscape"] {
+  .wall-left {
+    align-items: flex-start;
+  }
+  .wall-right {
+    align-items: flex-end;
+    padding-top: calc(var(--t1) + var(--off));
+  }
+  .wall [data-shape="landscape"] {
     width: var(--wL);
   }
-  .pl[data-shape="portrait"] {
+  .wall [data-shape="portrait"] {
     width: var(--wP);
   }
-  .wall [data-place="p1"] { top: var(--t1); left: 0; }
-  .wall [data-place="p2"] { top: var(--t2); right: 0; }
-  .wall [data-place="p3"] { top: var(--t3); left: 0; }
-  .wall [data-place="p4"] { top: var(--t4); right: 0; }
-  .wall [data-place="p5"] { top: var(--t5); left: 0; }
-  .wall [data-place="p6"] { top: var(--t6); right: 0; }
-  .wall [data-place="p7"] { top: var(--t7); left: 0; }
-  /* "A fresh" to the right of Pl. 01, above Pl. 02. */
-  .wall [data-place^="w-"] { font-size: var(--fw); }
-  .wall [data-place="w-fresh"] { top: calc(var(--t1) + 24px); left: calc(var(--wL) + 64px); }
-  /* "home," and "considered." between the portrait columns, beside Pl. 03 and Pl. 04,
-     the first paragraph directly under "considered.". */
-  .wall [data-place="w-home"] { top: calc(var(--t3) + 0.25 * var(--hP)); left: 0; right: 0; text-align: center; }
-  .wall [data-place="w-considered"] { top: calc(var(--t4) + 24px); left: 0; right: 0; text-align: center; }
-  .wall [data-place="t-studio"] { top: calc(var(--t4) + 48px + 0.9 * var(--fw)); left: calc(50% - 165px); }
-  /* The closing paragraph to the right of Pl. 07. */
-  .wall [data-place="t-principal"] { top: calc(var(--t7) + 0.25 * var(--hP)); left: calc(50% - 165px); }
+  /* The statement, hung off Pl. 03 (its top is Pl. 03's top). Its box spans equal
+     distances above and below the middle of Pl. 02 and Pl. 03 together, starting
+     40px under Pl. 01's caption; the content is centred in it, or starts at its
+     top when it is taller (safe). Centred between the portrait columns. */
+  .wall-statement {
+    --mid: calc((var(--off) - var(--hL) - var(--cap1) - var(--g) + var(--hP)) / 2);
+    position: absolute;
+    /* 40px, plus the 0.08em the glyphs rise above a 0.95 line box. */
+    --clear: calc(40px + 0.08 * var(--fw));
+    top: calc(var(--clear) - var(--g));
+    height: max(0px, calc(2 * (var(--mid) - var(--clear) + var(--g))));
+    left: calc(50cqw - var(--bw) / 2);
+    width: var(--bw);
+    --bw: max(calc(3.66 * var(--fw)), min(36ch, calc(var(--gap) - 80px)));
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    justify-content: safe center;
+    font-size: 15px; /* so 36ch is the paragraph's */
+  }
+  .wall-words {
+    font-size: var(--fw);
+    line-height: 0.95;
+  }
+  /* The closing paragraph beside Pl. 07, centred between the portrait columns. */
+  .wall-closing {
+    --tw: min(330px, calc(var(--gap) - 80px));
+    position: absolute;
+    top: calc(0.25 * var(--hP));
+    left: calc(50cqw - var(--tw) / 2);
+    width: var(--tw);
+    max-width: none;
+  }
 }
 /* Plate labels: on the narrowest plates everything stacks in one column. */
 .pl {
