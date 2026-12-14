@@ -94,6 +94,9 @@ export const serviceArea = {
   region: "North County San Diego",
 };
 
+/** As worded in the About facts and on the studio wall. */
+const serving = `${serviceArea.cities.join(", ")} and North County`;
+
 export const founder = {
   name: "Karen Onofrey",
   initials: "KO",
@@ -150,11 +153,10 @@ export const hero = {
 };
 
 // ───────── studio wall (exhibition layout)
-// Desktop (1024px and up): rows of two plates, in pairs from this order, one
-// against each side of the page; a last plate alone goes right. The right plate is
-// always a third of the row's taller plate lower. The statement ("A fresh / home, /
-// considered." and the first paragraph) is one block in the first row, centred on
-// Pl. 02; the closing paragraph is centred on Pl. 07, to its left.
+// Desktop (1024px and up): three fixed columns. Plates alternate sides in this order,
+// Pl. 01 left; the statement ("A fresh / home, / considered." and the first paragraph)
+// is in the middle beside Pl. 01, the closing paragraph beside Pl. 07, and the plates'
+// `aside` lines between them.
 // All of it is in app/globals.css (.wall) and components/StudioWall.tsx.
 // Item order = the single column under 1024px (unchanged); `right` items align
 // right there.
@@ -173,6 +175,9 @@ type WallPlate = {
   src: string;
   ratio: string;
   right?: boolean;
+  /** Desktop only: a quiet line in the middle column beside this plate and the one
+   *  before it. Repeats copy from elsewhere on the page, so it is aria-hidden. */
+  aside?: string;
   /** "top": the photo's top edge stays in the frame as it drifts (for a ceiling
    *  that is the point of the photo). Default drift can hide up to 16% of the top. */
   focus?: "top";
@@ -188,9 +193,6 @@ export type WallItem = WallWord | WallPlate | WallText;
 export const studio = {
   srHeading: "A fresh home, considered.",
   caption: ["(01) The studio", "Index of rooms · 01–07"],
-  /** How far the plates drift up across the section, as a fraction of the viewport
-   *  height. Plates and the text beside them drift together, at one speed. */
-  drift: 0.24,
   items: [
     // The three words and the first paragraph form the statement block on desktop.
     { kind: "word", text: "A fresh" },
@@ -222,6 +224,7 @@ export const studio = {
       kind: "plate", no: "Pl. 04", title: "Two-Story Living Room", city: "Carmel Valley",
       alt: "Two-story living room in Carmel Valley with tall windows, a linen sectional and wood armchairs",
       src: img("two-story-living-room"), ratio: "3/4", right: true,
+      aside: "kitchens, baths and whole homes",
       caption: "Linen sectional",
     },
     { kind: "word", text: "considered.", italic: true },
@@ -236,6 +239,7 @@ export const studio = {
       alt: "Guest bathroom in Solana Beach with a star-stenciled ceiling, a walk-in shower in vertical white tile, an oak vanity and black fixtures",
       src: img("stenciled-ceiling-guest-bath"), ratio: "3/4", right: true,
       focus: "top", // the stenciled ceiling is the point of the photo
+      aside: serving,
     },
     {
       kind: "plate", no: "Pl. 07", title: "Bay Window Dining",
@@ -246,7 +250,7 @@ export const studio = {
       kind: "text",
       text: "As the principal designer, I carry every project from the first walkthrough to installation day, so the finished room looks the way it did on paper.",
       link: { href: "#work", label: "View selected work" },
-      place: "closing", // beside Pl. 07, to its left
+      place: "closing", // beside Pl. 07
     },
   ] satisfies WallItem[] as WallItem[],
 };
@@ -471,7 +475,7 @@ export const about = {
   facts: [
     { label: "Studio", value: site.location },
     { label: "Work", value: "Kitchens, baths and whole homes" },
-    { label: "Serving", value: `${serviceArea.cities.join(", ")} and North County` },
+    { label: "Serving", value: serving },
     { label: "Founded", value: "[PLACEHOLDER: year founded]" },
   ],
   /**

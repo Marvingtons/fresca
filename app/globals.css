@@ -399,101 +399,100 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
     width: calc(7 * var(--col) + 144px);
   }
 }
-/* 1024px and up: rows of two plates, one against each side of the page. The right
-   plate always sits lower, by a third of the row's taller plate (--step): in odd
-   rows its top is that far under the left plate's top, in even rows its bottom is
-   that far under the left plate's bottom. --g separates the lowest caption of a
-   row from the highest plate of the next.
-   A landscape plate spans 5 columns, never taller than 70vh (a value that fails
-   the cap becomes 0 in --wL, so max() picks the widest that fits). A portrait
-   spans up to 4, never taller than 70vh, and never so tall that the section
-   passes --len times 225vh: --fit1 and --fit2 solve the section's height for the
-   portrait's height, with the landscape or the portrait as a row's taller plate.
-   The values contain cqw, so they resolve in the wall's children, against its
-   width. */
+.wall-caption {
+  inset-inline: 0;
+}
+/* 1024px and up: three fixed columns. Left plates start at column 1 and right plates
+   end at column 12; a landscape fills 5 columns, a portrait 4, on its outer edge.
+   Columns 6 and 7 are the middle. Each side is one flow of floats with --g between a
+   caption and the next plate, so neither side waits for the other: the right one
+   starts 40% of Pl. 01's height lower and nothing else shifts it. (Floats rather than
+   two wrappers keep the plates in reading order, 01 to 07, in the document.)
+   The plates' heights follow the wall's width, so on screens that are short for their
+   width the wall is inset a little on both sides: --wall is the width at which the
+   left side (two landscapes and two portraits, 1.514 x width - 64px, plus 225px of
+   captions) makes the section 1.35 times 225vh. Never more than 4vw a side.
+   The values contain cqw, so they resolve in the wall's children, against its width. */
 @media (min-width: 1024px) {
   .wall {
-    --len: 1.35;
-    --t1: calc(6.75vh + 58px); /* the first row starts 40px under the caption row */
+    --t1: calc(6.75vh + 58px); /* the plates start 40px under the caption row */
     --end: 44px;
-    padding-top: var(--t1);
-    padding-bottom: var(--end);
-    --g: clamp(96px, 12vh, 160px);
+    --g: clamp(80px, 10vh, 128px);
+    --wall: calc((1.35 * 225vh - var(--t1) - var(--end) - 3 * var(--g) - 225px + 64px) / 1.514);
+    --inset: clamp(0px, calc((100vw - 2 * var(--pad) - var(--wall)) / 2), 4vw);
+    display: flow-root;
+    padding: var(--t1) var(--inset) var(--end);
     --colw: calc((100cqw - 264px) / 12);
     --c2: calc(2 * var(--colw) + 24px);
-    --c3: calc(3 * var(--colw) + 48px);
     --c4: calc(4 * var(--colw) + 72px);
     --c5: calc(5 * var(--colw) + 96px);
-    --capL: calc(70vh * 4 / 3);
-    --wL: max(
-      max(0px, min(var(--c5), calc(var(--c5) + (var(--capL) - var(--c5)) * 100000))),
-      max(0px, min(var(--c4), calc(var(--c4) + (var(--capL) - var(--c4)) * 100000))),
-      var(--c3)
-    );
-    --hL: calc(var(--wL) * 3 / 4);
-    /* What is left for the plates: four 60px captions, 30px for titles that wrap. */
-    --room: calc(var(--len) * 225vh - var(--t1) - var(--end) - 3 * var(--g) - 270px);
-    --fit1: calc((var(--room) - var(--hL) * 2 / 3) * 3 / 13);
-    --fit2: calc(var(--room) / 5);
-    --wP: max(var(--c2), min(var(--c4), 52.5vh, calc(var(--fit1) * 3 / 4), calc(var(--fit2) * 3 / 4)));
-    --hP: calc(var(--wP) * 4 / 3);
-    /* The text starts on the column line after Pl. 01. The statement's widest line,
-       "considered.", is 3.655 times its size (3.66 rounds up) and keeps 40px of air
-       before Pl. 02. All three lines share the size. */
-    --line-x: calc(var(--wL) + 24px);
-    --text-w: calc(100cqw - var(--line-x) - var(--wP) - 40px);
-    --fw: min(clamp(64px, 9.2vw, 152px), calc(var(--text-w) / 3.66));
+    --hL: calc(var(--c5) * 3 / 4);
+    --hP: calc(var(--c4) * 4 / 3);
   }
-  .wall-row {
+  .wall-caption {
+    inset-inline: var(--inset);
+  }
+  .wall-slot {
     position: relative;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    --left: var(--hL);
-    --right: var(--hP);
-    --step: calc(max(var(--left), var(--right)) / 3);
-    --drop: var(--step); /* from the left plate's top to the right plate's */
+    float: left;
+    clear: left;
+    margin-bottom: var(--g);
   }
-  .wall-row[data-left="portrait"] {
-    --left: var(--hP);
+  .wall-slot[data-side="right"] {
+    float: right;
+    clear: right;
   }
-  .wall-row[data-right="landscape"] {
-    --right: var(--hL);
+  /* The first on the right (Pl. 02), and the last on each side. */
+  .wall-slot[data-n="2"] {
+    margin-top: calc(0.4 * var(--hL));
   }
-  .wall-row[data-align="bottom"] {
-    --drop: calc(var(--left) + var(--step) - var(--right));
-  }
-  .wall-row[data-align="single"] {
-    --drop: 0px;
-  }
-  .wall-row + .wall-row {
-    margin-top: var(--g);
-  }
-  .wall-right {
-    margin-left: auto;
-    margin-top: var(--drop);
+  .wall-slot[data-n="6"],
+  .wall-slot[data-n="7"] {
+    margin-bottom: 0;
   }
   .wall [data-shape="landscape"] {
-    width: var(--wL);
+    width: var(--c5);
   }
   .wall [data-shape="portrait"] {
-    width: var(--wP);
+    width: var(--c4);
   }
-  /* Text beside a row's right plate: a box as tall as that plate and level with it,
-     so its content is centred on the plate. */
-  .wall-text {
+  /* Columns 6 and 7, from the slot of a plate on either side. */
+  .wall-mid {
     position: absolute;
-    top: var(--drop);
-    left: var(--line-x);
-    width: var(--text-w);
-    height: var(--right);
+    top: 0;
+    left: calc(var(--c5) + 24px);
+    width: var(--c2);
+  }
+  .wall-slot[data-side="right"] .wall-mid {
+    left: auto;
+    right: calc(var(--c5) + 24px);
+  }
+  /* "considered." is 3.655 times its size, so the widest line fills the column. The
+     negative margin puts the capital A's top, not the line's, level with Pl. 01. */
+  .wall-words {
+    font-size: calc(var(--c2) / 3.66);
+    line-height: 0.95;
+    margin-top: -0.16em;
+  }
+  /* The quiet lines and the closing are centred in a box over the plates they sit
+     beside: from the right plate's top to the bottom of the left one (Pl. 03 and 04,
+     then 05 and 06), and the whole of Pl. 07. */
+  .wall-aside,
+  .wall-closing {
     display: flex;
     flex-direction: column;
     justify-content: center;
+    height: var(--hP);
   }
-  .wall-words {
-    font-size: var(--fw);
-    line-height: 0.95;
+  .wall-aside {
+    height: calc(0.6 * var(--hL));
+    font-size: 14px; /* the plate titles' 12px, plus 2 */
+    text-wrap: balance;
+    line-height: 1.4;
+    color: rgba(29, 28, 26, 0.6);
+  }
+  [data-n="6"] .wall-aside {
+    height: calc(1.6 * var(--hL) - var(--hP));
   }
 }
 /* Plate labels: on the narrowest plates everything stacks in one column. */

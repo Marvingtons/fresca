@@ -55,15 +55,9 @@ export function FooterMotion() {
   return null;
 }
 
-/** Plates travel a third less than the drift distance, with smoothing. */
-const PLATE_TRAVEL = 2 / 3;
-const PLATE_SCRUB = 1.2;
-/** The wall is laid out (StudioWall.tsx) from 1024px, a single column under it. */
-const WALL_MOTION = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
-
-export function StudioWallMotion({ drift }: { drift: number }) {
-  // Only three things move: each plate's reveal (once), the drift (plates and
-  // the text beside them together, from 1024px), and the statement's lines rising in turn.
+export function StudioWallMotion() {
+  // Two things move, once each: every plate's reveal, and the statement's lines rising
+  // in turn. The wall doesn't drift: moving all of it up only opened a gap under Pl. 07.
   useMotion(
     ({ gsap }) => {
       const mm = gsap.matchMedia();
@@ -100,20 +94,8 @@ export function StudioWallMotion({ drift }: { drift: number }) {
           gsap.from(pl.querySelector(".pl-label"), { opacity: 0, duration: 0.8, delay: 0.35, ease: "power2.out", scrollTrigger: enter });
         });
 
-        gsap.utils.toArray<HTMLElement>("#about .art-p").forEach((el) => {
+        gsap.utils.toArray<HTMLElement>("#about .art-p, #about .wall-aside > span").forEach((el) => {
           gsap.from(el, { opacity: 0, duration: 1, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 88%" } });
-        });
-      });
-
-      // Desktop: plates and the text beside them drift up together, at one speed, so
-      // the rows stay aligned and the text stays centred on its plate. The drift
-      // starts once the section's top reaches the top of the screen, when the caption
-      // row has faded, so Pl. 01 and Pl. 02 never close on it.
-      mm.add(WALL_MOTION, () => {
-        gsap.to("#about [data-drift]", {
-          y: () => -window.innerHeight * drift * PLATE_TRAVEL,
-          ease: "none",
-          scrollTrigger: { trigger: byId("about"), start: "top top", end: "bottom top", scrub: PLATE_SCRUB, invalidateOnRefresh: true },
         });
       });
       return () => mm.revert();

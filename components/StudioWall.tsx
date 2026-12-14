@@ -7,40 +7,45 @@ import { StudioWallMotion } from "./SectionMotion";
 /**
  * (01) The studio.
  *
- * From 1024px: rows of two plates (app/globals.css, .wall-row), taken in pairs
- * from the list, one against each side. The right plate is always a third of the
- * row's taller plate lower: measured from the tops in odd rows and from the
- * bottoms in even ones. A last plate without a partner goes right. The statement
- * sits in the first row and the closing paragraph in the last, both on the column
- * line after Pl. 01 and centred on the plate to their right.
+ * From 1024px: three fixed columns on the 12-column grid (app/globals.css,
+ * .wall-slot). Plates alternate in the list's order: 01, 03, 05, 07 run down the
+ * left side and 02, 04, 06 down the right, each side one flow with the same gap
+ * after every caption. The right side starts 40% of Pl. 01's height lower, once.
+ * The middle columns, 6 and 7, carry the statement (beside Pl. 01), two quiet
+ * lines (studio.asides) and the closing paragraph (beside Pl. 07). Each of those
+ * is placed against the plate whose slot holds it.
  *
- * Under 1024px every wrapper is display: contents and each piece takes its
- * index in studio.items as its flex order, so the single column reads in the
- * list's order, as before.
+ * Under 1024px the slots are display: contents and each piece takes its index in
+ * studio.items as its flex order, so the single column reads in the list's order;
+ * the quiet lines are left out there.
  */
 
 const colsOf = (n: number, w: string) => `calc(${n} * (${w} - 264px) / 12 + ${(n - 1) * 24}px)`;
 
 /**
- * Plate widths for `sizes`, an upper bound of app/globals.css: the 12-column
- * grid's columns are (W - 11 x 24px) / 12, W the viewport less the side padding
- * (--pad: clamp(16px, 2.2vw, 32px), so 32px from 1455px, 2.2vw from 728px).
- * From 1024px a landscape plate spans 5 columns, never taller than 70% of the
- * screen, and a portrait one 2 to 4, as tall as the section's length allows
- * (44.55vh - 97px is --fit2 in globals.css with its smallest gaps, so never less
- * than the plate); from 600px, 10 and 7 columns; under 600px the full width.
+ * Plate widths for `sizes`, matching app/globals.css: the 12-column grid's columns
+ * are (W - 11 x 24px) / 12, W the viewport less the side padding (--pad:
+ * clamp(16px, 2.2vw, 32px), so 32px from 1455px, 2.2vw from 728px). From 1024px a
+ * landscape plate spans 5 columns and a portrait one 4; from 600px, 10 and 7;
+ * under 600px the full width. From 1455px a portrait follows the wall's inset
+ * (--wall in globals.css), which is what picks the 600 file over the 790 at 1920.
+ * Landscapes leave it out: it never changes their file, and Pl. 01's crop factor
+ * (Photo.tsx) scales px and vw but not vh.
  */
-function plateSizes(span: { wide: number; mid: number }, cap: (w: string) => string) {
-  return [
-    `(min-width: 1455px) min(${colsOf(span.wide, "100vw - 64px")}, ${cap("100vw - 64px")})`,
-    `(min-width: 1024px) min(${colsOf(span.wide, "95.6vw")}, ${cap("95.6vw")})`,
-    `(min-width: 728px) ${colsOf(span.mid, "95.6vw")}`,
-    `(min-width: 600px) ${colsOf(span.mid, "100vw - 32px")}`,
+const plateSizes = (wide: number, mid: number, full: string) =>
+  [
+    `(min-width: 1455px) ${colsOf(wide, full)}`,
+    `(min-width: 1024px) ${colsOf(wide, "95.6vw")}`,
+    `(min-width: 728px) ${colsOf(mid, "95.6vw")}`,
+    `(min-width: 600px) ${colsOf(mid, "100vw - 32px")}`,
     "calc(100vw - 32px)",
   ].join(", ");
-}
-const LANDSCAPE = plateSizes({ wide: 5, mid: 10 }, () => "93.33vh");
-const PORTRAIT = plateSizes({ wide: 4, mid: 7 }, (w) => `max(${colsOf(2, w)}, calc(44.55vh - 97px))`);
+const LANDSCAPE = plateSizes(5, 10, "100vw - 64px");
+const PORTRAIT = plateSizes(
+  4,
+  7,
+  "min(100vw - 64px, max(92vw - 64px, (297vh - 3 * clamp(80px, 10vh, 128px) - 263px) / 1.514))",
+);
 
 /** Flex order in the single column under 1024px (the item's index). */
 const order = (i: number) => ({ "--o": i }) as CSSProperties;
@@ -55,17 +60,16 @@ const shape = (p: Plate) => {
   return w > h ? "landscape" : "portrait";
 };
 
-function PlateFigure({ item, i, className }: { item: Plate; i: number; className: string }) {
+function PlateFigure({ item, i }: { item: Plate; i: number }) {
   const [rw, rh] = item.ratio.split("/").map(Number);
   const landscape = shape(item) === "landscape";
   const details = [item.city, item.caption].filter(Boolean).join(" · ");
   return (
     // A plain figure until project pages exist: plates link nowhere.
     <figure
-      data-drift=""
       data-shape={shape(item)}
       style={order(i)}
-      className={`pl ${className} relative z-[2] text-ink ${mobileOrder} ${item.right ? "max-[1023.98px]:self-end" : ""}`}
+      className={`pl relative z-[2] text-ink ${mobileOrder} ${item.right ? "max-[1023.98px]:self-end" : ""}`}
     >
       <div className="pl-frame relative overflow-hidden bg-ground-2" style={{ aspectRatio: item.ratio }}>
         <div data-focus={item.focus} className="pl-img absolute inset-0">
@@ -104,7 +108,7 @@ function Paragraph({ item, i, className = "" }: { item: Text; i: number; classNa
           <br />
           <a
             href={item.link.href}
-            className="mt-[6px] inline-flex min-h-[44px] items-center text-[11px] uppercase tracking-[.2em] text-ink underline underline-offset-[6px] max-md:text-[12px]"
+            className="mt-[6px] inline-flex min-h-[44px] items-center whitespace-nowrap text-[11px] uppercase tracking-[.2em] text-ink underline underline-offset-[6px] max-md:text-[12px]"
           >
             {item.link.label}
           </a>
@@ -117,7 +121,7 @@ function Paragraph({ item, i, className = "" }: { item: Text; i: number; classNa
 /** The three words: one block from 1024px, three separate lines in the single column. */
 function Statement({ words, text }: { words: [Word, number][]; text?: [Text, number] }) {
   return (
-    <div data-statement="" data-drift="" className="wall-text max-[1023.98px]:contents">
+    <div data-statement="" className="wall-mid max-[1023.98px]:contents">
       <p aria-hidden="true" className="wall-words m-0 font-serif font-normal tracking-[-.02em] max-[1023.98px]:contents">
         {words.map(([w, i]) => (
           <span
@@ -131,7 +135,7 @@ function Statement({ words, text }: { words: [Word, number][]; text?: [Text, num
           </span>
         ))}
       </p>
-      {text && <Paragraph item={text[0]} i={text[1]} className="min-[1024px]:mt-8 min-[1024px]:max-w-[36ch]" />}
+      {text && <Paragraph item={text[0]} i={text[1]} className="min-[1024px]:mt-6" />}
     </div>
   );
 }
@@ -142,15 +146,7 @@ export default function StudioWall() {
   const words = indexed.filter((x): x is [Word, number] => x[0].kind === "word");
   const text = (place: Text["place"]) =>
     indexed.find((x): x is [Text, number] => x[0].kind === "text" && x[0].place === place);
-  const statementText = text("statement");
   const closing = text("closing");
-
-  // Pairs in the list's order: [left, right]; a last plate alone is a right one.
-  const rows: { left?: [Plate, number]; right: [Plate, number] }[] = [];
-  for (let i = 0; i < plates.length; i += 2) {
-    const next = plates[i + 1];
-    rows.push(next ? { left: plates[i], right: next } : { right: plates[i] });
-  }
 
   return (
     <section
@@ -162,29 +158,28 @@ export default function StudioWall() {
           (they space the mobile column). */}
       <p className="sr-only mx-0 my-5">{studio.srHeading}</p>
       {/* 6.75vh: where it sat when the wall was 225vh tall (3% down). */}
-      <div className="wall-caption cap absolute inset-x-0 top-[6.75vh] flex justify-between text-muted max-[1023.98px]:relative max-[1023.98px]:top-auto max-[1023.98px]:-order-1">
+      <div className="wall-caption cap absolute top-[6.75vh] flex justify-between text-muted max-[1023.98px]:relative max-[1023.98px]:top-auto max-[1023.98px]:-order-1">
         <h2 className="whitespace-nowrap">{studio.caption[0]}</h2>
         <span className="text-right">{studio.caption[1]}</span>
       </div>
-      {rows.map(({ left, right }, r) => (
-        <div
-          key={right[1]}
-          data-align={!left ? "single" : r % 2 ? "bottom" : "top"}
-          data-left={left && shape(left[0])}
-          data-right={shape(right[0])}
-          className="wall-row max-[1023.98px]:contents"
-        >
-          {left && <PlateFigure item={left[0]} i={left[1]} className="wall-left" />}
-          {r === 0 && <Statement words={words} text={statementText} />}
-          {r === rows.length - 1 && closing && (
-            <div data-drift="" className="wall-text max-[1023.98px]:contents">
+      {plates.map(([item, i], n) => (
+        <div key={i} data-side={n % 2 ? "right" : "left"} data-n={n + 1} className="wall-slot max-[1023.98px]:contents">
+          <PlateFigure item={item} i={i} />
+          {n === 0 && <Statement words={words} text={text("statement")} />}
+          {/* An echo of copy that is read elsewhere on the page. */}
+          {item.aside && (
+            <p aria-hidden="true" className="wall-mid wall-aside m-0 font-serif italic max-[1023.98px]:hidden">
+              <span>{item.aside}</span>
+            </p>
+          )}
+          {n === plates.length - 1 && closing && (
+            <div className="wall-mid wall-closing max-[1023.98px]:contents">
               <Paragraph item={closing[0]} i={closing[1]} />
             </div>
           )}
-          <PlateFigure item={right[0]} i={right[1]} className="wall-right" />
         </div>
       ))}
-      <StudioWallMotion drift={studio.drift} />
+      <StudioWallMotion />
     </section>
   );
 }
