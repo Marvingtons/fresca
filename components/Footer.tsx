@@ -46,10 +46,8 @@ export default function Footer() {
             </a>
           ))}
           <a href={site.instagram.href} className={link} aria-label={`Fresca on Instagram, ${site.instagram.handle}`}>
-            <span>
-              <InstagramIcon />
-              {site.instagram.handle}
-            </span>
+            <InstagramIcon />
+            {site.instagram.handle}
           </a>
           <Link href={privacy.link.href} className={link}>
             {privacy.link.label}

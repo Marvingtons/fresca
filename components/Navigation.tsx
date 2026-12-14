@@ -274,10 +274,13 @@ export default function Navigation() {
                       <a
                         href={row.href}
                         aria-label={"name" in row ? row.name : undefined}
-                        className="underline decoration-[rgba(42,37,33,.35)] decoration-1 underline-offset-[3px] transition-[text-decoration-color] duration-200 hover:decoration-current"
+                        className={`underline decoration-[rgba(42,37,33,.35)] decoration-1 underline-offset-[3px] transition-[text-decoration-color] duration-200 hover:decoration-current ${
+                          "icon" in row ? "inline-flex items-center leading-none" : ""
+                        }`}
                       >
                         {"icon" in row && <InstagramIcon />}
-                        {row.value}
+                        {/* self-baseline: the row lines up on the text, not on the icon. */}
+                        <span className="self-baseline">{row.value}</span>
                       </a>
                     ) : (
                       row.value
