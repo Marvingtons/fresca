@@ -53,7 +53,8 @@ function contentSecurityPolicy() {
   const media = new URL(process.env.NEXT_PUBLIC_MEDIA_BASE).origin;
   return [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
+    // next dev evaluates its modules with eval(); production never gets this.
+    `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: ${media}`,
     `media-src 'self' ${media}`,
