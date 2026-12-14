@@ -419,6 +419,22 @@ Local Safari and WebKit testing needs the proxy in docs/DEPLOY.md section 12.
 
 Steps 03 Furniture and 04 Lighting were then lengthened from 1.5 to 2 screens each (pin 8.5 to 9.5 screens): with no scrub trail, a brisk flick of about 1,200 px/s played either sequence in about a second. Re-measured: Chrome at 2x, 0 dropped frames; Safari, worst 19 ms, none over 20 ms.
 
+### Step 04's shake, and the hand-offs (14 December 2026)
+
+Every frame of step 04 was captured at 1920x1080, 2x, 12px of scroll apart, and compared with the one before. No frames were being dropped (Chrome: worst 16.8 ms before and after); the shake was in the pixels. A light coming on should only ever brighten a pixel, so pixels that brighten and then darken (or the reverse) between three frames are the shimmer.
+
+| Step 04 | Before | After |
+|---|---|---|
+| Pixels changing with the scroll held still, 7 positions | 0 (once, 620,000 as a pool re-rastered late) | 0 (27 pixels by 1 level at one position) |
+| Reversing pixels while the three lights come on | 253,305 | 0 |
+| What moves while they do | the pools (scaled 0.15 to 1) | nothing: opacity only |
+
+Cause: scaling a soft gradient sends each of its 8-bit contours outward every frame, under plan lines that do not move. Each pool is now two fixed-size gradients, shown by opacity. Furniture, markers, lamps, the caption and the tray's surfaces also gained and lost a compositor layer mid-step (by overlap, or from GSAP's 3D transforms while a tween runs); they now have one for the whole pin. The one change left inside the stage is the lamps photo's circle, whose rounded clip is created as it opens. The carpet tile's live SVG noise filter is now an image (scripts/make-approach-carpet.mjs).
+
+The stage is never at rest for more than 0.3 of the timeline's seconds (before: 4.1 in 01, 3.2 in 02, 1.3 in 03, 5.3 in 05): each step's sequence now ends where the step does.
+
+Frame times over the pin both ways: Chrome at 2x, worst 16.8 ms, 1 frame dropped (the same before). Playwright WebKit at 2x, worst 19 to 22 ms in four control runs; spikes near 190 ms appeared in some runs of both the old build and the new one, as the tray comes back into view, and were not traced to one layer. Safari itself was not measured: safaridriver could not open a session.
+
 ## (01) studio wall, rebalanced (10 December 2026)
 
 From 1024px plates span 5.5 columns (landscape) and 4 (portrait), never taller than 70% of the screen; 600 to 1023px and under 600px are unchanged. They alternate left and right, each top computed in CSS from the plates above it (app/globals.css, `.wall`). New ladder: landscape 480 / 640 / 840 / 1130, portrait 480 / 600 / 790 (the 480 and 600 files are byte-identical to before); `sizes` is the column width capped at 70vh's width, so no larger file is fetched. Same quality settings.

@@ -21,8 +21,12 @@ import { CIRCLE_FROM, LIGHTS, PIECES, VIEW, feet } from "./approachPlan";
  * crossfaded.
  */
 
-/** The mock's step lengths, in its seconds. */
-const D = [8, 8.5, 11.5, 11.5, 12];
+/**
+ * Each step's length in those seconds: where its last move ends, so the stage
+ * is never at rest while the page scrolls. 03 ends 0.6s before its last marker
+ * has settled, so the night of 04 falls over it.
+ */
+const D = [4, 6.4, 9.6, 10, 5.9];
 /** Pinned, in screens of scroll: the headline alone, then each step. */
 const BEAT0 = 1;
 /**
@@ -43,7 +47,7 @@ const TOTAL = BEAT0 + STEPS.reduce((a, b) => a + b, 0);
  * dropping 260 to 370 frames through the pin; locked, it dropped none.
  */
 /** Stacked: where each step's sequence ends, in mock seconds, played in about 5 seconds. */
-const ENDS = [4, 6.8, 10.4, 10, 6.8];
+const ENDS = [4, 6.4, 10.2, 10, 6.8];
 const STACKED_SECONDS = 5;
 
 const PINNED = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
@@ -68,7 +72,7 @@ function bezier(x1: number, y1: number, x2: number, y2: number) {
 const E = bezier(0.22, 0.61, 0.36, 1);
 /** Wipes: tiles unrolling, the lamps photo, the comparison. */
 const X = bezier(0.7, 0, 0.2, 1);
-/** The furniture settling, the glows growing. */
+/** The furniture settling. */
 const S = bezier(0.16, 1, 0.3, 1);
 
 type Ease = (x: number) => number;
@@ -125,6 +129,9 @@ function concept(c: Clock, root: ParentNode) {
   ft(c, $(root, ".q-label"), { opacity: 0 }, { opacity: 1 }, 3, 1, E);
 }
 
+/** The dashed outlines' opacity before their pieces land (app/globals.css, .apl-ghost). */
+const GHOST = 0.38;
+
 // ───────── 02 Layout: walls under the pen, thin lines, dimensions, ghosts.
 function layout(c: Clock, plan: HTMLElement, w: Writes): Sync {
   const wall = $<SVGPathElement>(plan, ".apl-ink .apl-wall")!;
@@ -143,14 +150,15 @@ function layout(c: Clock, plan: HTMLElement, w: Writes): Sync {
 
   const draw = { p: 0 };
   const count = { k: 0 };
-  ft(c, draw, { p: 0 }, { p: 1 }, 0.6, 3.2, "power3.inOut");
-  ft(c, $(plan, ".apl-cross"), { opacity: 0 }, { opacity: 1 }, 0.6, 0.5, E);
-  ft(c, $(plan, ".apl-cross"), { opacity: 1 }, { opacity: 0 }, 3.8, 0.5, E);
-  ft(c, $(plan, ".apl-ink .apl-thin"), { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 3.4, 1.6, E);
-  ft(c, $$(plan, ".apl-dim"), { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 4.4, 1.3, E);
-  ft(c, $$(plan, ".apl-dt"), { opacity: 0 }, { opacity: 1 }, 4.9, 0.8, E);
-  ft(c, count, { k: 0 }, { k: 1 }, 4.6, 1.6, "power3.out");
-  ft(c, $(plan, ".apl-ghosts"), { opacity: 0 }, { opacity: 0.38 }, 5.6, 1.2, E);
+  // The pen's point is there from 0.2, while the tray's last label is still fading.
+  ft(c, $(plan, ".apl-cross"), { opacity: 0 }, { opacity: 1 }, 0.2, 0.5, E);
+  ft(c, draw, { p: 0 }, { p: 1 }, 0.4, 3.2, "power3.inOut");
+  ft(c, $(plan, ".apl-cross"), { opacity: 1 }, { opacity: 0 }, 3.6, 0.5, E);
+  ft(c, $(plan, ".apl-ink .apl-thin"), { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 3.2, 1.6, E);
+  ft(c, $$(plan, ".apl-dim"), { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 4.2, 1.3, E);
+  ft(c, $$(plan, ".apl-dt"), { opacity: 0 }, { opacity: 1 }, 4.7, 0.8, E);
+  ft(c, count, { k: 0 }, { k: 1 }, 4.4, 1.6, "power3.out");
+  ft(c, $$(plan, ".apl-ghost"), { opacity: 0 }, { opacity: GHOST }, 5.2, 1.2, E);
 
   const dts = $$(plan, ".apl-dt").map((el) => ({ el, to: Number(el.dataset.in), shown: el.textContent }));
   let lastP = -1;
@@ -190,11 +198,12 @@ function layout(c: Clock, plan: HTMLElement, w: Writes): Sync {
   };
 }
 
-// ───────── 03 Furniture: each piece set down, gold, then ink. Returns each row's moment.
+// ───────── 03 Furniture: each piece set down into its ghost, gold, then ink. Returns each row's moment.
 function furniture(c: Clock, plan: HTMLElement) {
   const moments: number[] = [];
+  const ghosts = $$<SVGGElement>(plan, ".apl-ghost");
   $$(plan, ".apl-f").forEach((f, i) => {
-    const a = 1.2 + i * 1.35;
+    const a = 0.1 + i * 1.4;
     ft(c, f, { opacity: 0 }, { opacity: 1 }, a, 0.6, E);
     ft(c, f, { scale: 1.14, y: -12 }, { scale: 1, y: 0 }, a, 1.3, S);
     const gold = $(f, ".apl-pc-gold");
@@ -204,28 +213,38 @@ function furniture(c: Clock, plan: HTMLElement) {
     ft(c, deep, { opacity: 0 }, { opacity: 1 }, a, 0.01, "none");
     ft(c, deep, { opacity: 1 }, { opacity: 0 }, a + 1, 1.3, E);
     ft(c, $(f, ".apl-shallow"), { opacity: 0 }, { opacity: 1 }, a + 1, 1.3, E);
-    ft(c, $$(plan, ".apl-mk")[i], { opacity: 0 }, { opacity: 1 }, a + 0.5, 0.6, E);
+    ft(c, $$(plan, ".apl-mk")[i], { opacity: 0 }, { opacity: 1 }, a + 0.5, 2.6, E);
+    // The ghost becomes the piece: its dashes close to a solid line as the piece lands in
+    // it, then the piece's own ink line, in the same place, takes over.
+    ft(c, ghosts[i], { strokeDasharray: "5 5" }, { strokeDasharray: "10 0" }, a, 1.3, E);
+    ft(c, ghosts[i], { opacity: GHOST }, { opacity: 1 }, a, 1.3, E);
+    ft(c, ghosts[i], { opacity: 1 }, { opacity: 0 }, a + 1.5, 1.4, E);
     moments.push(c.at(a));
   });
-  ft(c, $(plan, ".apl-ghosts"), { opacity: 0.38 }, { opacity: 0 }, 9.2, 1.2, E);
   return moments;
 }
 
+/** The night panel's fade; the first light comes on 0.4s after it. */
+const NIGHT = 1.2;
+/** When the lamps photo starts to open. */
+const PHOTO = 6.6;
+
 // ───────── 04 Lighting: night, three fixtures, then the photo opens from the left bedside lamp.
 function lighting(c: Clock, plan: HTMLElement, w: Writes) {
-  const lit = 0.9;
-  ft(c, $(plan, ".apl-night"), { opacity: 0 }, { opacity: 1 }, lit, 1.8, E);
-  ft(c, [$(plan, ".apl-ink")!, ...$$(plan, ".apl-day")], { opacity: 1 }, { opacity: 0 }, lit, 1.8, E);
-  ft(c, [$(plan, ".apl-bone")!, ...$$(plan, ".apl-pc-bone")], { opacity: 0 }, { opacity: 1 }, lit, 1.8, E);
-  ft(c, [$(plan, ".apl-dims")!, $(plan, ".apl-dts")!], { opacity: 1 }, { opacity: 0 }, lit, 0.8, E);
-  ft(c, $(plan, ".apl-mks"), { opacity: 1 }, { opacity: 0 }, lit, 0.6, E);
+  ft(c, $(plan, ".apl-night"), { opacity: 0 }, { opacity: 1 }, 0, NIGHT, E);
+  ft(c, [$(plan, ".apl-ink")!, ...$$(plan, ".apl-day")], { opacity: 1 }, { opacity: 0 }, 0, NIGHT, E);
+  // The plan in bone is still rising when the panel is dark, until the first light.
+  ft(c, [$(plan, ".apl-bone")!, ...$$(plan, ".apl-pc-bone")], { opacity: 0 }, { opacity: 1 }, 0.2, 1.8, E);
+  ft(c, [$(plan, ".apl-dims")!, $(plan, ".apl-dts")!], { opacity: 1 }, { opacity: 0 }, 0, 0.8, E);
+  ft(c, $(plan, ".apl-mks"), { opacity: 1 }, { opacity: 0 }, 0.3, 0.8, E);
 
   const moments: number[] = [];
   LIGHTS.forEach((_, i) => {
-    const a = 2.6 + i * 1.7;
-    const glows = $$(plan, `.apl-glow[data-light="${i}"]`);
-    ft(c, glows, { opacity: 0 }, { opacity: 1 }, a, 1.6, E);
-    ft(c, glows, { scale: 0.15 }, { scale: 1 }, a, 2.4, S);
+    const a = NIGHT + 0.4 + i * 1.7;
+    // Opacity only. Scaling a soft gradient sends its contours crawling across the plan:
+    // at 2x that was the shake in this step (docs/PERF.md).
+    ft(c, $$(plan, `.apl-glow[data-light="${i}"]:not(.apl-glow-hot)`), { opacity: 0 }, { opacity: 1 }, a, 1.6, E);
+    ft(c, $$(plan, `.apl-glow-hot[data-light="${i}"]`), { opacity: 0 }, { opacity: 1 }, a + 0.6, 1.8, E);
     ft(c, $$(plan, `.apl-lamp[data-light="${i}"]`), { opacity: 0 }, { opacity: 1 }, a, 0.5, E);
     moments.push(c.at(a));
   });
@@ -235,12 +254,12 @@ function lighting(c: Clock, plan: HTMLElement, w: Writes) {
   const circ = $(photo, ".apl-photo-circ")!;
   const counter = $(photo, ".apl-photo-counter")!;
   const open = { s: CIRCLE_FROM };
-  ft(c, circ, { opacity: 0 }, { opacity: 1 }, 7.6, 0.15, "none");
-  ft(c, open, { s: CIRCLE_FROM }, { s: 1 }, 7.6, 2, X);
-  ft(c, $(photo, ".apl-photo-in"), { scale: 1.1 }, { scale: 1 }, 7.6, 3.4, E);
+  ft(c, circ, { opacity: 0 }, { opacity: 1 }, PHOTO, 0.15, "none");
+  ft(c, open, { s: CIRCLE_FROM }, { s: 1 }, PHOTO, 2, X);
+  ft(c, $(photo, ".apl-photo-in"), { scale: 1.1 }, { scale: 1 }, PHOTO, 3.4, E);
   // The plan goes fully out under the photo.
-  ft(c, $(plan, ".apl-body"), { opacity: 1 }, { opacity: 0 }, 7.6, 1.6, E);
-  ft(c, $(photo, ".apl-cap"), { opacity: 0 }, { opacity: 0.8 }, 8.8, 0.9, E);
+  ft(c, $(plan, ".apl-body"), { opacity: 1 }, { opacity: 0 }, PHOTO, 1.6, E);
+  ft(c, $(photo, ".apl-cap"), { opacity: 0 }, { opacity: 0.8 }, PHOTO + 1.2, 0.9, E);
   let last = -1;
   const sync = () => {
     if (open.s === last) return;
@@ -251,7 +270,7 @@ function lighting(c: Clock, plan: HTMLElement, w: Writes) {
   return { moments, sync };
 }
 
-// ───────── 05 The room: the comparison rises, then the after photo wipes across.
+// ───────── 05 The room: the comparison arrives, then the after photo wipes across.
 
 /** The comparison as a slider: scrubbed or timed (`auto`) until a person moves it. */
 function makeCompare(fig: HTMLElement, w: Writes, enabled: () => boolean) {
@@ -346,14 +365,73 @@ function room(c: Clock, fig: HTMLElement, cmp: ReturnType<typeof makeCompare>): 
   ft(c, $(fig, ".cmp-rise-in"), { y: 0, yPercent: -100 }, { y: 0, yPercent: 0 }, 0.2, 1.6, X);
   ft(c, $$(fig, ".cmp-img"), { scale: 1.1 }, { scale: 1 }, 0.2, 3.2, E);
   ft(c, $(fig, ".cmp-cap"), { opacity: 0 }, { opacity: 1 }, 1.4, 0.9, E);
-  const wipe = { p: 0 };
-  ft(c, wipe, { p: 0 }, { p: 100 }, 3.4, 3.4, X);
+  return wipe(c, 3.4, cmp);
+}
+
+function wipe(c: Clock, u: number, cmp: ReturnType<typeof makeCompare>): Sync {
+  const v = { p: 0 };
+  ft(c, v, { p: 0 }, { p: 100 }, u, 3.4, X);
   let last = -1;
   return () => {
-    if (wipe.p === last) return;
-    last = wipe.p;
-    cmp.setAuto(wipe.p);
+    if (v.p === last) return;
+    last = v.p;
+    cmp.setAuto(v.p);
   };
+}
+
+/**
+ * Pinned, 04 into 05. The before photo dissolves in over the lamps photo, in
+ * the lamps photo's own box; that window then opens to the comparison's box
+ * while the night goes. The window is scaled and its contents counter-scaled,
+ * as with the lamps photo's circle.
+ */
+function roomFromLamps(c: Clock, fig: HTMLElement, plan: HTMLElement, cmp: ReturnType<typeof makeCompare>, w: Writes): Sync {
+  const DISSOLVE = 0.8;
+  const lamps = $(plan, ".apl-photo")!;
+  const box = $(fig, ".cmp-box")!;
+  const win = $(fig, ".cmp-rise")!;
+  const inner = $(fig, ".cmp-rise-in")!;
+  const open = { p: 0 };
+  ft(c, $(lamps, ".apl-cap"), { opacity: 0.8 }, { opacity: 0 }, 0, DISSOLVE, E);
+  ft(c, win, { opacity: 0 }, { opacity: 1 }, 0, DISSOLVE, E);
+  // Fully covered by now; gone before the window narrows past it.
+  ft(c, lamps, { opacity: 1 }, { opacity: 0 }, DISSOLVE, 0.01, "none");
+  ft(c, open, { p: 0 }, { p: 1 }, DISSOLVE, 1.8, E);
+  ft(c, $(plan, ".apl-night"), { opacity: 1 }, { opacity: 0 }, DISSOLVE, 1.4, E);
+  ft(c, $(fig, ".cmp-cap"), { opacity: 0 }, { opacity: 1 }, 1.8, 0.9, E);
+  const syncWipe = wipe(c, 2.4, cmp);
+
+  // The two boxes, measured on resize only.
+  let from = { x: 0, y: 0, sx: 1, sy: 1, k: 1 };
+  let last = -1;
+  const measure = () => {
+    const a = lamps.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    if (!a.width || !b.width) return;
+    const sx = a.width / b.width;
+    const sy = a.height / b.height;
+    from = { x: a.left + a.width / 2 - b.left - b.width / 2, y: a.top + a.height / 2 - b.top - b.height / 2, sx, sy, k: Math.max(sx, sy) };
+    last = -1;
+  };
+  const sync = () => {
+    syncWipe();
+    if (open.p === last) return;
+    last = open.p;
+    const q = 1 - open.p;
+    const sx = 1 + (from.sx - 1) * q;
+    const sy = 1 + (from.sy - 1) * q;
+    const k = 1 + (from.k - 1) * q;
+    w.style(win, "transform", `translate3d(${from.x * q}px,${from.y * q}px,0) scale(${sx},${sy})`);
+    w.style(inner, "transform", `scale(${k / sx},${k / sy})`);
+  };
+  measure();
+  const ro = new ResizeObserver(() => {
+    measure();
+    sync();
+  });
+  ro.observe(box);
+  w.onRevert(() => ro.disconnect());
+  return sync;
 }
 
 // ───────── setup
@@ -446,14 +524,18 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
 
     // The stage: tray, then the plan (steps 02 to 04, drawn once), then the room.
     concept(clock(0), $(stage, ".tray")!);
-    ft(clock(1), $(stage, ".ap-tray-wrap"), { opacity: 1 }, { opacity: 0 }, 0, 0.7, E);
-    ft(clock(1), $(stage, ".ap-plan-wrap"), { opacity: 0 }, { opacity: 1 }, 0, 0.9, E);
+    // 01 into 02: the tray goes, its last tile's label last, as the pen's point arrives.
+    // The plan needs no fade: everything on it starts hidden.
+    const tiles = $$(stage, ".tile");
+    const lastTile = tiles.pop()!;
+    ft(clock(1), [...tiles, $(stage, ".quote")!, $(lastTile, ".tile-in")!], { opacity: 1 }, { opacity: 0 }, 0, 0.7, E);
+    ft(clock(1), lastTile, { opacity: 1 }, { opacity: 0 }, 0.2, 1, E);
+    ft(clock(1), $(stage, ".ap-plan-wrap"), { opacity: 0 }, { opacity: 1 }, 0, 0.01, "none");
     const syncs: Sync[] = [layout(clock(1), plan, w)];
     const lit = lighting(clock(3), plan, w);
     syncs.push(lit.sync);
     const rowMoments = [...furniture(clock(2), plan), ...lit.moments];
-    ft(clock(4), $(stage, ".ap-plan-wrap"), { opacity: 1 }, { opacity: 0 }, 0, 0.9, E);
-    syncs.push(room(clock(4), fig, cmp));
+    syncs.push(roomFromLamps(clock(4), fig, plan, cmp, w));
     master.set({}, {}, TOTAL);
 
     // Text: timed reveals, once per activation.

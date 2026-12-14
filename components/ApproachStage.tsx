@@ -4,7 +4,6 @@ import { lookup } from "@/lib/photos";
 import {
   COMPARE,
   DIMS,
-  GHOSTS,
   LAMP_CIRCLE,
   LAMPS_CAPTION,
   LAMPS_PHOTO,
@@ -17,6 +16,7 @@ import {
   WALL,
   bbox,
   inches,
+  outer,
   px,
   py,
   sx,
@@ -104,10 +104,9 @@ function PieceSvg({ p, className }: { p: Piece; className: string }) {
 /** One shadow per outer rectangle of a piece (the pillows sit inside the bed's). */
 function Shadows({ p, className }: { p: Piece; className: string }) {
   const b = bbox(p);
-  const outer = p.rects.filter((r) => !p.rects.some((o) => o !== r && o.x <= r.x && o.y <= r.y && o.x + o.w >= r.x + r.w && o.y + o.h >= r.y + r.h));
   return (
     <div className={className} aria-hidden="true">
-      {outer.map((r, i) => (
+      {outer(p).map((r, i) => (
         <i
           key={i}
           style={{
@@ -154,7 +153,10 @@ export function Plan({ phases, anim }: { phases: Phase[]; anim: Phase[] }) {
       <div className="apl-body" aria-hidden="true">
         {lighting &&
           LIGHTS.map((l, i) =>
-            l.glows.map(([cx, cy, r], j) => <div key={`${l.key}${j}`} className="apl-glow" data-light={i} style={around(cx, cy, r)} />),
+            // Two fixed-size layers per pool: the light, then its brightness. Only their opacity changes.
+            l.glows.flatMap(([cx, cy, r], j) =>
+              ["apl-glow", "apl-glow apl-glow-hot"].map((name) => <div key={`${name}${j}`} className={name} data-light={i} style={around(cx, cy, r)} />),
+            ),
           )}
         <svg className="apl-ink" viewBox={VIEWBOX}>
           <path className="apl-wall" pathLength={1} d={WALL} />
@@ -164,7 +166,6 @@ export function Plan({ phases, anim }: { phases: Phase[]; anim: Phase[] }) {
               <path key={d.key} className="apl-dim" pathLength={1} d={d.d} />
             ))}
           </g>
-          <path className="apl-ghosts" d={GHOSTS} />
         </svg>
         {lighting && (
           <svg className="apl-bone" viewBox={VIEWBOX}>
@@ -204,6 +205,16 @@ export function Plan({ phases, anim }: { phases: Phase[]; anim: Phase[] }) {
               </div>
             );
           })}
+        {/* Over the pieces: each dashed outline closes to a solid line as its piece lands in it. */}
+        <svg className="apl-ghosts" viewBox={VIEWBOX}>
+          {PIECES.map((p) => (
+            <g key={p.key} className="apl-ghost">
+              {outer(p).map((r, i) => (
+                <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} rx={r.rx} />
+              ))}
+            </g>
+          ))}
+        </svg>
         {furniture && (
           <div className="apl-mks">
             {PIECES.map((p, i) => (
@@ -213,8 +224,11 @@ export function Plan({ phases, anim }: { phases: Phase[]; anim: Phase[] }) {
             ))}
           </div>
         )}
-        {lighting &&
-          LIGHTS.map((l, i) => l.lamps.map(([cx, cy, r], j) => <i key={`${l.key}${j}`} className="apl-lamp" data-light={i} style={around(cx, cy, r)} />))}
+        {lighting && (
+          <div className="apl-lamps">
+            {LIGHTS.map((l, i) => l.lamps.map(([cx, cy, r], j) => <i key={`${l.key}${j}`} className="apl-lamp" data-light={i} style={around(cx, cy, r)} />))}
+          </div>
+        )}
         {has("layout") && anim.includes("layout") && (
           <div className="apl-cross">
             <i className="apl-cx" />
@@ -291,7 +305,8 @@ export function Compare({ anim, shared = false }: { anim: boolean; shared?: bool
   return (
     <figure className="cmp" data-anim={anim ? "room" : undefined} data-shared={shared || undefined} data-label={room.compareLabel} style={style}>
       <div className="cmp-box">
-        {/* Rises from the bottom: the window moves up, its contents down by the same amount. */}
+        {/* Stacked: rises from the bottom, the window up and its contents down by the same amount.
+            Pinned: the window opens from the lamps photo's box (approachTimeline.ts, room). */}
         <div className="cmp-rise">
           <div className="cmp-rise-in">
             <div className="cmp-side cmp-before">

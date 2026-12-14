@@ -718,8 +718,7 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
     repeating-linear-gradient(0deg, rgba(110, 75, 30, 0.25) 0 1px, transparent 1px 15.5px), #e2cba1;
 }
 .tile[data-texture="carpet"] .tile-in {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .22 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
-    #a3a2a6;
+  background: #a3a2a6 url("/media/approach-carpet-v1.webp") 0 0 / 160px;
 }
 .tile[data-texture="iron"] .tile-in {
   background: linear-gradient(120deg, #2b2623, #151210 60%, #322c28);
@@ -791,6 +790,9 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
 .apl-dts,
 .apl-cross,
 .apl-f > *,
+.apl-ghosts,
+.apl-mks,
+.apl-lamps,
 .apl-photo-box,
 .apl-photo-in {
   position: absolute;
@@ -801,7 +803,8 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   background: var(--ap-night);
 }
 .apl-ink,
-.apl-bone {
+.apl-bone,
+.apl-ghosts {
   width: 100%;
   height: 100%;
   overflow: visible;
@@ -835,7 +838,11 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   stroke: var(--ap-gold);
   stroke-width: 1;
 }
-.apl-ghosts {
+/* Any shape in the plan's SVGs that is ever transformed turns about its own box. */
+.apl svg * {
+  transform-box: fill-box;
+}
+.apl-ghost {
   fill: none;
   stroke: var(--ink);
   stroke-width: 0.9;
@@ -856,6 +863,8 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
 }
 .apl-f {
   position: absolute;
+  /* Whole pixels, so a piece does not drift by part of one as it settles. */
+  transform-origin: round(50%, 1px) round(50%, 1px);
 }
 .apl-deep i,
 .apl-shallow i {
@@ -915,8 +924,13 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   position: absolute;
   border-radius: 50%;
 }
+/* A pool is two gradients at their final size, never scaled: the light, and its
+   brightness over it. Together they come to 0.62 at the centre and 0.2 at 45%. */
 .apl-glow {
-  background: radial-gradient(closest-side, rgba(255, 226, 166, 0.62), rgba(255, 217, 143, 0.2) 45%, rgba(255, 217, 143, 0));
+  background: radial-gradient(closest-side, rgba(255, 226, 166, 0.36), rgba(255, 217, 143, 0.13) 45%, rgba(255, 217, 143, 0));
+}
+.apl-glow-hot {
+  background: radial-gradient(closest-side, rgba(255, 226, 166, 0.406), rgba(255, 217, 143, 0.08) 45%, rgba(255, 217, 143, 0));
 }
 .apl-lamp {
   background: #fff1cf;
@@ -1086,7 +1100,7 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   opacity: 0;
 }
 .ap-motion .apl[data-anim~="furniture"] .apl-ghosts {
-  opacity: 0.38;
+  opacity: 1;
 }
 /* After the furniture rule: when the plan also draws, the ghosts start hidden. */
 .ap-motion .apl[data-anim~="layout"] .apl-ink .apl-wall,
@@ -1095,7 +1109,7 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   stroke-dashoffset: 1.02;
 }
 .ap-motion .apl[data-anim~="layout"] .apl-dt,
-.ap-motion .apl[data-anim~="layout"] .apl-ghosts {
+.ap-motion .apl[data-anim~="layout"] .apl-ghost {
   opacity: 0;
 }
 .ap-motion .apl[data-anim~="lighting"] .apl-night,
@@ -1114,7 +1128,6 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
 }
 .ap-motion .apl[data-anim~="lighting"] .apl-glow {
   opacity: 0;
-  transform: scale(0.15);
 }
 .ap-motion .apl[data-anim~="lighting"] .apl-photo-circ {
   opacity: 0;
@@ -1246,15 +1259,19 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   }
   /* While pinned, the panel, the stage and each large animated area in them are their
      own compositor layer, so a fade or move there repaints nothing else: about 40
-     layers. Small elements (markers, rows, labels, furniture pieces) stay in their
-     parent's layer; giving every animated element one (about 140) made the pin's
+     layers. Small elements (rows, labels) stay in their
+     parent's layer, except in the tray and the plan, where whatever moves, or sits over a layer, would be given
+     one by the browser and lose it again mid-step: there every group has its own from the
+     start of the pin to its end. Giving every animated element one (about 140) made the pin's
      start and release cost a frame of 35 to 45 ms in WebKit, as they were all
      created or removed at once. Removed again when the pin releases. */
   .ap-pinned .ap,
   .ap-pinned .ap-shared .ap-stage,
   .ap-pinned :is(.ap-headline, .ap-step),
-  .ap-pinned .ap-shared :is(.ap-tray-wrap, .ap-plan-wrap, .tile-win, .tile-face),
-  .ap-pinned .ap-shared :is(.apl-night, .apl-body, .apl-ink, .apl-bone, .apl-glow),
+  .ap-pinned .ap-shared :is(.ap-tray-wrap, .ap-plan-wrap, .tile, .tile-win, .tile-face, .tile-in, .tile-tab),
+  .ap-pinned .ap-shared :is(.quote, .q-line > span, .q-label),
+  .ap-pinned .ap-shared :is(.apl-night, .apl-body, .apl-glow, .apl-ink, .apl-bone, .apl-dts),
+  .ap-pinned .ap-shared :is(.apl-f, .apl-ghosts, .apl-mks, .apl-lamps, .apl-cx, .apl-cy, .apl-pen, .apl-cap),
   .ap-pinned .ap-shared :is(.apl-photo-circ, .apl-photo-counter, .apl-photo-in),
   .ap-pinned .ap-shared :is(.cmp-rise, .cmp-rise-in, .cmp-img, .cmp-after, .cmp-after-in) {
     will-change: transform;

@@ -22,9 +22,6 @@ export const DIMS = {
   depth: { d: "M-32 0V426M-39 0H-25M-39 426H-25", at: [-44, 213] as const, rotate: true },
 };
 
-/** Dashed outlines where each piece will go. */
-export const GHOSTS = "M158 22h218v288h-218zM71 22h76v50h-76zM388 22h76v50h-76zM14 128h58v155h-58zM86 184h30v42h-30zM14 308h58v74h-58zM276 372h122v36h-122z";
-
 export type Rect = { x: number; y: number; w: number; h: number; rx?: number };
 export type Piece = { key: string; rects: Rect[]; lines?: string; marker: readonly [number, number] };
 
@@ -58,6 +55,13 @@ export const PIECES: Piece[] = [
   },
   { key: "dresser", rects: [{ x: 276, y: 372, w: 122, h: 36 }], marker: [337, 390] },
 ];
+
+/**
+ * A piece's outer rectangles (the pillows sit inside the bed's). Also its dashed
+ * ghost in step 02: the same shape, so the ghost's line becomes the piece's.
+ */
+export const outer = (p: Piece) =>
+  p.rects.filter((r) => !p.rects.some((o) => o !== r && o.x <= r.x && o.y <= r.y && o.x + o.w >= r.x + r.w && o.y + o.h >= r.y + r.h));
 
 /** The bounding box of a piece's outer rectangles. */
 export function bbox(p: Piece) {
