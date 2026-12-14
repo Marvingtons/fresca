@@ -150,12 +150,11 @@ export const hero = {
 };
 
 // ───────── studio wall (exhibition layout)
-// Desktop (1024px and up): two columns of plates on the site's 12-column grid,
-// outer edges on the page padding, inner edges on column lines. Plates alternate
-// left and right in this order; within a column each plate starts
-// clamp(72px, 9vh, 120px) after the caption above it. The statement ("A fresh /
-// home, / considered." and the first paragraph) is one block between the
-// columns, beside Pl. 02 and Pl. 03; the closing paragraph sits beside Pl. 07.
+// Desktop (1024px and up): rows of two plates, in pairs from this order, one
+// against each side of the page; a last plate alone goes right. The right plate is
+// always a third of the row's taller plate lower. The statement ("A fresh / home, /
+// considered." and the first paragraph) is one block in the first row, centred on
+// Pl. 02; the closing paragraph is centred on Pl. 07, to its left.
 // All of it is in app/globals.css (.wall) and components/StudioWall.tsx.
 // Item order = the single column under 1024px (unchanged); `right` items align
 // right there.
@@ -173,8 +172,6 @@ type WallPlate = {
   caption?: string;
   src: string;
   ratio: string;
-  /** The desktop column. */
-  side: "left" | "right";
   right?: boolean;
   /** "top": the photo's top edge stays in the frame as it drifts (for a ceiling
    *  that is the point of the photo). Default drift can hide up to 16% of the top. */
@@ -184,7 +181,7 @@ type WallPlate = {
    *  kitchen photo is shown about 1.34x the plate's width (docs/PERF.md). */
   cropSizes?: true;
 };
-/** "statement": under the statement words, in their block. "closing": beside Pl. 07. */
+/** "statement": under the statement words, in their block. "closing": beside the last plate. */
 type WallText = { kind: "text"; text: string; link?: { href: string; label: string }; place: "statement" | "closing" };
 export type WallItem = WallWord | WallPlate | WallText;
 
@@ -192,7 +189,7 @@ export const studio = {
   srHeading: "A fresh home, considered.",
   caption: ["(01) The studio", "Index of rooms · 01–07"],
   /** How far the plates drift up across the section, as a fraction of the viewport
-   *  height. Both columns drift together; nothing else drifts. */
+   *  height. Plates and the text beside them drift together, at one speed. */
   drift: 0.24,
   items: [
     // The three words and the first paragraph form the statement block on desktop.
@@ -200,13 +197,13 @@ export const studio = {
     {
       kind: "plate", no: "Pl. 01", title: "Modern Coastal Kitchen", city: "Solana Beach",
       alt: "Kitchen in Solana Beach with white shaker cabinets, a black range hood, a marble island and three glass pendants",
-      src: img("black-hood-kitchen-island"), ratio: "4/3", side: "left", cropSizes: true,
+      src: img("black-hood-kitchen-island"), ratio: "4/3", cropSizes: true,
       caption: "Glass pendants ×3",
     },
     {
       kind: "plate", no: "Pl. 02", title: "Blush Primary Bedroom", city: "Carmel Valley",
       alt: "Primary bedroom in Carmel Valley with a blush channel-tufted headboard, white quilt and upholstered bench",
-      src: img("blush-guest-bedroom"), ratio: "3/4", side: "right", right: true,
+      src: img("blush-guest-bedroom"), ratio: "3/4", right: true,
     },
     { kind: "word", text: "home,", right: true },
     {
@@ -214,7 +211,7 @@ export const studio = {
       // No city here: CLAUDE.md keeps "San Diego" to service-area phrasing.
       alt: "Secondary bathroom with a white subway tile shower, wood vanity, black fixtures and a stenciled ceiling",
       caption: "A look at the completed space before the final layers of furnishings and accessories.",
-      src: img("subway-tile-secondary-bath"), ratio: "3/4", side: "left",
+      src: img("subway-tile-secondary-bath"), ratio: "3/4",
     },
     {
       kind: "text",
@@ -224,32 +221,32 @@ export const studio = {
     {
       kind: "plate", no: "Pl. 04", title: "Two-Story Living Room", city: "Carmel Valley",
       alt: "Two-story living room in Carmel Valley with tall windows, a linen sectional and wood armchairs",
-      src: img("two-story-living-room"), ratio: "3/4", side: "right", right: true,
+      src: img("two-story-living-room"), ratio: "3/4", right: true,
       caption: "Linen sectional",
     },
     { kind: "word", text: "considered.", italic: true },
     {
       kind: "plate", no: "Pl. 05", title: "Kitchen with Lantern Pendant",
       alt: "Kitchen with a brass cage pendant over a black island, white shaker cabinets, black appliances and a geometric tile backsplash",
-      src: img("lantern-pendant-kitchen-wide"), ratio: "4/3", side: "left",
+      src: img("lantern-pendant-kitchen-wide"), ratio: "4/3",
       caption: "Brass cage pendant",
     },
     {
       kind: "plate", no: "Pl. 06", title: "Guest Bath with Stenciled Ceiling", city: "Solana Beach",
       alt: "Guest bathroom in Solana Beach with a star-stenciled ceiling, a walk-in shower in vertical white tile, an oak vanity and black fixtures",
-      src: img("stenciled-ceiling-guest-bath"), ratio: "3/4", side: "right", right: true,
+      src: img("stenciled-ceiling-guest-bath"), ratio: "3/4", right: true,
       focus: "top", // the stenciled ceiling is the point of the photo
     },
     {
       kind: "plate", no: "Pl. 07", title: "Bay Window Dining",
       alt: "Dining room with a round table in a bay window under a glass pendant chandelier",
-      src: img("bay-window-dining"), ratio: "3/4", side: "left",
+      src: img("bay-window-dining"), ratio: "3/4",
     },
     {
       kind: "text",
       text: "As the principal designer, I carry every project from the first walkthrough to installation day, so the finished room looks the way it did on paper.",
       link: { href: "#work", label: "View selected work" },
-      place: "closing", // beside Pl. 07, to its right
+      place: "closing", // beside Pl. 07, to its left
     },
   ] satisfies WallItem[] as WallItem[],
 };

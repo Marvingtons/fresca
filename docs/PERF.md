@@ -467,3 +467,26 @@ top of the screen), and the statement's lines rising 90ms apart.
 CLS 0 at all three (and at 2x). `sizes` is an upper bound (the 70vh width), so where
 portraits step down a column (1920x1080) a 1x screen fetches the 600w file for a 446px
 plate.
+
+## (01) studio wall, in rows (14 December 2026)
+
+Four rows: Pl. 01 and 02, 03 and 04, 05 and 06, then 07 alone on the right with the
+closing paragraph. The right plate is a third of the row's taller plate lower, from the
+tops in odd rows and the bottoms in even ones; `clamp(96px, 12vh, 160px)` separates a
+row's lowest caption from the next row's highest plate. Plates and the text beside them
+drift together, so the rule holds while scrolling.
+
+The rows do not fit 1.35x origin/main with portraits at 4 columns: they come to 1.81x at
+1440x900 and 1.55x at 1920x1080 (even with no offset and no gaps, 1440 is 1.37x). So the
+portrait's size is solved from the length (`--len: 1.35` in app/globals.css, `.wall`);
+landscapes keep 5 columns. A larger `--len` gives larger portraits, up to 4 columns or
+70vh.
+
+| Window | Section | vs origin/main (225vh) | Landscape | Portrait (before) | Offset, rows 1 / 2 / 3 | Row gap |
+|---|---|---|---|---|---|---|
+| 1440x900 | 2,701px | 1.33x | 560px | 294px (443px) | 140 / 131 / 140px | 108px |
+| 1920x1080 | 3,229px | 1.33x | 759px | 358px (446px) | 190 / 159 / 190px | 130px |
+
+CLS 0 at both, scrolling through the section. On windows wide for their height the
+landscapes alone take it slightly past the limit (1920x900: 1.37x, 1440x700: 1.41x).
+Under 1024px every plate and paragraph is where it was.

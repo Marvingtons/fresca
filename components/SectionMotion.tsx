@@ -62,8 +62,8 @@ const PLATE_SCRUB = 1.2;
 const WALL_MOTION = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
 
 export function StudioWallMotion({ drift }: { drift: number }) {
-  // Only three things move: each plate's reveal (once), the plates' drift (both
-  // columns together, from 1024px), and the statement's lines rising in turn.
+  // Only three things move: each plate's reveal (once), the drift (plates and
+  // the text beside them together, from 1024px), and the statement's lines rising in turn.
   useMotion(
     ({ gsap }) => {
       const mm = gsap.matchMedia();
@@ -105,7 +105,8 @@ export function StudioWallMotion({ drift }: { drift: number }) {
         });
       });
 
-      // Desktop: the plates drift up together, one speed for both columns. The drift
+      // Desktop: plates and the text beside them drift up together, at one speed, so
+      // the rows stay aligned and the text stays centred on its plate. The drift
       // starts once the section's top reaches the top of the screen, when the caption
       // row has faded, so Pl. 01 and Pl. 02 never close on it.
       mm.add(WALL_MOTION, () => {
