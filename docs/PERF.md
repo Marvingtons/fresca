@@ -543,3 +543,39 @@ Left as they are: the preloader's pencil drawing (`stroke-dashoffset`, an SVG dr
 **Decoding.** Plate photos are fetched and decoded a screen ahead and every wipe waits for `img.decode()` (capped at 1.2 s); Reveal waits for any photo it holds; the slider decodes the incoming slide before its wipe; Approach decodes the tray photos too, and again whenever step 02 shows.
 
 Recording: `docs/screens/motion/scroll-1440-60fps.mp4` (local, not committed: 15 MB), Chrome's own compositor frames at 1440x900, assembled at a constant 60 fps, so any frame Chrome did not produce shows as a held frame. Screenshots at 1440 and 390: `docs/screens/motion/`.
+
+## Mobile (branch `approach-one-room`, 15 December 2026)
+
+Production build (`next start`). Chrome for Testing 153 with mobile emulation (touch, mobile user agent, CPU throttled 4x); Playwright WebKit with an iPhone user agent and touch for Safari (no CPU throttle there). Sizes: iPhone SE 375x667 2x, iPhone 15 390x844 3x, iPhone 15 Pro Max 430x932 3x, Pixel 8 412x915 2.625x, iPad Mini 768x1024 2x. Each run loads the page cold, records the preloader and LCP, swipes the whole page, scrolls back through Approach, drags the before/after slider by touch, then shrinks the viewport by 42% for the keyboard and focuses every form field. Screenshots: `docs/screens/mobile/`.
+
+| Check | SE | 15 | Pro Max | Pixel 8 | iPad Mini | Before the fixes |
+|---|---|---|---|---|---|---|
+| No horizontal scroll, nothing clipped or overlapping | pass | pass | pass | pass | pass | iPad Mini scrolled sideways (772px wide) |
+| Tap targets 44px | pass | pass | pass | pass | pass | footer Studio 39px, FAQ 28px |
+| Preloader timings (opening at 3.25s from its start) | 3.34s | 3.34s | 3.39s | 3.40s | 3.35s | same |
+| Ring margin | 34px | 35px | 39px | 37px | 69px | same |
+| Hero text hidden until 3.25s | 3.94s | 3.96s | 4.01s | 4.02s | 3.97s | same |
+| LCP is the hero poster | **fail**: headline 3.94s, then tagline 4.19s | fail | fail | fail | fail | same (accepted 2 December) |
+| Hero above the fold, header visible | pass (location ends 567 of 667) | pass | pass | pass | pass | same |
+| Wall under 600px: one column, full-width plates, in order | pass | pass | pass | pass | n/a (two columns from 600px) | the quiet lines were hidden under 1024px |
+| Wall captions 12px | pass | pass | pass | pass | pass | 11px |
+| Approach blocks: play at 30% in view, once, under 6s | 4.92 to 4.99s, no restart | same | same | same | same | same |
+| Before/after slider by touch, handle 44px | 50 to 20, knob 46px | same | same | same | same | same |
+| Type floor 12px (Testimonials, About, FAQ, Contact; inputs 16px) | pass | pass | pass | pass | pass | 11px labels in About, the menu and the form |
+| Form with the keyboard open | every field in view | same | same | same | same | message field half under the keyboard |
+| Instagram icon centred on the x-height | 0 to 0.1px | same | same | same | same | same |
+| CLS | 0 | 0 | 0 | 0 | 0 | 0 |
+
+WebKit (SE, 15, Pro Max, iPad Mini) gave the same results, with Instagram within 0.5px and its LCP entry the header logo at 4.0s. The CLS figures are before the keyboard step: shrinking the emulated viewport moves the form, which a real keyboard (it does not resize the layout viewport) does not.
+
+The Approach start is measured at the first change inside each block: blocks 03 and 05 first change some way into their sequence, so they read 0.5 to 0.7 in view; their trigger is the same `30% bottom` as the rest.
+
+**Fixes.** Wall captions, About's labels, the menu's numbers and contact labels, the form labels and the compare tags are 12px under 1024px. The footer's links have 8px more target each side (`-mx-2 px-2`, nothing moves). The quiet lines show in the single column, right after their plate. A focused form field the keyboard covers is scrolled to the middle of what is left (ContactForm.tsx). Approach's lamp photo clips its opening circle sideways (`overflow-x: clip`), which had widened the page at 768px. The tray's tile labels (8px at 375) are part of the drawing and were left: at 12px "IRON" no longer fits its tile.
+
+**Scroll at 390, 4x CPU** (touch swipes, the whole page down and up): no frame the compositor presented took over 33 ms while the page moved. requestAnimationFrame had 11 frames of two vsyncs (33.4 ms) and none longer; the worst five at About, Contact (twice), Approach and the top.
+
+**Lighthouse mobile** on the OpenNext preview, Lighthouse 13.6.0, three runs: score 82 / 85 / 82, LCP 4765 / 4384 / 4795 ms, CLS 0 / 0 / 0, TBT 7 / 5 / 16 ms, FCP 1364 / 1363 / 1365 ms, images in the first view 337 KB. Against "(01) studio wall, bigger plates" above (83 x3, LCP 4579 to 4640, TBT 13 to 20): TBT lower, the LCP median 174 ms higher, inside this set's own spread of 411 ms.
+
+**Image bytes, 390x844 3x, cold**, whole page swiped and every slide shown: main (`263e885`) 2,351,331 B, this branch 2,123,016 B (-9.7%). No image was more than 1.5x the width its box needs (cover-aware), so no srcset or sizes changed.
+
+Reduced motion and no JavaScript at 390: every section in its final state, no preloader, no hidden text, no sideways scroll (`390-reduced-motion-*`, `390-no-js-*`).

@@ -22,7 +22,7 @@ import Reveal from "./Reveal";
  */
 const LEFT = "min-[1024px]:col-[1/7]";
 const BLOCK = "mt-10 min-[1024px]:mt-16";
-const small = "font-outfit text-[11px] uppercase leading-none tracking-[.16em]";
+const small = "font-outfit text-[11px] uppercase leading-none tracking-[.16em] max-[1023.98px]:text-[12px]";
 
 /** A square crop of a plate photo, scaled about its focus point. */
 function Detail({ src, alt, focus, zoom }: (typeof about.details)[number]) {

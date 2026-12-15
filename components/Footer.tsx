@@ -41,7 +41,8 @@ export default function Footer() {
       <div className="mt-24 flex flex-wrap items-baseline justify-between gap-6 border-t border-ground/[.16] py-6 text-sm text-on-dark">
         <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-1">
           {footerLinks.map((l) => (
-            <a key={l.href} href={l.href} className={link}>
+            // -mx-2 px-2: a 44px-wide target for short words (FAQ), the text where it was.
+            <a key={l.href} href={l.href} className={`${link} -mx-2 px-2`}>
               {l.label}
             </a>
           ))}

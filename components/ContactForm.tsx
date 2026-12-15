@@ -43,6 +43,19 @@ export default function ContactForm() {
     if (status === "sent") thanksRef.current?.focus();
   }, [status]);
 
+  // On a phone the keyboard covers the lower part of the screen. Once it is up (the
+  // visual viewport has shrunk), a field it hides is brought to the middle of what is left.
+  const keepInView = (el: HTMLElement) => {
+    const vv = window.visualViewport;
+    const check = () => {
+      const r = el.getBoundingClientRect();
+      const bottom = (vv?.offsetTop ?? 0) + (vv?.height ?? window.innerHeight);
+      if (r.bottom > bottom - 12 || r.top < (vv?.offsetTop ?? 0)) el.scrollIntoView({ block: "center" });
+    };
+    vv?.addEventListener("resize", check, { once: true });
+    window.setTimeout(check, 350);
+  };
+
   const values = () => Object.fromEntries(new FormData(formRef.current!)) as Record<string, string>;
 
   // Inline validation: check a field once it has been visited, and keep it live after that.
@@ -106,7 +119,16 @@ export default function ContactForm() {
     "w-full border-0 border-b bg-transparent pb-3 pt-2.5 text-ground outline-none transition-colors duration-300 focus:border-ground";
 
   return (
-    <form ref={formRef} noValidate onSubmit={onSubmit} className="grid flex-[1_1_420px] content-start gap-3.5" aria-busy={sending}>
+    <form
+      ref={formRef}
+      noValidate
+      onSubmit={onSubmit}
+      onFocus={(e) => {
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) keepInView(e.target);
+      }}
+      className="grid flex-[1_1_420px] content-start gap-3.5"
+      aria-busy={sending}
+    >
       {FIELDS.map((f) => {
         const id = `contact-${f.name}`;
         const error = errors[f.name];
@@ -126,7 +148,7 @@ export default function ContactForm() {
         };
         return (
           <div key={f.name}>
-            <label htmlFor={id} className="mb-1.5 block text-[11px] uppercase tracking-[.22em] text-on-dark max-md:text-[12px]">
+            <label htmlFor={id} className="mb-1.5 block text-[11px] uppercase tracking-[.22em] text-on-dark max-[1023.98px]:text-[12px]">
               {contact.fields[f.name]}
             </label>
             {f.multiline ? <textarea rows={3} {...props} className={`${props.className} min-h-[90px] resize-y`} /> : <input type={f.type ?? "text"} {...props} />}

@@ -1004,6 +1004,10 @@ html.intro:not([data-preloader="reduced"]) .hero-ul-in {
 .apl-photo {
   position: absolute;
   margin: 0;
+  /* The opening circle is wider than the photo (it must reach every corner). Its
+     invisible overhang widened the page at 768px; clip it sideways only, so the
+     caption under the photo still shows. */
+  overflow-x: clip;
 }
 /* A circle on the left bedside lamp, scaled up to open the photo; the counter
    element inside undoes its scale so the photo stays still. */
@@ -1552,6 +1556,21 @@ details[open] > summary .faq-icon::before {
   from {
     opacity: 0;
     transform: translateY(8px);
+  }
+}
+
+/* Type floor under 1024px: captions, labels and tags at 12px at least (docs/PERF.md,
+   mobile). The tray's tile labels are part of the drawing and keep their size. */
+@media (max-width: 1023.98px) {
+  /* (01) the quiet lines, in the single column: right after their plate, on its right. */
+  .wall-aside {
+    align-self: flex-end;
+    font-size: 18px;
+    line-height: 1.4;
+    color: rgba(29, 28, 26, 0.6);
+  }
+  .cmp-tag {
+    font-size: 12px;
   }
 }
 

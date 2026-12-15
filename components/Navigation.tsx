@@ -248,7 +248,7 @@ export default function Navigation() {
                       className="grid h-16 w-max grid-cols-[48px_auto] items-center no-underline min-[1024px]:h-[84px]"
                     >
                       <span
-                        className={`text-[11px] leading-none tracking-[.16em] transition-opacity duration-200 motion-reduce:transition-none ${
+                        className={`text-[11px] leading-none tracking-[.16em] max-[1023.98px]:text-[12px] transition-opacity duration-200 motion-reduce:transition-none ${
                           i === active ? "opacity-100" : "opacity-[.68]"
                         }`}
                       >{String(i + 1).padStart(2, "0")}</span>
@@ -268,7 +268,7 @@ export default function Navigation() {
             <dl className="menu-table w-full border-b border-[rgba(42,37,33,.14)] min-[1024px]:max-w-[420px] min-[1024px]:justify-self-end">
               {contactRows.map((row) => (
                 <div key={row.label} className="grid grid-cols-[120px_1fr] items-baseline border-t border-[rgba(42,37,33,.14)] py-[18px]">
-                  <dt className="text-[11px] uppercase leading-none tracking-[.16em] opacity-[.68]">{row.label}</dt>
+                  <dt className="text-[11px] uppercase leading-none tracking-[.16em] opacity-[.68] max-[1023.98px]:text-[12px]">{row.label}</dt>
                   <dd className="text-[13px] leading-[1.4]">
                     {row.href ? (
                       <a
@@ -292,7 +292,7 @@ export default function Navigation() {
           </div>
         </div>
 
-        <div className="menu-foot flex flex-col justify-center gap-2 border-t border-[rgba(42,37,33,.14)] px-6 text-[11px] uppercase leading-none tracking-[.14em] opacity-[.68] md:px-12 min-[1024px]:flex-row min-[1024px]:items-center min-[1024px]:justify-between">
+        <div className="menu-foot flex flex-col justify-center gap-2 border-t border-[rgba(42,37,33,.14)] px-6 text-[11px] uppercase leading-none tracking-[.14em] opacity-[.68] max-[1023.98px]:text-[12px] md:px-12 min-[1024px]:flex-row min-[1024px]:items-center min-[1024px]:justify-between">
           <p>{site.legalName}</p>
           <p>
             {founder.name}, {founder.role}

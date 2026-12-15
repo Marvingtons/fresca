@@ -19,7 +19,7 @@ import { StudioWallMotion } from "./SectionMotion";
  *
  * Under 1024px the slots are display: contents and each piece takes its index in
  * studio.items as its flex order, so the single column reads in the list's order;
- * the quiet lines are left out there.
+ * each quiet line follows its plate.
  */
 
 const colsOf = (n: number, w: string) => `calc(${n} * (${w} - 264px) / 12 + ${(n - 1) * 24}px)`;
@@ -98,10 +98,10 @@ function PlateFigure({ item, i }: { item: Plate; i: number }) {
           title's baseline, 14px + 13.44px under the photo. Titles stay on one line, so
           every caption has the same baselines: from 1024 to 1279px, where a portrait's
           title column is narrowest, their tracking is tighter. */}
-      <figcaption className="pl-label mt-3.5 grid w-full grid-cols-[44px_1fr] items-baseline gap-x-3 gap-y-[3px] border-b border-line pb-2.5 font-outfit">
-        <span className="text-[11px] uppercase leading-[18px] tracking-[.16em] text-ink/65">{item.no}</span>
+      <figcaption className="pl-label mt-3.5 grid w-full grid-cols-[44px_1fr] max-[1023.98px]:grid-cols-[56px_1fr] items-baseline gap-x-3 gap-y-[3px] border-b border-line pb-2.5 font-outfit">
+        <span className="text-[11px] uppercase leading-[18px] tracking-[.16em] text-ink/65 max-[1023.98px]:text-[12px]">{item.no}</span>
         <h3 className="text-[12px] font-normal uppercase leading-[18px] tracking-[.14em] text-ink min-[1024px]:max-[1279.98px]:tracking-[.08em]">{item.title}</h3>
-        {details && <span className="col-start-2 text-[11px] leading-[18px] text-ink/65">{details}</span>}
+        {details && <span className="col-start-2 text-[11px] leading-[18px] text-ink/65 max-[1023.98px]:text-[12px]">{details}</span>}
       </figcaption>
     </figure>
   );
@@ -119,7 +119,7 @@ function Paragraph({ item, i, className = "" }: { item: Text; i: number; classNa
       {item.link && (
         <a
           href={item.link.href}
-          className="mt-[calc(24px-(44px-1lh)/2)] flex min-h-[44px] w-max items-center whitespace-nowrap text-[11px] uppercase tracking-[.2em] text-ink underline underline-offset-[6px] max-md:text-[12px]"
+          className="mt-[calc(24px-(44px-1lh)/2)] flex min-h-[44px] w-max items-center whitespace-nowrap text-[11px] uppercase tracking-[.2em] text-ink underline underline-offset-[6px] max-[1023.98px]:text-[12px]"
         >
           {item.link.label}
         </a>
@@ -184,9 +184,10 @@ export default function StudioWall() {
           className="wall-slot max-[1023.98px]:contents">
           <PlateFigure item={item} i={i} />
           {n === 0 && <Statement words={words} text={text("statement")} />}
-          {/* An echo of copy that is read elsewhere on the page. */}
+          {/* An echo of copy that is read elsewhere on the page. In the single column
+              it follows its plate (same flex order, later in the source). */}
           {item.aside && (
-            <p aria-hidden="true" className="wall-mid wall-aside m-0 font-serif italic max-[1023.98px]:hidden">
+            <p aria-hidden="true" style={order(i)} className={`wall-mid wall-aside m-0 font-serif italic ${mobileOrder}`}>
               <span>{item.aside}</span>
             </p>
           )}
