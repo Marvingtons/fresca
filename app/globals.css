@@ -403,44 +403,58 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   inset-inline: 0;
 }
 /* 1024px and up: three fixed columns. Left plates start at column 1 and right plates
-   end at column 12; a landscape fills 5 columns, a portrait 4, on its outer edge.
-   Columns 6 and 7 are the middle. Each side is one flow of floats with --g between a
+   end at column 12. A landscape spans 6, one column into the middle (columns 6 and
+   7); a portrait 4, on its outer edge, unless its slot has data-shift: then it moves
+   in until it also takes one middle column (Pl. 04, which faces Pl. 03 across an
+   otherwise empty middle). Each side is one flow of floats with --g between a
    caption and the next plate, so neither side waits for the other: the right one
    starts 40% of Pl. 01's height lower and nothing else shifts it. (Floats rather than
    two wrappers keep the plates in reading order, 01 to 07, in the document.)
+   Text sits in the two free columns after the left plate (or before the right one).
    The plates' heights follow the wall's width, so on screens that are short for their
-   width the wall is inset a little on both sides: --wall is the width at which the
-   left side (two landscapes and two portraits, 1.514 x width - 64px, plus 225px of
-   captions) makes the section 1.35 times 225vh. Never more than 4vw a side.
+   width the wall is inset on both sides: --wall is the width at which the left side
+   (two landscapes and two portraits, 1.639 x width - 61px, plus 240px of captions)
+   makes the section 1.35 times 225vh. Never more than 7vw a side.
    The values contain cqw, so they resolve in the wall's children, against its width. */
 @media (min-width: 1024px) {
   .wall {
     --t1: calc(6.75vh + 58px); /* the plates start 40px under the caption row */
     --end: 44px;
     --g: clamp(80px, 10vh, 128px);
-    --wall: calc((1.35 * 225vh - var(--t1) - var(--end) - 3 * var(--g) - 225px + 64px) / 1.514);
-    --inset: clamp(0px, calc((100vw - 2 * var(--pad) - var(--wall)) / 2), 4vw);
+    --wall: calc((1.35 * 225vh - var(--t1) - var(--end) - 3 * var(--g) - 240px + 61px) / 1.639);
+    --inset: clamp(0px, calc((100vw - 2 * var(--pad) - var(--wall)) / 2), 7vw);
     display: flow-root;
     padding: var(--t1) var(--inset) var(--end);
     --colw: calc((100cqw - 264px) / 12);
     --c2: calc(2 * var(--colw) + 24px);
     --c4: calc(4 * var(--colw) + 72px);
-    --c5: calc(5 * var(--colw) + 96px);
-    --hL: calc(var(--c5) * 3 / 4);
+    --c6: calc(6 * var(--colw) + 120px);
+    --hL: calc(var(--c6) * 3 / 4);
     --hP: calc(var(--c4) * 4 / 3);
   }
   .wall-caption {
     inset-inline: var(--inset);
   }
   .wall-slot {
+    --w: var(--c4); /* the plate's width */
     position: relative;
     float: left;
     clear: left;
     margin-bottom: var(--g);
   }
+  .wall-slot[data-shape="landscape"] {
+    --w: var(--c6);
+  }
   .wall-slot[data-side="right"] {
     float: right;
     clear: right;
+  }
+  /* Columns 9-12 to 7-10, or 1-4 to 3-6. */
+  .wall-slot[data-shift][data-side="right"] {
+    margin-right: calc(2 * var(--colw) + 48px);
+  }
+  .wall-slot[data-shift][data-side="left"] {
+    margin-left: calc(2 * var(--colw) + 48px);
   }
   /* The first on the right (Pl. 02), and the last on each side. */
   .wall-slot[data-n="2"] {
@@ -451,32 +465,33 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
     margin-bottom: 0;
   }
   .wall [data-shape="landscape"] {
-    width: var(--c5);
+    width: var(--c6);
   }
   .wall [data-shape="portrait"] {
     width: var(--c4);
   }
-  /* Columns 6 and 7, from the slot of a plate on either side. */
+  /* Two columns next to the slot's plate, on its inner side. */
   .wall-mid {
     position: absolute;
     top: 0;
-    left: calc(var(--c5) + 24px);
+    left: calc(var(--w) + 24px);
     width: var(--c2);
   }
   .wall-slot[data-side="right"] .wall-mid {
     left: auto;
-    right: calc(var(--c5) + 24px);
+    right: calc(var(--w) + 24px);
   }
-  /* "considered." is 3.655 times its size, so the widest line fills the column. The
-     negative margin puts the capital A's top, not the line's, level with Pl. 01. */
+  /* "considered." is 3.655 times its size: the widest line fills the columns but
+     16px, so it keeps 40px of air before Pl. 02. The negative margin puts the
+     capital A's top, not the line's, level with Pl. 01. */
   .wall-words {
-    font-size: calc(var(--c2) / 3.66);
+    font-size: calc((var(--c2) - 16px) / 3.66);
     line-height: 0.95;
     margin-top: -0.16em;
   }
   /* The quiet lines and the closing are centred in a box over the plates they sit
-     beside: from the right plate's top to the bottom of the left one (Pl. 03 and 04,
-     then 05 and 06), and the whole of Pl. 07. */
+     beside: where Pl. 03 and 04 overlap (from 04's top to 03's bottom), where Pl. 05
+     and 06 overlap (06's top to 05's bottom), and the whole of Pl. 07. */
   .wall-aside,
   .wall-closing {
     display: flex;
@@ -485,11 +500,14 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
     height: var(--hP);
   }
   .wall-aside {
-    height: calc(0.6 * var(--hL));
     font-size: 14px; /* the plate titles' 12px, plus 2 */
     text-wrap: balance;
     line-height: 1.4;
     color: rgba(29, 28, 26, 0.6);
+  }
+  [data-n="3"] .wall-aside {
+    top: calc(var(--hP) - 0.6 * var(--hL));
+    height: calc(0.6 * var(--hL));
   }
   [data-n="6"] .wall-aside {
     height: calc(1.6 * var(--hL) - var(--hP));

@@ -154,9 +154,9 @@ export const hero = {
 
 // ───────── studio wall (exhibition layout)
 // Desktop (1024px and up): three fixed columns. Plates alternate sides in this order,
-// Pl. 01 left; the statement ("A fresh / home, / considered." and the first paragraph)
-// is in the middle beside Pl. 01, the closing paragraph beside Pl. 07, and the plates'
-// `aside` lines between them.
+// Pl. 01 left; landscapes reach one column into the middle. The statement ("A fresh /
+// home, / considered." and the first paragraph) is in the middle beside Pl. 01, the
+// plates' `aside` lines beside Pl. 03 and Pl. 06, the closing paragraph beside Pl. 07.
 // All of it is in app/globals.css (.wall) and components/StudioWall.tsx.
 // Item order = the single column under 1024px (unchanged); `right` items align
 // right there.
@@ -175,9 +175,13 @@ type WallPlate = {
   src: string;
   ratio: string;
   right?: boolean;
-  /** Desktop only: a quiet line in the middle column beside this plate and the one
-   *  before it. Repeats copy from elsewhere on the page, so it is aria-hidden. */
+  /** Desktop only: a quiet line in the middle beside this plate, level with where it
+   *  overlaps its neighbour on the other side. Repeats copy from elsewhere on the
+   *  page, so it is aria-hidden. Placed per plate in app/globals.css (Pl. 03, 06). */
   aside?: string;
+  /** Desktop only: a portrait moved in from its outer edge until it takes one middle
+   *  column, where it faces another portrait across an empty middle. */
+  shift?: true;
   /** "top": the photo's top edge stays in the frame as it drifts (for a ceiling
    *  that is the point of the photo). Default drift can hide up to 16% of the top. */
   focus?: "top";
@@ -214,6 +218,7 @@ export const studio = {
       alt: "Secondary bathroom with a white subway tile shower, wood vanity, black fixtures and a stenciled ceiling",
       caption: "A look at the completed space before the final layers of furnishings and accessories.",
       src: img("subway-tile-secondary-bath"), ratio: "3/4",
+      aside: "kitchens, baths and whole homes",
     },
     {
       kind: "text",
@@ -224,7 +229,7 @@ export const studio = {
       kind: "plate", no: "Pl. 04", title: "Two-Story Living Room", city: "Carmel Valley",
       alt: "Two-story living room in Carmel Valley with tall windows, a linen sectional and wood armchairs",
       src: img("two-story-living-room"), ratio: "3/4", right: true,
-      aside: "kitchens, baths and whole homes",
+      shift: true, // faces Pl. 03; nothing else would be in the middle here
       caption: "Linen sectional",
     },
     { kind: "word", text: "considered.", italic: true },

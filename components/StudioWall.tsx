@@ -11,9 +11,11 @@ import { StudioWallMotion } from "./SectionMotion";
  * .wall-slot). Plates alternate in the list's order: 01, 03, 05, 07 run down the
  * left side and 02, 04, 06 down the right, each side one flow with the same gap
  * after every caption. The right side starts 40% of Pl. 01's height lower, once.
- * The middle columns, 6 and 7, carry the statement (beside Pl. 01), two quiet
- * lines (studio.asides) and the closing paragraph (beside Pl. 07). Each of those
- * is placed against the plate whose slot holds it.
+ * Landscapes reach one column into the middle (columns 6 and 7), and so does a
+ * plate marked `shift`. Every row has one thing in the middle: the statement
+ * (beside Pl. 01), the plates' `aside` lines (beside Pl. 03 and Pl. 06) and the
+ * closing paragraph (beside Pl. 07), each placed against the plate whose slot
+ * holds it.
  *
  * Under 1024px the slots are display: contents and each piece takes its index in
  * studio.items as its flex order, so the single column reads in the list's order;
@@ -26,10 +28,10 @@ const colsOf = (n: number, w: string) => `calc(${n} * (${w} - 264px) / 12 + ${(n
  * Plate widths for `sizes`, matching app/globals.css: the 12-column grid's columns
  * are (W - 11 x 24px) / 12, W the viewport less the side padding (--pad:
  * clamp(16px, 2.2vw, 32px), so 32px from 1455px, 2.2vw from 728px). From 1024px a
- * landscape plate spans 5 columns and a portrait one 4; from 600px, 10 and 7;
+ * landscape plate spans 6 columns and a portrait one 4; from 600px, 10 and 7;
  * under 600px the full width. From 1455px a portrait follows the wall's inset
  * (--wall in globals.css), which is what picks the 600 file over the 790 at 1920.
- * Landscapes leave it out: it never changes their file, and Pl. 01's crop factor
+ * Landscapes leave it out, so theirs is an upper bound: Pl. 01's crop factor
  * (Photo.tsx) scales px and vw but not vh.
  */
 const plateSizes = (wide: number, mid: number, full: string) =>
@@ -40,11 +42,11 @@ const plateSizes = (wide: number, mid: number, full: string) =>
     `(min-width: 600px) ${colsOf(mid, "100vw - 32px")}`,
     "calc(100vw - 32px)",
   ].join(", ");
-const LANDSCAPE = plateSizes(5, 10, "100vw - 64px");
+const LANDSCAPE = plateSizes(6, 10, "100vw - 64px");
 const PORTRAIT = plateSizes(
   4,
   7,
-  "min(100vw - 64px, max(92vw - 64px, (297vh - 3 * clamp(80px, 10vh, 128px) - 263px) / 1.514))",
+  "min(100vw - 64px, max(86vw - 64px, (297vh - 3 * clamp(80px, 10vh, 128px) - 281px) / 1.639))",
 );
 
 /** Flex order in the single column under 1024px (the item's index). */
@@ -163,7 +165,13 @@ export default function StudioWall() {
         <span className="text-right">{studio.caption[1]}</span>
       </div>
       {plates.map(([item, i], n) => (
-        <div key={i} data-side={n % 2 ? "right" : "left"} data-n={n + 1} className="wall-slot max-[1023.98px]:contents">
+        <div
+          key={i}
+          data-side={n % 2 ? "right" : "left"}
+          data-n={n + 1}
+          data-shape={shape(item)}
+          data-shift={item.shift ? "" : undefined}
+          className="wall-slot max-[1023.98px]:contents">
           <PlateFigure item={item} i={i} />
           {n === 0 && <Statement words={words} text={text("statement")} />}
           {/* An echo of copy that is read elsewhere on the page. */}
