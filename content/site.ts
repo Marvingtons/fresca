@@ -94,8 +94,10 @@ export const serviceArea = {
   region: "North County San Diego",
 };
 
-/** As worded in the About facts and on the studio wall. */
+/** As worded in the About facts. */
 const serving = `${serviceArea.cities.join(", ")} and North County`;
+/** The studio wall's one-line form (the quiet line beside Pl. 06). */
+const servingShort = "Solana Beach, Del Mar and North County";
 
 export const founder = {
   name: "Karen Onofrey",
@@ -216,7 +218,8 @@ export const studio = {
       kind: "plate", no: "Pl. 03", title: "Coastal Secondary Bath", city: "San Diego",
       // No city here: CLAUDE.md keeps "San Diego" to service-area phrasing.
       alt: "Secondary bathroom with a white subway tile shower, wood vanity, black fixtures and a stenciled ceiling",
-      caption: "A look at the completed space before the final layers of furnishings and accessories.",
+      // Its note ("A look at the completed space before the final layers of furnishings
+      // and accessories.") was cut for the standard caption: docs/COPY-FOR-KAREN.md, 40.
       src: img("subway-tile-secondary-bath"), ratio: "3/4",
       aside: "kitchens, baths and whole homes",
     },
@@ -244,7 +247,7 @@ export const studio = {
       alt: "Guest bathroom in Solana Beach with a star-stenciled ceiling, a walk-in shower in vertical white tile, an oak vanity and black fixtures",
       src: img("stenciled-ceiling-guest-bath"), ratio: "3/4", right: true,
       focus: "top", // the stenciled ceiling is the point of the photo
-      aside: serving,
+      aside: servingShort,
     },
     {
       kind: "plate", no: "Pl. 07", title: "Bay Window Dining",

@@ -287,3 +287,13 @@ texture on its sample.
 
 Sent: ______________________________
 
+**40. Pl. 03 caption (Coastal Secondary Bath)**
+
+Every plate's caption is now its title and one short detail line. Pl. 03's read:
+> San Diego · A look at the completed space before the final layers of furnishings and accessories.
+
+It now reads "San Diego" only, and the sentence is off the page. Is that right,
+or would you like a short detail (a material or a piece) after the city, as on
+the other plates?
+
+Keep / Change to: ______________________________

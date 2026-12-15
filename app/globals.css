@@ -437,6 +437,7 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   }
   .wall-slot {
     --w: var(--c4); /* the plate's width */
+    --h: var(--hP); /* and height */
     position: relative;
     float: left;
     clear: left;
@@ -444,6 +445,7 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   }
   .wall-slot[data-shape="landscape"] {
     --w: var(--c6);
+    --h: var(--hL);
   }
   .wall-slot[data-side="right"] {
     float: right;
@@ -481,36 +483,37 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
     left: auto;
     right: calc(var(--w) + 24px);
   }
-  /* "considered." is 3.655 times its size: the widest line fills the columns but
-     16px, so it keeps 40px of air before Pl. 02. The negative margin puts the
-     capital A's top, not the line's, level with Pl. 01. */
+  /* The statement: the capital A's top level with Pl. 01's top (Cormorant: ascent
+     0.92, descent 0.29, cap 0.636, so at line-height 0.98 the cap top is 0.169em
+     under the line's top). Lines run past the two columns when they need to, into
+     the room above Pl. 02, which starts 40% of Pl. 01's height lower. The size is
+     clamp(56px, 5.2vw, 96px) unless that would bring "considered." down to Pl. 02:
+     its baseline is 2.596em under Pl. 01's top and stays 12px above Pl. 02's. */
   .wall-words {
-    font-size: calc((var(--c2) - 16px) / 3.66);
-    line-height: 0.95;
-    margin-top: -0.16em;
+    font-size: min(clamp(56px, 5.2vw, 96px), calc((0.4 * var(--hL) - 12px) / 2.596));
+    line-height: 0.98;
+    margin-top: -0.169em;
   }
-  /* The quiet lines and the closing are centred in a box over the plates they sit
-     beside: where Pl. 03 and 04 overlap (from 04's top to 03's bottom), where Pl. 05
-     and 06 overlap (06's top to 05's bottom), and the whole of Pl. 07. */
-  .wall-aside,
-  .wall-closing {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    height: var(--hP);
-  }
+  /* The quiet lines sit on the caption baseline of the plate beside them: one line,
+     starting after Pl. 03 (whose neighbour Pl. 04 is to the right) and ending before
+     Pl. 06 (with the room to its left free). 14px Cormorant at line-height 1.4 has
+     its baseline 14.21px under its top; the caption title's is 13.44px under the
+     caption's top, 14px under the photo. */
   .wall-aside {
+    top: calc(var(--h) + 14px + 13.44px - 14.21px);
+    width: max-content;
+    white-space: nowrap;
     font-size: 14px; /* the plate titles' 12px, plus 2 */
-    text-wrap: balance;
     line-height: 1.4;
-    color: rgba(29, 28, 26, 0.6);
+    color: rgba(29, 28, 26, 0.55);
   }
-  [data-n="3"] .wall-aside {
-    top: calc(var(--hP) - 0.6 * var(--hL));
-    height: calc(0.6 * var(--hL));
-  }
-  [data-n="6"] .wall-aside {
-    height: calc(1.6 * var(--hL) - var(--hP));
+  /* The closing: its first line's capital height level with Pl. 07's top (Outfit:
+     ascent 1, descent 0.26, cap 0.694; at line-height 1.6 the cap top is 0.476em
+     under the line's top). Up to 30ch, so it may use columns 5 to 8. */
+  .wall-closing {
+    top: -0.476em;
+    width: max-content;
+    font-size: 16px;
   }
 }
 /* Plate labels: on the narrowest plates everything stacks in one column. */

@@ -87,11 +87,15 @@ function PlateFigure({ item, i }: { item: Plate; i: number }) {
           />
         </div>
       </div>
-      {/* The same on every plate: number and title, then one line of details
-          (place, then note), then a hairline the plate's width. */}
-      <figcaption className="pl-label mt-2.5 grid w-full grid-cols-[48px_1fr] gap-x-3 gap-y-[3px] border-b border-line pb-2.5 font-outfit">
+      {/* The same on every plate: 14px under the photo, number and title on one
+          baseline, then one line of details (place, then note), 10px, then a hairline
+          the plate's width. The quiet lines (globals.css, .wall-aside) sit on the
+          title's baseline, 14px + 13.44px under the photo. Titles stay on one line, so
+          every caption has the same baselines: from 1024 to 1279px, where a portrait's
+          title column is narrowest, their tracking is tighter. */}
+      <figcaption className="pl-label mt-3.5 grid w-full grid-cols-[44px_1fr] items-baseline gap-x-3 gap-y-[3px] border-b border-line pb-2.5 font-outfit">
         <span className="text-[11px] uppercase leading-[18px] tracking-[.16em] text-ink/65">{item.no}</span>
-        <h3 className="text-[12px] font-normal uppercase leading-[18px] tracking-[.14em] text-ink">{item.title}</h3>
+        <h3 className="text-[12px] font-normal uppercase leading-[18px] tracking-[.14em] text-ink min-[1024px]:max-[1279.98px]:tracking-[.08em]">{item.title}</h3>
         {details && <span className="col-start-2 text-[11px] leading-[18px] text-ink/65">{details}</span>}
       </figcaption>
     </figure>
@@ -102,25 +106,26 @@ function Paragraph({ item, i, className = "" }: { item: Text; i: number; classNa
   return (
     <p
       style={order(i)}
-      className={`art-p z-[2] m-0 max-w-[330px] text-[15px] text-body ${mobileOrder} ${className}`}
+      className={`art-p z-[2] m-0 max-w-[30ch] text-base leading-[1.6] text-body ${mobileOrder} ${className}`}
     >
       {item.text}
+      {/* 24px from the text's last line to the link's: the 44px target centres its
+          line, so the margin is 24px less half of what the target adds. */}
       {item.link && (
-        <>
-          <br />
-          <a
-            href={item.link.href}
-            className="mt-[6px] inline-flex min-h-[44px] items-center whitespace-nowrap text-[11px] uppercase tracking-[.2em] text-ink underline underline-offset-[6px] max-md:text-[12px]"
-          >
-            {item.link.label}
-          </a>
-        </>
+        <a
+          href={item.link.href}
+          className="mt-[calc(24px-(44px-1lh)/2)] flex min-h-[44px] w-max items-center whitespace-nowrap text-[11px] uppercase tracking-[.2em] text-ink underline underline-offset-[6px] max-md:text-[12px]"
+        >
+          {item.link.label}
+        </a>
       )}
     </p>
   );
 }
 
-/** The three words: one block from 1024px, three separate lines in the single column. */
+/** The three words: one block from 1024px, three separate lines in the single column.
+ *  From 1024px each line is as wide as its words (w-max), so its mask (.ln, overflow
+ *  hidden) never cuts a word that runs past the two columns. */
 function Statement({ words, text }: { words: [Word, number][]; text?: [Text, number] }) {
   return (
     <div data-statement="" className="wall-mid max-[1023.98px]:contents">
@@ -129,7 +134,7 @@ function Statement({ words, text }: { words: [Word, number][]; text?: [Text, num
           <span
             key={i}
             style={order(i)}
-            className={`block whitespace-nowrap max-[1023.98px]:text-[clamp(64px,9.2vw,152px)] max-[1023.98px]:leading-[.9] max-md:text-[19vw] ${mobileOrder} ${
+            className={`block whitespace-nowrap min-[1024px]:w-max max-[1023.98px]:text-[clamp(64px,9.2vw,152px)] max-[1023.98px]:leading-[.9] max-md:text-[19vw] ${mobileOrder} ${
               w.right ? "max-[1023.98px]:self-end" : ""
             }`}
           >
@@ -137,7 +142,7 @@ function Statement({ words, text }: { words: [Word, number][]; text?: [Text, num
           </span>
         ))}
       </p>
-      {text && <Paragraph item={text[0]} i={text[1]} className="min-[1024px]:mt-6" />}
+      {text && <Paragraph item={text[0]} i={text[1]} className="min-[1024px]:mt-10" />}
     </div>
   );
 }
