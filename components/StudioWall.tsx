@@ -73,18 +73,23 @@ function PlateFigure({ item, i }: { item: Plate; i: number }) {
       style={order(i)}
       className={`pl relative z-[2] text-ink ${mobileOrder} ${item.right ? "max-[1023.98px]:self-end" : ""}`}
     >
-      <div className="pl-frame relative overflow-hidden bg-ground-2" style={{ aspectRatio: item.ratio }}>
-        <div data-focus={item.focus} className="pl-img absolute inset-0">
-          {/* The plate's own ladder. With cropSizes, Photo widens `sizes` by how
-              much the crop enlarges the photo (Pl. 01 only). */}
-          <Photo
-            src={item.src}
-            alt={item.alt}
-            set="plate"
-            sizes={landscape ? LANDSCAPE : PORTRAIT}
-            box={item.cropSizes ? rw / rh : undefined}
-            style={item.focus === "top" ? { objectPosition: "50% 0%" } : undefined}
-          />
+      {/* The reveal is a wipe made of transforms (SectionMotion.tsx): .pl-wipe rises
+          from below the frame while .pl-img moves down by the same amount, so the
+          photo stays still as the frame opens over it. */}
+      <div className="pl-frame relative overflow-hidden" style={{ aspectRatio: item.ratio }}>
+        <div className="pl-wipe absolute inset-0 overflow-hidden bg-ground-2">
+          <div data-focus={item.focus} className="pl-img absolute inset-0">
+            {/* The plate's own ladder. With cropSizes, Photo widens `sizes` by how
+                much the crop enlarges the photo (Pl. 01 only). */}
+            <Photo
+              src={item.src}
+              alt={item.alt}
+              set="plate"
+              sizes={landscape ? LANDSCAPE : PORTRAIT}
+              box={item.cropSizes ? rw / rh : undefined}
+              style={item.focus === "top" ? { objectPosition: "50% 0%" } : undefined}
+            />
+          </div>
         </div>
       </div>
       {/* The same on every plate: 14px under the photo, number and title on one

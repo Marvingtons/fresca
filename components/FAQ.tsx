@@ -25,12 +25,12 @@ export default function FAQ() {
                 <h3 className="font-serif text-[clamp(22px,2vw,30px)] font-normal leading-[1.2]">{item.q}</h3>
                 <span
                   aria-hidden="true"
-                  className="grid h-10 w-10 flex-none place-items-center rounded-full border border-line transition-[transform,background-color] duration-[400ms,300ms] group-open:rotate-45 group-open:bg-ink group-open:text-ground"
+                  className="faq-icon relative isolate grid h-10 w-10 flex-none place-items-center rounded-full border border-line group-open:text-ground"
                 >
                   +
                 </span>
               </summary>
-              <div className="overflow-hidden">
+              <div className="faq-a overflow-hidden">
                 <p className="mb-[26px] max-w-[640px] text-body">{item.a}</p>
               </div>
             </details>

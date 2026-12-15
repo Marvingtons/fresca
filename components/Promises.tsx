@@ -39,7 +39,14 @@ export default function Promises() {
             i < promises.rows.length - 1 ? "border-b border-line" : "pb-0"
           }`}
         >
-          <span className="promise-n font-serif text-[30px] italic leading-none text-muted">{String(i + 1).padStart(2, "0")}</span>
+          {/* The number darkens as its row rises: an ink copy fades in over it
+              (SectionMotion.tsx), so only opacity animates. */}
+          <span className="promise-n relative font-serif text-[30px] italic leading-none text-muted">
+            {String(i + 1).padStart(2, "0")}
+            <span aria-hidden="true" className="promise-n-ink absolute inset-0 text-ink opacity-0">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+          </span>
           <div>
             <h3 className="mb-3 font-serif text-[clamp(30px,2.8vw,44px)] font-normal leading-[1.05]">{row.title}</h3>
             <p className="max-w-[440px] text-body">{row.text}</p>

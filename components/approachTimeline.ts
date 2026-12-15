@@ -1,4 +1,5 @@
 import type { Motion } from "@/lib/gsap";
+import { DUR, EASE, bezier } from "@/lib/motion";
 import { CIRCLE_FROM, LIGHTS, PIECES, VIEW, feet } from "./approachPlan";
 
 /**
@@ -53,23 +54,8 @@ const STACKED_SECONDS = 5;
 const PINNED = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
 const STACKED = "(max-width: 1023px) and (prefers-reduced-motion: no-preference)";
 
-function bezier(x1: number, y1: number, x2: number, y2: number) {
-  const f = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
-  return (x: number) => {
-    if (x <= 0 || x >= 1) return x;
-    let lo = 0;
-    let hi = 1;
-    let t = x;
-    for (let i = 0; i < 24; i++) {
-      t = (lo + hi) / 2;
-      if (f(x1, x2, t) < x) lo = t;
-      else hi = t;
-    }
-    return f(y1, y2, t);
-  };
-}
 /** Reveals. */
-const E = bezier(0.22, 0.61, 0.36, 1);
+const E = EASE;
 /** Wipes: tiles unrolling, the lamps photo, the comparison. */
 const X = bezier(0.7, 0, 0.2, 1);
 /** The furniture settling. */
@@ -448,7 +434,7 @@ function decodeAhead(section: HTMLElement, root: string) {
       if (done || !entries.some((e) => e.isIntersecting)) return;
       done = true;
       io.disconnect();
-      for (const img of $$<HTMLImageElement>(section, `${root} .apl-photo img, ${root} .cmp img`)) {
+      for (const img of $$<HTMLImageElement>(section, `${root} .tile img, ${root} .apl-photo img, ${root} .cmp img`)) {
         img.loading = "eager";
         img.decode().catch(() => {});
       }
@@ -476,6 +462,7 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
     const fig = $(stage, ".cmp")!;
     const articles = $$(section, ".ap-step");
     const countCol = $(section, ".ap-count-col")!;
+    const tileImgs = $$<HTMLImageElement>(stage, ".tile img");
     let shown = -1;
     const cmp = makeCompare(fig, w, () => shown === 4);
 
@@ -485,12 +472,6 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
     // fixed-position pin registered as two full-screen layout shifts.
     gsap.set(panel, { position: "relative" });
     let ready = false; // the tick below exists once setup is done
-    let panelInView = false;
-    const panelIO = new IntersectionObserver(([e]) => {
-      panelInView = e.isIntersecting;
-      if (!panelInView && !st.isActive) section.classList.remove("ap-pinned");
-    });
-    panelIO.observe(panel);
     // The one ScrollTrigger: it pins the panel and gives the scroll's progress. No
     // invalidateOnRefresh: no value here depends on layout, and the site refreshes on late
     // image loads.
@@ -502,12 +483,14 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
       pinType: "transform",
       pinSpacing: false,
       anticipatePin: 1,
-      // The layers (app/globals.css, .ap-pinned) go on as the pin starts. They come off once
-      // the released panel has left the screen, not at the release itself: removing them
-      // while it is still in view cost WebKit a 23 ms frame.
+      // The layers (app/globals.css, .ap-pinned) go on the first time the pin starts and
+      // stay on. Taken off once the panel had left the screen and put back as the pin
+      // started again, they cost WebKit a 170 to 220 ms frame each way at 1920x1080 2x:
+      // building them while the room shows, scrolling back up into the pin, and tearing
+      // them down as the panel left the bottom of the screen (docs/PERF.md). Off screen
+      // they hold no tiles.
       onToggle: (self) => {
         if (self.isActive) section.classList.add("ap-pinned");
-        else if (!panelInView) section.classList.remove("ap-pinned");
       },
       // The timeline moves in the same update that moves the pin.
       onUpdate: () => ready && tick(),
@@ -541,15 +524,15 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
     // Text: timed reveals, once per activation.
     const intros = articles.map((a, i) => {
       const tl = gsap.timeline({ paused: true });
-      tl.fromTo($(a, ".ap-num"), { opacity: 0 }, { opacity: 1, duration: 0.8, ease: E }, 0)
-        .fromTo($(a, ".ap-title-in"), { y: 0, yPercent: 130 }, { y: 0, yPercent: 0, duration: 1.4, ease: E }, 0)
-        .fromTo($(a, ".ap-hr"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: E }, 0.3);
+      tl.fromTo($(a, ".ap-num"), { opacity: 0 }, { opacity: 1, duration: DUR.s, ease: E }, 0)
+        .fromTo($(a, ".ap-title-in"), { y: 0, yPercent: 130 }, { y: 0, yPercent: 0, duration: DUR.m, ease: E }, 0)
+        .fromTo($(a, ".ap-hr"), { scaleX: 0 }, { scaleX: 1, duration: DUR.m, ease: E }, 0.3);
       const para = $(a, ".ap-para");
-      if (para) tl.fromTo(para, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.1, ease: E }, 0.6);
+      if (para) tl.fromTo(para, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: DUR.s, ease: E }, 0.45);
       if (i === 4) {
-        tl.fromTo($(a, ".ap-proof"), { opacity: 0 }, { opacity: 1, duration: 1, ease: E }, 1.4)
-          .add(countOnce, 1.4)
-          .fromTo($(a, ".ap-cta"), { opacity: 0 }, { opacity: 1, duration: 1, ease: E }, 2.2);
+        tl.fromTo($(a, ".ap-proof"), { opacity: 0 }, { opacity: 1, duration: DUR.s, ease: E }, 1.05)
+          .add(countOnce, 1.05)
+          .fromTo($(a, ".ap-cta"), { opacity: 0 }, { opacity: 1, duration: DUR.s, ease: E }, 1.65);
       }
       return tl;
     });
@@ -562,8 +545,8 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
       const n = { v: 0 };
       gsap.fromTo(n, { v: 0 }, {
         v: 1,
-        duration: 1.6,
-        ease: "power3.out",
+        duration: DUR.l,
+        ease: E,
         onUpdate: () => figures.forEach((f) => (f.el.textContent = String(Math.round(f.to * n.v)))),
       });
     }
@@ -580,6 +563,9 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
       shown = b;
       section.classList.toggle("ap-at-room", b === 4);
       if (b !== 4) cmp.release();
+      // In step 02 the tray's photos are hidden but one step back they return: decode
+      // them again now, off the main thread, so none is decoded as it fades back in.
+      if (b === 1) tileImgs.forEach((img) => img.decode().catch(() => {}));
       // The counter rolls (a CSS transition on its column).
       countCol.style.transform = `translate3d(0,${-Math.max(b, 0) * (100 / articles.length)}%,0)`;
       pending?.kill();
@@ -589,7 +575,7 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
         out.classList.remove("is-active");
         gsap.to(out, {
           opacity: 0,
-          duration: 0.6,
+          duration: DUR.s,
           ease: E,
           overwrite: true,
           onComplete: () => intros[prev].pause(0),
@@ -627,7 +613,7 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
         const on = b === rowStep[i] && t >= rowMoments[i];
         if (on === rowIn[i]) return;
         rowIn[i] = on;
-        gsap.to(row, on ? { opacity: 1, y: 0, duration: 0.7, ease: E, overwrite: true } : { opacity: 0, y: 8, duration: 0.4, ease: E, overwrite: true });
+        gsap.to(row, on ? { opacity: 1, y: 0, duration: DUR.s, ease: E, overwrite: true } : { opacity: 0, y: 8, duration: 0.3, ease: E, overwrite: true });
       });
       for (const s of syncs) s();
     };
@@ -645,7 +631,6 @@ export function setupApproach({ gsap, ScrollTrigger }: Motion, section: HTMLElem
 
     return () => {
       stopDecode();
-      panelIO.disconnect();
       gsap.ticker.remove(tick);
       pending?.kill();
       section.removeEventListener("focusin", onFocus);

@@ -223,13 +223,13 @@ html.intro {
 .menu-panel[data-open="true"] .menu-item {
   opacity: 1;
   transform: none;
-  transition: opacity 500ms ease, transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: opacity var(--rv-s) var(--rv-ease), transform var(--rv-s) var(--rv-ease);
   transition-delay: calc(240ms + var(--i, 0) * 60ms);
 }
 .menu-panel[data-open="true"] .menu-table,
 .menu-panel[data-open="true"] .menu-foot > * {
   opacity: 1;
-  transition: opacity 500ms ease 480ms;
+  transition: opacity var(--rv-s) var(--rv-ease) 480ms;
 }
 @media (prefers-reduced-motion: reduce) {
   .menu-panel,
@@ -342,8 +342,8 @@ html[data-hero-focus] .hero-focus {
    baseline, which in this inline-block (Cormorant Garamond, line-height .95)
    sits 0.7909em from the top; at 0.3em below it the stroke clears the italic
    f's descender (to 0.275em). 0.11em tall, 0.13em under 600px. Absolute, so it
-   reserves no space. During the preloader it is clipped until 3.95s, when
-   Hero.tsx opens the clip from the left. */
+   reserves no space. During the preloader it is hidden until 3.95s, when
+   Hero.tsx wipes it in from the left. */
 .hero-lastword {
   position: relative;
   display: inline-block;
@@ -355,22 +355,44 @@ html[data-hero-focus] .hero-focus {
   pointer-events: none;
   user-select: none;
 }
-.hero-underline {
+/* The mask is the stroke's box plus 0.15em all round, so the brush's soft
+   edges are never clipped; .hero-ul-in fills it and holds the stroke. During
+   the preloader the mask sits one width to the left and its contents one width
+   to the right (nothing shows) until Hero.tsx moves both back to 0. */
+.hero-ul-mask {
   position: absolute;
-  left: -4%;
-  width: 108%;
-  top: calc(0.7909em + 0.3em);
-  height: 0.13em;
-  overflow: visible;
+  left: calc(-4% - 0.15em);
+  width: calc(108% + 0.3em);
+  top: calc(0.7909em + 0.15em);
+  height: calc(0.13em + 0.3em);
+  overflow: hidden;
   visibility: visible;
 }
+.hero-ul-in {
+  position: absolute;
+  inset: 0;
+}
+.hero-underline {
+  position: absolute;
+  left: 0.15em;
+  width: calc(100% - 0.3em);
+  top: 0.15em;
+  height: 0.13em;
+  overflow: visible;
+}
 @media (min-width: 600px) {
+  .hero-ul-mask {
+    height: calc(0.11em + 0.3em);
+  }
   .hero-underline {
     height: 0.11em;
   }
 }
-html.intro:not([data-preloader="reduced"]) .hero-underline {
-  clip-path: inset(0 100% 0 0);
+html.intro:not([data-preloader="reduced"]) .hero-ul-mask {
+  transform: translateX(-100%);
+}
+html.intro:not([data-preloader="reduced"]) .hero-ul-in {
+  transform: translateX(100%);
 }
 @keyframes hero-in {
   from {
@@ -1276,7 +1298,8 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
      one by the browser and lose it again mid-step: there every group has its own from the
      start of the pin to its end. Giving every animated element one (about 140) made the pin's
      start and release cost a frame of 35 to 45 ms in WebKit, as they were all
-     created or removed at once. Removed again when the pin releases. */
+     created or removed at once. Once on, they stay on (approachTimeline.ts): taking them
+     off off-screen and back on as the pin restarted cost WebKit 170 to 220 ms each way. */
   .ap-pinned .ap,
   .ap-pinned .ap-shared .ap-stage,
   .ap-pinned :is(.ap-headline, .ap-step),
@@ -1322,7 +1345,7 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   }
   .ap-count-col {
     display: block;
-    transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+    transition: transform var(--rv-m) var(--rv-ease);
   }
   .ap-count-col > span {
     display: block;
@@ -1443,10 +1466,15 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   background: currentColor;
   transform-origin: 0 50%;
 }
+/* The motion system (lib/motion.ts): one easing and three durations for every
+   reveal on the page. S fades, M lines and hairlines, L photos. */
+:root {
+  --rv-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --rv-s: 600ms;
+  --rv-m: 900ms;
+  --rv-l: 1400ms;
+}
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  :root {
-    --rv-ease: cubic-bezier(0.2, 0.6, 0.2, 1);
-  }
   /* Until the text has been split into lines there is nothing to mask. */
   [data-reveal="lines"]:not([data-split], [data-revealed]) {
     visibility: hidden;
@@ -1454,19 +1482,19 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   [data-reveal="lines"] .rv-line {
     opacity: 0;
     transform: translateY(100%);
-    transition: transform 900ms var(--rv-ease), opacity 900ms var(--rv-ease);
+    transition: transform var(--rv-m) var(--rv-ease), opacity var(--rv-m) var(--rv-ease);
     transition-delay: calc(var(--i, 0) * 80ms);
   }
   [data-reveal="fade"]:not([data-stagger]),
   [data-reveal="fade"][data-stagger] > * {
     opacity: 0;
     transform: translateY(12px);
-    transition: transform 600ms var(--rv-ease), opacity 600ms var(--rv-ease);
+    transition: transform var(--rv-s) var(--rv-ease), opacity var(--rv-s) var(--rv-ease);
     transition-delay: calc(var(--i, 0) * 60ms);
   }
   [data-reveal="rule"]::before {
     transform: scaleX(0);
-    transition: transform 800ms var(--rv-ease);
+    transition: transform var(--rv-m) var(--rv-ease);
   }
   [data-reveal="lines"][data-revealed] .rv-line,
   [data-reveal="fade"][data-revealed]:not([data-stagger]),
@@ -1476,6 +1504,54 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
   }
   [data-reveal="rule"][data-revealed]::before {
     transform: none;
+  }
+}
+
+/* (03) promise numbers start light and darken as their row rises (SectionMotion.tsx). */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .promise-n {
+    color: #8a8478;
+  }
+}
+
+/* FAQ (components/FAQ.tsx). The icon turns and fills: a rotation, and an ink
+   disc fading in behind the +, so only transform and opacity animate. An answer
+   opens at once (no animated height, which would move everything under it every
+   frame) and fades up into place. */
+.faq-icon {
+  transition: transform 400ms var(--rv-ease);
+}
+.faq-icon::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 9999px;
+  background: #1d1c1a;
+  opacity: 0;
+  transition: opacity 300ms var(--rv-ease);
+}
+details[open] > summary .faq-icon {
+  transform: rotate(45deg);
+}
+details[open] > summary .faq-icon::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  details[open] > .faq-a > p {
+    animation: faq-a var(--rv-s) var(--rv-ease) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-icon,
+  .faq-icon::before {
+    transition: none;
+  }
+}
+@keyframes faq-a {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 
@@ -1555,7 +1631,7 @@ html.intro:not([data-preloader="reduced"]) .hero-underline {
 .tm-mark {
   color: #9a7226;
 }
-/* Within a row, in order: the hairline (800ms), then the pull by line, then the
+/* Within a row, in order: the hairline (900ms), then the pull by line, then the
    index, body and name. Each still waits for its own entry into view. */
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .tm-row .tm-pull .rv-line {

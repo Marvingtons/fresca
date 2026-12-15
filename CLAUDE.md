@@ -25,6 +25,7 @@
 
 ## Motion
 - No scrub lag on pinned sections: a pinned timeline is set from the scroll's progress (Lenis is the only easing), never a ScrollTrigger scrub number or other catch-up. Measured cause of dropped frames at 2x (docs/PERF.md).
+- One motion system (lib/motion.ts, --rv-* in globals.css): every reveal uses cubic-bezier(.22,.61,.36,1) and one of three durations (S 0.6s, M 0.9s, L 1.4s), animates transform or opacity only, waits for its photos to decode, and starts through lib/revealQueue.ts.
 
 ## Build and deploy
 - Mobile first. Check 390 and 1440 before reporting done.

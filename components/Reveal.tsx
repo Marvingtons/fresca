@@ -2,18 +2,22 @@
 
 import { createElement, useEffect, useRef, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from "react";
 import { introIsPlaying } from "@/lib/intro";
-import { prefersReducedMotion } from "@/lib/motion";
+import { decoded, prefersReducedMotion } from "@/lib/motion";
+import { scheduleReveal, transitionMs } from "@/lib/revealQueue";
 
 /**
  * The site's one text reveal. Three variants, timings in app/globals.css
  * ("reveal system"):
  *
  *   lines  headings. Each line sits in an overflow mask and rises from 100% to 0
- *          while fading in: 900ms, 80ms between lines.
- *   fade   paragraphs, captions, labels. Opacity plus 12px of travel, 600ms.
+ *          while fading in: 900ms (M), 80ms between lines.
+ *   fade   paragraphs, captions, labels. Opacity plus 12px of travel, 600ms (S).
  *          `index` delays it by 60ms steps inside a group; `stagger` animates
  *          the direct children in turn instead of the element itself.
- *   rule   hairlines. scaleX 0 to 1 from the left, 800ms. Colour is currentColor.
+ *   rule   hairlines. scaleX 0 to 1 from the left, 900ms (M). Colour is currentColor.
+ *
+ * All on the site's one easing (lib/motion.ts). A reveal in a new section waits
+ * for the previous section's reveals to finish (lib/revealQueue.ts).
  *
  * Every variant plays once, when the element's top is 20% up the viewport, and
  * never again. Anything already in view on load plays on load, after the intro.
@@ -46,7 +50,16 @@ type Props = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   axis?: "x" | "y";
 };
 
-const reveal = (el: Element) => el.setAttribute("data-revealed", "");
+/** How long this element's reveal runs, from its CSS (app/globals.css). */
+function revealMs(el: Element) {
+  const v = el.getAttribute("data-reveal");
+  if (v === "rule") return transitionMs([el], "::before");
+  if (v === "lines") return transitionMs(el.querySelectorAll(".rv-line"));
+  return transitionMs(el.hasAttribute("data-stagger") ? Array.from(el.children) : [el]);
+}
+
+/** Starts the reveal through the section queue (lib/revealQueue.ts). */
+const reveal = (el: Element) => scheduleReveal(el, revealMs(el), () => el.setAttribute("data-revealed", ""));
 
 /** Elements in view on load wait for the intro (html.intro) to finish. */
 function afterIntro(run: () => void) {
@@ -72,7 +85,9 @@ function observe(el: Element, axis: keyof typeof MARGIN) {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         observer.unobserve(entry.target);
-        afterIntro(() => reveal(entry.target));
+        // A reveal that holds a photo waits for it to be decoded (lib/motion.ts).
+        const el = entry.target;
+        afterIntro(() => (el.querySelector("img") ? void decoded(el).then(() => reveal(el)) : reveal(el)));
       }
     },
     { rootMargin: MARGIN[axis] },

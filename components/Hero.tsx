@@ -5,7 +5,8 @@ import { heroFilm } from "@/content/media";
 import { HERO_UNDERLINE, hero, site } from "@/content/site";
 import { useMotion } from "@/lib/gsap";
 import { introIsPlaying } from "@/lib/intro";
-import { MOTION } from "@/lib/motion";
+import { DUR, EASE, EASE_CSS, MOTION } from "@/lib/motion";
+import { scheduleReveal } from "@/lib/revealQueue";
 import { BRUSH_UNDERLINE } from "./brushUnderline";
 import HeroFilm from "./HeroFilm";
 import Line from "./LineReveal";
@@ -75,10 +76,14 @@ export default function Hero() {
         // Held hidden until its reveal starts: at translateY(110%) the tops of the
         // tall capitals still reach into their line masks.
         gsap.set(".hero-content", { visibility: "hidden" });
-        // The brush underline (HERO_UNDERLINE) waits, clipped, for the ring to fade.
-        // Inline, so it stays clipped after html.intro (and its CSS) is gone.
-        const underline = root.current?.querySelector<SVGSVGElement>(".hero-underline");
-        if (underline) underline.style.clipPath = "inset(0 100% 0 0)";
+        // The brush underline (HERO_UNDERLINE) waits, wiped out, for the ring to fade.
+        // Inline, so it stays hidden after html.intro (and its CSS) is gone.
+        const mask = root.current?.querySelector<HTMLElement>(".hero-ul-mask");
+        const inner = root.current?.querySelector<HTMLElement>(".hero-ul-in");
+        if (mask && inner) {
+          mask.style.transform = "translateX(-100%)";
+          inner.style.transform = "translateX(100%)";
+        }
         const k = html.getAttribute("data-preloader") === "short" ? 0.8 : 1;
 
         // 3.85s, 0.60s after the opening starts growing (scaled for the short version).
@@ -87,16 +92,21 @@ export default function Hero() {
           gsap
             .timeline({ delay })
             .set(".hero-content", { visibility: "visible" }, 0)
-            .to(".hero-ln > span", { yPercent: 0, duration: 1.2, stagger: 0.1, ease: "power4.out" }, 0)
-            .to(".hero-fade", { opacity: 1, y: 0, duration: 0.9, stagger: 0.08, ease: "power2.out" }, 0.25)
-            .to(header, { opacity: 1, duration: 0.8, ease: "power1.out" }, 0)
-            // The underline draws left to right as the ring fades: a clip-path inset
-            // opening from the left, 900ms (0.8x in the short version) on the
-            // site's default easing, done before the film's first cut (5.39s).
+            // Booked in the section queue, so nothing below starts while it runs.
+            .add(() => root.current && scheduleReveal(root.current, (Math.max(DUR.m + 0.1, drawAt + DUR.m * k)) * 1000, () => {}), 0)
+            .to(".hero-ln > span", { yPercent: 0, duration: DUR.m, stagger: 0.1, ease: EASE }, 0)
+            .to(".hero-fade", { opacity: 1, y: 0, duration: DUR.s, stagger: 0.08, ease: EASE }, 0.25)
+            .to(header, { opacity: 1, duration: DUR.s, ease: EASE }, 0)
+            // The underline draws left to right as the ring fades: 900ms (0.8x in the
+            // short version) on the site's easing, done before the film's first cut
+            // (5.39s). A CSS transition, so it runs on the compositor.
             .add(() => {
-              if (!underline) return;
-              underline.style.transition = `clip-path ${0.9 * k}s cubic-bezier(0.22, 0.61, 0.36, 1)`;
-              underline.style.clipPath = "inset(0 0% 0 0)";
+              if (!mask || !inner) return;
+              const t = `transform ${DUR.m * k}s ${EASE_CSS}`;
+              mask.style.transition = t;
+              inner.style.transition = t;
+              mask.style.transform = "none";
+              inner.style.transform = "none";
             }, drawAt);
         });
         // Follows the preloader's signals on <html> (components/preloaderController.ts).
@@ -216,13 +226,20 @@ function UnderlinedLine({ text }: { text: string }) {
           {before}
           <span className="hero-lastword">
             {word}
-            <svg
-              className="hero-underline"
-              viewBox={BRUSH_UNDERLINE.viewBox}
-              preserveAspectRatio="none"
-              focusable="false"
-              dangerouslySetInnerHTML={{ __html: BRUSH_UNDERLINE.inner }}
-            />
+            {/* The draw is a wipe made of transforms: the mask slides in from the
+                left while its contents slide the other way, so the stroke holds
+                still under a moving edge. */}
+            <span className="hero-ul-mask">
+              <span className="hero-ul-in">
+                <svg
+                  className="hero-underline"
+                  viewBox={BRUSH_UNDERLINE.viewBox}
+                  preserveAspectRatio="none"
+                  focusable="false"
+                  dangerouslySetInnerHTML={{ __html: BRUSH_UNDERLINE.inner }}
+                />
+              </span>
+            </span>
           </span>
           {after}
         </em>

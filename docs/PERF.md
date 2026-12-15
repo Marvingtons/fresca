@@ -490,3 +490,56 @@ landscapes keep 5 columns. A larger `--len` gives larger portraits, up to 4 colu
 CLS 0 at both, scrolling through the section. On windows wide for their height the
 landscapes alone take it slightly past the limit (1920x900: 1.37x, 1440x700: 1.41x).
 Under 1024px every plate and paragraph is where it was.
+
+## Motion polish, desktop (branch `approach-one-room`, 15 December 2026)
+
+Production build (`next start`), headless Chrome for Testing 153 (Playwright 1.63, hardware GPU through ANGLE Metal) and Playwright WebKit, 2x. The whole page was scrolled forwards and back with trackpad-style input (flicks of 12 deltas 8 ms apart, then momentum decaying 4.5% per 16 ms, as in (04) above). The scripts are kept outside the repo.
+
+**Method change.** Chrome no longer writes the frame state of `PipelineReporter` into DevTools JSON traces, so dropped frames are counted from the compositor's `DrawFrame` events instead: a gap of over 20 ms between two presented frames, during which requestAnimationFrame saw the page move on at least two consecutive frames. Gaps in the last pixel of Lenis's easing (1 px over five frames, nothing new to draw) are not counted. WebKit has no trace here, so its figures are requestAnimationFrame intervals. WebKit applies the CSP's `upgrade-insecure-requests` to `http://localhost`; the harness drops it from the document response, as scripts/safari-proxy.mjs does (without that the page loads unstyled).
+
+**Frames over 20 ms, whole page both ways**
+
+| | Before (HEAD `509ba7e`) | After |
+|---|---|---|
+| Chrome 1440x900 | 1 (46 ms, first wheel event) | 0 |
+| Chrome 1920x1080 | 1 (51 ms, first wheel event) | 1 (36 ms, first wheel event) |
+| WebKit 1440x900 | 3 (34 ms About, 27 and 22 ms Approach) | 1 (21 ms, Approach pin start) |
+| WebKit 1920x1080 | 4 to 7 (worst 197 to 223 ms) | 4 (207, 147, 67, 25 ms) |
+| CLS | 0 | 0 |
+
+- **First wheel event (Chrome).** The main thread spends 25 to 30 ms at the start of the frame that handles the first wheel event, with nothing traced inside it. A page holding one 20,000 px gradient shows the same frame, 43 to 51 ms, in 6 of 6 runs, and it is gone after any earlier wheel event. It is the browser's, not the site's.
+- **WebKit, 1920x1080, scrolling back up.** Before: 170 to 223 ms as the Approach panel comes back into the pin (its ~90 layers were rebuilt, `.ap-pinned`), as the panel leaves the bottom of the screen above (03) (the layers torn down), and at the step 02 to 01 boundary. The layers now stay on once the pin has started, which removed the second and made the first 147 + 67 ms. The step 02 to 01 frame (about 207 ms, the same in HEAD) is not explained: decoding the tray photos ahead, and fading them to 0.001 rather than 0, both left it unchanged. Not fixed.
+- WebKit's interaction frames are the same in HEAD and after: the hero handoff has frames up to 83 to 89 ms (the preloader's hand-over to the film), the menu one of 22 to 34 ms opening and closing.
+
+**One motion system.** `lib/motion.ts` and `--rv-*` in app/globals.css: one easing, cubic-bezier(.22,.61,.36,1), and three durations, S 0.6 s (fades), M 0.9 s (lines, hairlines, the counter), L 1.4 s (photo wipes). Converted to transform or opacity:
+
+| Was | Now |
+|---|---|
+| Plate reveal: `clip-path` inset wipe | `.pl-wipe` rises from below the frame while `.pl-img` moves down by the same amount |
+| (02) scroll opening: `clip-path` inset 24% / 28% | scale on `.sc-media`, the inverse on `.sc-zoom`, written together each frame |
+| Slide change: `clip-path` wipe | `.sc-slide` slides in while its photo moves the other way |
+| Hero brush underline: `clip-path` transition | mask and contents translate in opposite directions |
+| Promise numbers: `color` | an ink copy fades in over the light number |
+| FAQ icon: `background-color` | an ink disc fades in behind the + |
+
+Left as they are: the preloader's pencil drawing (`stroke-dashoffset`, an SVG drawing that no transform can make), and hover states (`.btn` and arrow colours, the Modalor credit's underline from its skill). The header's text colour changes once as it passes the hero, 200 ms.
+
+**Pinned sections.** Every ScrollTrigger on the page now has `scrub: true` or none. (02) Selected projects is a sticky pin and was `scrub: 1.2` (Karen, round 3); it now follows the scroll, with Lenis as the only easing (CLAUDE.md). The promise numbers went from `scrub: 0.8` to `true` with their conversion.
+
+**Section boundaries.** Every timed reveal starts through lib/revealQueue.ts: a reveal in a new section waits for the previous section's reveals to finish and starts at least 150 ms after the last of them. Logged over the whole scroll: 51 reveals, 0 starting while another section's was running, closest 643 ms (1440) and 1,183 ms (1920).
+
+**Studio wall.** There is no drift (removed earlier): sampled every frame through the section, no plate or paragraph moved against the scroll (0 px at 1440 and 1920). With trackpad scrolling every reveal had finished 3.1 to 3.25 s before (02) came into view; on a faster scroll, any still running is brought to its end over 0.3 s once (02) is half a screen away.
+
+**Interactions** (Chrome, 1440x900 2x, three runs; frames over 20 ms and layout shifts other than the click's own)
+
+| | Runs | Frames over 20 ms | Shifts |
+|---|---|---|---|
+| Hero handoff (preloader to settled) | lines M, fades S, underline M | 0 (one 33 ms frame in the first run after a server start) | 0 |
+| Header to solid | 200 ms | 0 | 0 |
+| Menu open / close | 1.08 s (panel 300 ms, links S from 240 ms, 60 ms apart) / 0.21 s | 0 / 0 | 0 |
+| Slider arrows | 1.43 to 1.46 s (photo decoded, 30 to 60 ms, then L) | 0 (one 133 ms frame in that same first run) | 0 |
+| FAQ open | 0.65 s (answer fades up, S) | 0 | the answer opening (input-driven, not CLS) |
+
+**Decoding.** Plate photos are fetched and decoded a screen ahead and every wipe waits for `img.decode()` (capped at 1.2 s); Reveal waits for any photo it holds; the slider decodes the incoming slide before its wipe; Approach decodes the tray photos too, and again whenever step 02 shows.
+
+Recording: `docs/screens/motion/scroll-1440-60fps.mp4` (local, not committed: 15 MB), Chrome's own compositor frames at 1440x900, assembled at a constant 60 fps, so any frame Chrome did not produce shows as a held frame. Screenshots at 1440 and 390: `docs/screens/motion/`.
