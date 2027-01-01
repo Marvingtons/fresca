@@ -7,6 +7,7 @@
 //     alt text or metadata
 //   - plural voice: "we", "our", "ours", "us", "one designer", "the designer",
 //     "our team", outside the allowed phrases below
+//   - British spelling ("colour", "centre", "enquire"): the site is US English
 // Warnings (exit 0): every "San Diego" and "North County", so a person can
 // check each one is service-area phrasing.
 //
@@ -36,6 +37,32 @@ const EM_DASH = /—|&mdash;|&#8212;|&#x2014;|\\u2014/gi;
 // Lowercase or capitalized only, so the country code "US" passes. Hyphen
 // neighbours are excluded so ids like "about-us" pass.
 const PLURAL = /(?<![\w-])(we|We|our|Our|ours|Ours|us|Us|one designer|One designer|the designer|The designer|our team|Our team)(?![\w-])/g;
+// British spellings, with their endings (colour, colours, coloured, colourful).
+// Listed by stem, not "any word in -our / -ise / -re", which would catch hour,
+// four, promise, precise and square. No exceptions for ALLOWED lines.
+const BRITISH_STEMS = [
+  // -our
+  "(?:dis|multi|water)?colour", "(?:un)?favour", "flavour", "(?:dis)?honour", "humour", "(?:re|be)?labour", "neighbour", "harbour",
+  "behaviour", "saviour", "savour", "vapour", "rumour", "tumour", "armour", "odour", "parlour", "vigour", "rigour",
+  "splendour", "candour", "endeavour", "clamour", "ardour", "fervour", "mould", "smoulder",
+  // -re
+  "(?:epi)?centre", "centring", "(?:centi|milli|kilo)?metre", "litre", "theatre", "fibre", "sombre", "lustre", "calibre", "spectre", "meagre", "ochre", "sabre",
+  // other
+  "grey", "programmes?(?![a-z])", "storey", "cosy", "cosier", "cosiest", "cosily", "cosiness", "jeweller", "enquir", "aluminium", "catalogue", "cheque(?!r)",
+  "chequered", "plough", "draught", "sceptic", "artefact", "licence", "defence", "offence", "pretence", "practise", "whilst", "amongst",
+  "travell", "labell", "modell", "cancelled", "cancelling", "levell", "panell", "channell", "marvell", "counsell", "signall", "fuell",
+  "skilful", "wilful", "fulfil(?!l)", "enrol(?!l)", "instal(?!l)", "learnt", "ageing", "tyre", "kerb", "pyjama", "moustache", "doughnut",
+];
+const BRITISH_ISE = [
+  "organ", "real", "special", "custom", "personal", "minim", "maxim", "optim", "recogn", "emphas", "harmon", "final", "priorit",
+  "util", "visual", "modern", "apolog", "summar", "categor", "standard", "symbol", "stabil", "normal", "general", "central",
+  "individual", "familiar", "character", "econom", "synthes", "author", "critic", "memor", "neutral", "revital", "styl", "material",
+  "item", "digit", "formal", "crystall", "ideal", "local", "mobil", "monopol", "sympath", "initial", "equal", "capital",
+];
+const BRITISH = new RegExp(
+  `(?<![\\w-])(?:(?:${BRITISH_STEMS.join("|")})[a-z]*|(?:re|dis|un|over)?(?:${BRITISH_ISE.join("|")})is(?:e|ed|es|er|ers|ing|ation|ations|ational)|(?:anal|paral|catal)ys(?:e|ed|es|ing))(?![\\w-])`,
+  "gi",
+);
 const PLACES = /San Diego|North County/g;
 
 const errors = [];
@@ -84,6 +111,7 @@ function check(where, line, text) {
   if (!ALLOWED.some((re) => re.test(text))) {
     for (const m of text.matchAll(PLURAL)) errors.push(`${where}:${line}  "${m[0]}"  ${snippet}`);
   }
+  for (const m of text.matchAll(BRITISH)) errors.push(`${where}:${line}  British spelling "${m[0]}"  ${snippet}`);
   for (const m of text.matchAll(PLACES)) warnings.push(`${where}:${line}  "${m[0]}"  ${snippet}`);
 }
 

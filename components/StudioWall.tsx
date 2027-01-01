@@ -12,14 +12,12 @@ import { StudioWallMotion } from "./SectionMotion";
  * left side and 02, 04, 06 down the right, each side one flow with the same gap
  * after every caption. The right side starts 40% of Pl. 01's height lower, once.
  * Landscapes reach one column into the middle (columns 6 and 7), and so does a
- * plate marked `shift`. Every row has one thing in the middle: the statement
- * (beside Pl. 01), the plates' `aside` lines (beside Pl. 03 and Pl. 06) and the
- * closing paragraph (beside Pl. 07), each placed against the plate whose slot
- * holds it.
+ * plate marked `shift`. Two things sit in the middle: the statement (beside
+ * Pl. 01) and the closing paragraph (beside Pl. 07), each placed against the
+ * plate whose slot holds it.
  *
  * Under 1024px the slots are display: contents and each piece takes its index in
- * studio.items as its flex order, so the single column reads in the list's order;
- * each quiet line follows its plate.
+ * studio.items as its flex order, so the single column reads in the list's order.
  */
 
 const colsOf = (n: number, w: string) => `calc(${n} * (${w} - 264px) / 12 + ${(n - 1) * 24}px)`;
@@ -94,8 +92,7 @@ function PlateFigure({ item, i }: { item: Plate; i: number }) {
       </div>
       {/* The same on every plate: 14px under the photo, number and title on one
           baseline, then one line of details (place, then note), 10px, then a hairline
-          the plate's width. The quiet lines (globals.css, .wall-aside) sit on the
-          title's baseline, 14px + 13.44px under the photo. Titles stay on one line, so
+          the plate's width. Titles stay on one line, so
           every caption has the same baselines: from 1024 to 1279px, where a portrait's
           title column is narrowest, their tracking is tighter. */}
       <figcaption className="pl-label mt-3.5 grid w-full grid-cols-[44px_1fr] max-[1023.98px]:grid-cols-[56px_1fr] items-baseline gap-x-3 gap-y-[3px] border-b border-line pb-2.5 font-outfit">
@@ -184,13 +181,6 @@ export default function StudioWall() {
           className="wall-slot max-[1023.98px]:contents">
           <PlateFigure item={item} i={i} />
           {n === 0 && <Statement words={words} text={text("statement")} />}
-          {/* An echo of copy that is read elsewhere on the page. In the single column
-              it follows its plate (same flex order, later in the source). */}
-          {item.aside && (
-            <p aria-hidden="true" style={order(i)} className={`wall-mid wall-aside m-0 font-serif italic ${mobileOrder}`}>
-              <span>{item.aside}</span>
-            </p>
-          )}
           {n === plates.length - 1 && closing && (
             <div className="wall-mid wall-closing max-[1023.98px]:contents">
               <Paragraph item={closing[0]} i={closing[1]} />

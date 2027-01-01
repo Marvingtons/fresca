@@ -18,7 +18,7 @@ full list), and the original files.
   by `scripts/prepare-karen-round2.mjs`.
 - Section names: Hero; (01) Studio wall (`#about`, plates Pl. 01 to Pl. 07); (02) Selected work
   (`#work`, slider); (03) Approach (`#approach`, Plan, Design and Light panels); (04) Working with
-  us (`#process`, promise rows); (06) About (`#about-us`, detail crops).
+  us (`#process`, promise rows); (06) About (`#about-us`, no photos; portrait slot off).
 
 ## Table
 

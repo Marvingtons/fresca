@@ -217,7 +217,7 @@ Keep / Change to: ______________________________
 Are these the client's words, and is it all right to show them? Keep / Change to: ______________________________
 
 **31. The six material samples**
-> Linen, Wall colour, Woven shade, Cane, Carpet, Iron
+> Linen, Wall color, Woven shade, Cane, Carpet, Iron
 
 Right six for this room? Keep / Change to: ______________________________
 
@@ -282,7 +282,7 @@ softer than they could. Could you send the original files from your phone of:
 - the bedside lamps switched on
 
 And, if you have them, close-up photos of the six materials (linen, wall
-colour, woven shade, cane, carpet, iron). Each one will replace the drawn
+color, woven shade, cane, carpet, iron). Each one will replace the drawn
 texture on its sample.
 
 Sent: ______________________________
@@ -297,3 +297,19 @@ or would you like a short detail (a material or a piece) after the city, as on
 the other plates?
 
 Keep / Change to: ______________________________
+
+## Round 4 (December 2026): your four changes, done
+
+1. **US spelling. Done.** The material sample "Wall colour" now reads "Wall
+   color" (item 31), and the short button in the phone header now reads
+   "Inquire" instead of "Enquire". Those were the only two British spellings on
+   the site. The copy check now rejects British spellings, so they can't return.
+2. **About. Done.** The three small detail photos under the quote and their
+   caption, "Details from recent projects", are gone. Your quote and name stay.
+   The "Book a consultation" link that shared the caption's line stays too, now
+   level with your name (under it on phones).
+3. **Studio wall. Done.** The two small italic lines, "kitchens, baths and whole
+   homes" and "Solana Beach, Del Mar and North County", are gone. Nothing
+   replaces them.
+4. **Everything else unchanged. Done.** The studio wall and About were compared
+   with the live site at desktop, large desktop and phone sizes.

@@ -516,19 +516,6 @@ html.intro:not([data-preloader="reduced"]) .hero-ul-in {
     line-height: 0.98;
     margin-top: -0.169em;
   }
-  /* The quiet lines sit on the caption baseline of the plate beside them: one line,
-     starting after Pl. 03 (whose neighbour Pl. 04 is to the right) and ending before
-     Pl. 06 (with the room to its left free). 14px Cormorant at line-height 1.4 has
-     its baseline 14.21px under its top; the caption title's is 13.44px under the
-     caption's top, 14px under the photo. */
-  .wall-aside {
-    top: calc(var(--h) + 14px + 13.44px - 14.21px);
-    width: max-content;
-    white-space: nowrap;
-    font-size: 14px; /* the plate titles' 12px, plus 2 */
-    line-height: 1.4;
-    color: rgba(29, 28, 26, 0.55);
-  }
   /* The closing: its first line's capital height level with Pl. 07's top (Outfit:
      ascent 1, descent 0.26, cap 0.694; at line-height 1.6 the cap top is 0.476em
      under the line's top). Up to 30ch, so it may use columns 5 to 8. */
@@ -1562,13 +1549,6 @@ details[open] > summary .faq-icon::before {
 /* Type floor under 1024px: captions, labels and tags at 12px at least (docs/PERF.md,
    mobile). The tray's tile labels are part of the drawing and keep their size. */
 @media (max-width: 1023.98px) {
-  /* (01) the quiet lines, in the single column: right after their plate, on its right. */
-  .wall-aside {
-    align-self: flex-end;
-    font-size: 18px;
-    line-height: 1.4;
-    color: rgba(29, 28, 26, 0.6);
-  }
   .cmp-tag {
     font-size: 12px;
   }

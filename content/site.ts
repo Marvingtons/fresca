@@ -96,8 +96,6 @@ export const serviceArea = {
 
 /** As worded in the About facts. */
 const serving = `${serviceArea.cities.join(", ")} and North County`;
-/** The studio wall's one-line form (the quiet line beside Pl. 06). */
-const servingShort = "Solana Beach, Del Mar and North County";
 
 export const founder = {
   name: "Karen Onofrey",
@@ -125,7 +123,7 @@ export const footerLinks = [
 
 // `short` replaces the label in the header under 701px: below that the full label
 // comes within 16px of the one-line logo (which starts at 600px).
-export const cta = { href: "#contact", label: "Book a consultation", short: "Enquire" };
+export const cta = { href: "#contact", label: "Book a consultation", short: "Inquire" };
 
 // ───────── hero
 
@@ -158,7 +156,7 @@ export const hero = {
 // Desktop (1024px and up): three fixed columns. Plates alternate sides in this order,
 // Pl. 01 left; landscapes reach one column into the middle. The statement ("A fresh /
 // home, / considered." and the first paragraph) is in the middle beside Pl. 01, the
-// plates' `aside` lines beside Pl. 03 and Pl. 06, the closing paragraph beside Pl. 07.
+// closing paragraph beside Pl. 07.
 // All of it is in app/globals.css (.wall) and components/StudioWall.tsx.
 // Item order = the single column under 1024px (unchanged); `right` items align
 // right there.
@@ -177,10 +175,6 @@ type WallPlate = {
   src: string;
   ratio: string;
   right?: boolean;
-  /** Desktop only: a quiet line in the middle beside this plate, level with where it
-   *  overlaps its neighbour on the other side. Repeats copy from elsewhere on the
-   *  page, so it is aria-hidden. Placed per plate in app/globals.css (Pl. 03, 06). */
-  aside?: string;
   /** Desktop only: a portrait moved in from its outer edge until it takes one middle
    *  column, where it faces another portrait across an empty middle. */
   shift?: true;
@@ -221,7 +215,6 @@ export const studio = {
       // Its note ("A look at the completed space before the final layers of furnishings
       // and accessories.") was cut for the standard caption: docs/COPY-FOR-KAREN.md, 40.
       src: img("subway-tile-secondary-bath"), ratio: "3/4",
-      aside: "kitchens, baths and whole homes",
     },
     {
       kind: "text",
@@ -247,7 +240,6 @@ export const studio = {
       alt: "Guest bathroom in Solana Beach with a star-stenciled ceiling, a walk-in shower in vertical white tile, an oak vanity and black fixtures",
       src: img("stenciled-ceiling-guest-bath"), ratio: "3/4", right: true,
       focus: "top", // the stenciled ceiling is the point of the photo
-      aside: servingShort,
     },
     {
       kind: "plate", no: "Pl. 07", title: "Bay Window Dining",
@@ -373,7 +365,7 @@ export const approach = {
     /** 01 Concept: the tray, in this order (the tile shapes are fixed in components/approachPlan.ts). */
     materials: [
       { name: "Linen" },
-      { name: "Wall colour" },
+      { name: "Wall color" },
       { name: "Woven shade" },
       { name: "Cane" },
       { name: "Carpet" },
@@ -486,28 +478,6 @@ export const about = {
     { label: "Serving", value: serving },
     { label: "Founded", value: "[PLACEHOLDER: year founded]" },
   ],
-  /**
-   * Detail crops of existing plate photos: materials, not rooms. No new files:
-   * each is scaled `zoom` times about `focus` (also its object-position). At 180px
-   * a zoom never shows more CSS pixels than the source has (1200px wide for the
-   * bath, 1600 for the kitchen, 2880 for the living room), so nothing is upscaled;
-   * on a 2x screen the bath and kitchen crops are below full density.
-   */
-  details: [
-    {
-      src: img("stenciled-ceiling-guest-bath"), focus: "60% 6%", zoom: 5,
-      alt: "Detail of the star-stenciled ceiling in the Solana Beach guest bath",
-    },
-    {
-      src: img("lantern-pendant-kitchen-wide"), focus: "82% 40%", zoom: 6,
-      alt: "Detail of the geometric tile backsplash in the lantern pendant kitchen",
-    },
-    {
-      src: img("cognac-linen-living-room-wide"), focus: "86% 68%", zoom: 5,
-      alt: "Detail of a woven armchair with a striped throw beside a cognac leather sofa in the Solana Beach living room",
-    },
-  ],
-  detailsCaption: "Details from recent projects",
 };
 
 // ───────── founder quote

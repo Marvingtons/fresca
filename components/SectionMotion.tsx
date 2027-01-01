@@ -99,7 +99,7 @@ export function StudioWallMotion() {
           reveals.push(tl);
         });
 
-        gsap.utils.toArray<HTMLElement>("#about .art-p, #about .wall-aside > span").forEach((el) => {
+        gsap.utils.toArray<HTMLElement>("#about .art-p").forEach((el) => {
           const tween = gsap.from(el, { opacity: 0, duration: DUR.s, ease: EASE, paused: true });
           queueOnEnter(ScrollTrigger, el, "top 88%", tween);
           reveals.push(tween);
